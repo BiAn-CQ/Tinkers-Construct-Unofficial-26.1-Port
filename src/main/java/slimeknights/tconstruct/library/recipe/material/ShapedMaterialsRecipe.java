@@ -51,7 +51,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       buffer.writeVarInt(recipe.getHeight());
       buffer.writeUtf(recipe.group());
       buffer.writeEnum(recipe.category());
-      ItemStackTemplate.STREAM_CODEC.encode(buffer, recipe.resultTemplate());
+      ItemStackTemplate.STREAM_CODEC.encode(buffer, recipe.result);
       buffer.writeBoolean(recipe.showNotification());
       Serializer.MATERIAL_FIELD.encode(buffer, recipe);
       writeParts(buffer, recipe);
@@ -113,17 +113,13 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
 
   public ShapedMaterialsRecipe(ShapedRecipe recipe, List<Ingredient> parts, List<MaterialVariantId> extraMaterials) {
     this(null, recipe.group(), recipe.category(), recipe.pattern,
-         recipe.assemble(CraftingInput.EMPTY), recipe.showNotification(), parts, extraMaterials);
+         recipe.result, recipe.showNotification(), parts, extraMaterials);
   }
 
   private static ShapedRecipePattern pattern(int width, int height, NonNullList<Ingredient> ingredients) {
     return new ShapedRecipePattern(width, height,
       ingredients.stream().map(ingredient -> ingredient.isEmpty() ? Optional.<Ingredient>empty() : Optional.of(ingredient)).toList(),
       Optional.empty());
-  }
-
-  private ItemStackTemplate resultTemplate() {
-    return ItemStackTemplate.fromNonEmptyStack(super.assemble(CraftingInput.EMPTY));
   }
 
   /** Shaped inputs with empty slots represented by {@link TinkerIngredients#EMPTY}. */
@@ -337,7 +333,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       }
       json.add("key", key);
       json.add("pattern", pattern);
-      json.add("result", ItemStack.CODEC.encodeStart(jsonOps, recipe.assemble(CraftingInput.EMPTY)).getOrThrow());
+      json.add("result", ItemStackTemplate.MAP_CODEC.codec().encodeStart(jsonOps, recipe.result).getOrThrow());
       if (!recipe.showNotification()) {
         json.addProperty("show_notification", false);
       }

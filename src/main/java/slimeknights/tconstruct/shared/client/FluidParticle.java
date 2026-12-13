@@ -20,7 +20,7 @@ public class FluidParticle extends SingleQuadParticle {
     super(world, x, y, z, motionX, motionY, motionZ, getSprite(fluid));
     this.fluid = fluid;
     this.gravity = 1.0F;
-    int color = FluidTextureManager.getColor(fluid.getFluid().getFluidType());
+    int color = FluidTextureManager.getColor(fluid.getFluid());
     this.alpha = ((color >> 24) & 0xFF) / 255f;
     this.rCol   = ((color >> 16) & 0xFF) / 255f;
     this.gCol = ((color >>  8) & 0xFF) / 255f;
@@ -31,7 +31,7 @@ public class FluidParticle extends SingleQuadParticle {
   }
 
   private static TextureAtlasSprite getSprite(FluidStack fluid) {
-    return FluidRenderer.getBlockSprite(FluidTextureManager.getStillTexture(fluid.getFluid().getFluidType()));
+    return FluidRenderer.getBlockSprite(FluidTextureManager.getStillTexture(fluid.getFluid()));
   }
 
   @Override
@@ -61,7 +61,7 @@ public class FluidParticle extends SingleQuadParticle {
 
   @Override
   protected int getLightCoords(float partialTick) {
-    return FluidRenderer.withBlockLight(super.getLightCoords(partialTick), fluid.getFluid().getFluidType().getLightLevel(fluid));
+    return FluidRenderer.withBlockLight(super.getLightCoords(partialTick), fluid.getFluid().getLightEmission());
   }
 
   /** Factory to create a fluid particle */

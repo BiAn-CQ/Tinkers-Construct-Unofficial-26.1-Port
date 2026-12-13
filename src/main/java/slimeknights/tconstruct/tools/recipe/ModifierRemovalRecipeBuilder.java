@@ -97,7 +97,7 @@ public class ModifierRemovalRecipeBuilder extends AbstractSizedIngredientRecipeB
     if (inputs.isEmpty()) {
       throw new IllegalStateException("Must have at least one input");
     }
-    var advancementId = buildOptionalAdvancement(id, "modifiers");
+    var advancementId = buildOptionalAdvancement(consumer, id, "modifiers");
     saveRecipe(consumer, id, constructor.apply(id, name, tools, inputs, leftovers, modifierPredicate), advancementId);
   }
 }

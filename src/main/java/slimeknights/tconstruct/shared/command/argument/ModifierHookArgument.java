@@ -1,13 +1,13 @@
 package slimeknights.tconstruct.shared.command.argument;
 
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import lombok.NoArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
 import slimeknights.tconstruct.TConstruct;
@@ -20,8 +20,21 @@ import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
 /** Argument type for a modifier */
-@NoArgsConstructor(staticName = "modifierHook")
-public class ModifierHookArgument implements ArgumentType<ModuleHook<?>> {
+public class ModifierHookArgument implements SerializableArgument.ContextFree<ModuleHook<?>> {
+  private static final ModifierHookArgument INSTANCE = new ModifierHookArgument();
+  public static final SerializableArgument.Type<ModifierHookArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+
+  private ModifierHookArgument() {}
+
+  public static ModifierHookArgument modifierHook() {
+    return INSTANCE;
+  }
+
+  @Override
+  public SerializableArgument.Type<ModifierHookArgument> type() {
+    return TYPE;
+  }
+
   private static final Collection<String> EXAMPLES = Arrays.asList("tconstruct:tool_stats", "tconstruct:tooltip");
   private static final DynamicCommandExceptionType HOOK_NOT_FOUND = new DynamicCommandExceptionType(name -> TConstruct.makeTranslation("command", "modifier_hook.not_found", name));
 
@@ -41,7 +54,7 @@ public class ModifierHookArgument implements ArgumentType<ModuleHook<?>> {
   }
 
   @Override
-  public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+  public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
     return TinkerSuggestionProvider.suggestResource(TConstruct.MOD_ID, ModifierHooks.LOADER.getKeys(), builder);
   }
 

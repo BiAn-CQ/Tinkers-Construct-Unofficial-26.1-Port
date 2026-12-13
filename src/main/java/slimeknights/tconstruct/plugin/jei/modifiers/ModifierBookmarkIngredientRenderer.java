@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.modifiers;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Player;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import net.minecraft.ChatFormatting;
@@ -33,7 +35,7 @@ public enum ModifierBookmarkIngredientRenderer implements IIngredientRenderer<Mo
   }
 
   @Override
-  public List<Component> getTooltip(ModifierEntry entry, TooltipFlag flag) {
+  public List<Component> getTooltip(ModifierEntry entry, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag flag) {
     List<Component> list = new ArrayList<>();
     // not using the main method as that applies color
     list.add(Component.translatable(WRAPPER_KEY, Component.translatable(entry.getModifier().getTranslationKey())));
@@ -45,8 +47,8 @@ public enum ModifierBookmarkIngredientRenderer implements IIngredientRenderer<Mo
   }
 
   @Override
-  public void getTooltip(ITooltipBuilder tooltip, ModifierEntry entry, TooltipFlag flag) {
-    tooltip.addAll(getTooltip(entry, flag));
+  public void getTooltip(ITooltipBuilder tooltip, ModifierEntry entry, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag flag) {
+    tooltip.addAll(getTooltip(entry, context, player, flag));
     JEIPlugin.addCustomIngredientModName(tooltip, entry.getId().location());
   }
 }

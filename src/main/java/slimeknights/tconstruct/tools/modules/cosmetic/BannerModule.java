@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.cosmetic;
 
+import net.minecraft.util.CommonColors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -19,9 +20,11 @@ import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
+import slimeknights.tconstruct.library.modifiers.hook.build.ModifierRemovalHook;
 import slimeknights.tconstruct.library.modifiers.hook.display.DisplayNameModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.display.TooltipModifierHook;
 import slimeknights.tconstruct.library.modifiers.modules.ModifierModule;
@@ -36,10 +39,10 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /** Module for banner pattern tooltips */
-public enum BannerModule implements ModifierModule, DisplayNameModifierHook, TooltipModifierHook {
+public enum BannerModule implements ModifierModule, DisplayNameModifierHook, TooltipModifierHook, ModifierRemovalHook {
   INSTANCE;
 
-  private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<BannerModule>defaultHooks(ModifierHooks.DISPLAY_NAME, ModifierHooks.TOOLTIP);
+  private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<BannerModule>defaultHooks(ModifierHooks.DISPLAY_NAME, ModifierHooks.TOOLTIP, ModifierHooks.REMOVE);
   public static final RecordLoadable<BannerModule> LOADER = new SingletonLoader<>(INSTANCE);
   /** Key for a dye color, stored as its ID */
   public static final String KEY_DYE = "dye";
@@ -65,7 +68,7 @@ public enum BannerModule implements ModifierModule, DisplayNameModifierHook, Too
     // color the tooltip the color of the first pattern
     ListTag patterns = tool.getPersistentData().getList(patternKey(entry.getId()), ListTag.TAG_COMPOUND);
     if (!patterns.isEmpty()) {
-      return name.copy().withStyle(name.getStyle().withColor(DyeColor.byId(patterns.getCompoundOrEmpty(0).getIntOr(KEY_DYE, 0)).getTextColor()));
+      return name.copy().withStyle(name.getStyle().withColor(CommonColors.TEXTURE_TINT_COLORS.pick(DyeColor.byId(patterns.getCompoundOrEmpty(0).getIntOr(KEY_DYE, 0)))));
     }
     return name;
   }
@@ -155,5 +158,14 @@ public enum BannerModule implements ModifierModule, DisplayNameModifierHook, Too
     Identifier target = assetId;
     return access.lookupOrThrow(Registries.BANNER_PATTERN).listElements()
       .filter(holder -> holder.value().assetId().equals(target)).findFirst().orElse(null);
+  }
+
+  @Nullable
+  @Override
+  public Component onRemoved(IToolStackView tool, Modifier modifier) {
+    ModDataNBT data = tool.getPersistentData();
+    data.remove(patternKey(modifier.getId()));
+    data.remove(cacheKey(modifier.getId()));
+    return null;
   }
 }

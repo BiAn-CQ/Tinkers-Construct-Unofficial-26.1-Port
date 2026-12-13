@@ -1,13 +1,13 @@
 package slimeknights.tconstruct.shared.command.argument;
 
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import slimeknights.tconstruct.TConstruct;
@@ -21,8 +21,21 @@ import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
 /** Argument for a material variant type */
-@RequiredArgsConstructor(staticName = "material")
-public class MaterialVariantArgument implements ArgumentType<MaterialVariantId> {
+public class MaterialVariantArgument implements SerializableArgument.ContextFree<MaterialVariantId> {
+  private static final MaterialVariantArgument INSTANCE = new MaterialVariantArgument();
+  public static final SerializableArgument.Type<MaterialVariantArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+
+  private MaterialVariantArgument() {}
+
+  public static MaterialVariantArgument material() {
+    return INSTANCE;
+  }
+
+  @Override
+  public SerializableArgument.Type<MaterialVariantArgument> type() {
+    return TYPE;
+  }
+
   /** Error called on invalid argument */
   private static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(Component.translatable("argument.id.invalid"));
 
@@ -41,7 +54,7 @@ public class MaterialVariantArgument implements ArgumentType<MaterialVariantId> 
   }
 
   @Override
-  public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+  public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
     return TinkerSuggestionProvider.suggestResource(TConstruct.MOD_ID, MaterialRegistry.getInstance().getAllMaterials().stream().map(IMaterial::getIdentifier), builder, MaterialId::location, MaterialTooltipCache::getColoredDisplayName);
   }
 

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "tconstruct:earth_slime",
+    "tconstruct:ender_slime",
+    "tconstruct:ichor",
+    "tconstruct:magma",
+    "tconstruct:meat_soup",
+    "tconstruct:sky_slime",
+    "tconstruct:venom"
+  ]
+}

@@ -84,14 +84,14 @@ public class UpdateModifiersPacket implements IThreadsafePacket {
     if (!(buffer instanceof RegistryFriendlyByteBuf registryBuffer)) {
       throw new DecoderException("Modifier synchronization requires registry-aware network context");
     }
-    var enchantmentRegistry = registryBuffer.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+    var enchantmentRegistry = registryBuffer.registries().lookupOrThrow(Registries.ENCHANTMENT);
     // read in modifiers
     int size = buffer.readVarInt();
     Map<ModifierId,Modifier> modifiers = new HashMap<>();
     for (int i = 0; i < size; i++) {
       ModifierId id = new ModifierId(buffer.readUtf(Short.MAX_VALUE));
       try {
-        Modifier modifier = ComposableModifier.LOADER.decode(buffer, ModifierManager.contextBuilder(id.location(), registryBuffer.registryAccess()).build());
+        Modifier modifier = ComposableModifier.LOADER.decode(buffer, ModifierManager.contextBuilder(id.location(), registryBuffer.registries()).build());
         modifier.setId(id);
         modifiers.put(id, modifier);
       } catch (RuntimeException e) {

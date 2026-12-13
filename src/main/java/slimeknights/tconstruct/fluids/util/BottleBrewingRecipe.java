@@ -1,16 +1,23 @@
 package slimeknights.tconstruct.fluids.util;
 
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.PotionIngredient;
+import java.util.Optional;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.common.brewing.BrewingRecipe;
+import net.minecraft.world.item.crafting.BrewingRecipe;
 
 /** Recipe for transforming a custom bottle with the same reagent as a vanilla container conversion. */
 public class BottleBrewingRecipe extends BrewingRecipe {
   public BottleBrewingRecipe(Ingredient input, Ingredient reagent, ItemStack output) {
-    super(input, reagent, output);
+    this(input, reagent, ItemStackTemplate.fromNonEmptyStack(output));
+  }
+
+  public BottleBrewingRecipe(Ingredient input, Ingredient reagent, ItemStackTemplate output) {
+    super(new PotionIngredient(input, Optional.empty()), new PotionIngredient(reagent, Optional.empty()), output);
   }
 
   /** Legacy constructor for the two vanilla bottle transitions used by Tinkers. */

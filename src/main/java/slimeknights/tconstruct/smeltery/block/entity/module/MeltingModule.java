@@ -218,7 +218,7 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
    * Writes this module to NBT
    * @return  Module in NBT
    */
-  public CompoundTag writeToTag(HolderLookup.Provider provider) {
+  public CompoundTag writeToTag(net.minecraft.core.HolderGetter.Provider provider) {
     if (stack.isEmpty()) {
       return new CompoundTag();
     }
@@ -235,7 +235,7 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
   }
 
   /** Reads this module from NBT using the registry provider supplied by BlockEntity loading. */
-  public void readFromTag(CompoundTag nbt, HolderLookup.Provider provider) {
+  public void readFromTag(CompoundTag nbt, net.minecraft.core.HolderGetter.Provider provider) {
     stack = ItemStackDataUtil.parse(provider, nbt);
     if (!stack.isEmpty()) {
       currentTime = nbt.getIntOr(TAG_CURRENT_TIME, 0);

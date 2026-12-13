@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world.block;
 
+import net.minecraft.world.level.block.BonemealSource;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,12 +33,12 @@ public class SlimeGrassBlock extends GrassBlock implements BonemealableBlock {
   /* Bonemeal interactions */
 
   @Override
-  public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
+  public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state, BonemealSource source) {
     return world.getBlockState(pos.above()).isAir();
   }
 
   @Override
-  public boolean isBonemealSuccess(Level worldIn, RandomSource rand, BlockPos pos, BlockState state) {
+  public boolean isBonemealSuccess(Level worldIn, RandomSource rand, BlockPos pos, BlockState state, BonemealSource source) {
     return true;
   }
 
@@ -98,7 +99,7 @@ public class SlimeGrassBlock extends GrassBlock implements BonemealableBlock {
   }
 
   @Override
-  public void performBonemeal(ServerLevel world, RandomSource rand, BlockPos pos, BlockState state) {
+  public void performBonemeal(ServerLevel world, RandomSource rand, BlockPos pos, BlockState state, BonemealSource source) {
     growGrass(world, rand, pos, TinkerTags.Blocks.SLIMY_GRASS, foliageType, false, false);
   }
 
@@ -140,7 +141,7 @@ public class SlimeGrassBlock extends GrassBlock implements BonemealableBlock {
       return false;
     }
     // fallback to light level check
-    return LightEngine.getLightBlockInto(targetState, aboveState, Direction.UP, aboveState.getLightDampening()) < 15;
+    return LightEngine.getLightDampeningInto(targetState, aboveState, Direction.UP, aboveState.getLightDampening()) < 15;
   }
 
   /** Checks if the grass at the given position can spread */

@@ -1,10 +1,10 @@
 package slimeknights.tconstruct.tools.modifiers.effect;
 
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -38,9 +38,10 @@ public class HelmetChargingEffect extends MobEffect {
       }
 
       @Override
-      public boolean renderGuiIcon(MobEffectInstance instance, Gui gui, GuiGraphicsExtractor graphics, int x, int y, float z, float alpha) {
+      public boolean extractHudIcon(MobEffectInstance instance, Hud hud, GuiGraphicsExtractor graphics,
+                                    int x, int y, int width, int height, int color) {
         // start by drawing the original texture, skip alpha
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(instance.getEffect()), x + 3, y + 3, 18, 18);
+        graphics.blitSprite(GuiPipeline.TEXTURED, Hud.getMobEffectSprite(instance.getEffect()), x, y, width, height);
 
         // if the helmet has a drawtime, render the extra bar
         if (mc.player != null) {
@@ -51,15 +52,9 @@ public class HelmetChargingEffect extends MobEffect {
             int drawtime = ModifierUtil.getPersistentInt(helmet, GeneralInteractionModifierHook.KEY_DRAWTIME, 0);
             int dd = drawtime + 20;
             if (drawtime > 0 && duration < dd) {
-              int height;
-              if (duration < 20) {
-                height = 18;
-              } else {
-                height = (dd - duration) * 18 / drawtime;
-              }
-              int yOffset = (18 - height);
-              graphics.enableScissor(x + 3, y + 3 + yOffset, x + 21, y + 21);
-              graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_KEY, x + 3, y + 3, 18, 18);
+              int filledHeight = duration < 20 ? height : (dd - duration) * height / drawtime;
+              graphics.enableScissor(x, y + height - filledHeight, x + width, y + height);
+              graphics.blitSprite(GuiPipeline.TEXTURED, BAR_KEY, x, y, width, height);
               graphics.disableScissor();
             }
           }

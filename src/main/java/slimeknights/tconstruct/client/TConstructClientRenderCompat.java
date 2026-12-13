@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.client;
 
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.model.object.skull.PiglinHeadModel;
 import net.minecraft.client.model.object.skull.SkullModel;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
@@ -12,7 +14,6 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent.CreateSkullModels;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -121,22 +122,25 @@ public final class TConstructClientRenderCompat {
   }
 
   @SubscribeEvent
-  static void registerEntityRenderers(RegisterRenderers event) {
-    event.registerEntityRenderer(TinkerWorld.skySlimeEntity.get(), context -> new TinkerSlimeRendererCompat(
+  static void registerEntityRenderers(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.ENTITY_RENDERER) {
+      return;
+    }
+    TConstructClientCompat.registerEntity(event, TinkerWorld.skySlimeEntity.get(), context -> new TinkerSlimeRendererCompat(
       context,
       TConstruct.getResource("textures/entity/sky_slime.png"),
       TConstruct.getResource("textures/entity/steel_slime.png")));
-    event.registerEntityRenderer(TinkerWorld.enderSlimeEntity.get(), context -> new TinkerSlimeRendererCompat(
+    TConstructClientCompat.registerEntity(event, TinkerWorld.enderSlimeEntity.get(), context -> new TinkerSlimeRendererCompat(
       context,
       TConstruct.getResource("textures/entity/ender_slime.png"),
       TConstruct.getResource("textures/entity/knightmetal_slime.png")));
-    event.registerEntityRenderer(TinkerWorld.terracubeEntity.get(), TerracubeRendererCompat::new);
+    TConstructClientCompat.registerEntity(event, TinkerWorld.terracubeEntity.get(), TerracubeRendererCompat::new);
 
-    event.registerEntityRenderer(TinkerGadgets.itemFrameEntity.get(), FancyItemFrameRendererCompat::new);
-    event.registerEntityRenderer(TinkerGadgets.armorStandEntity.get(), FancyArmorStandRendererCompat::new);
-    event.registerEntityRenderer(TinkerGadgets.glowBallEntity.get(), ThrownItemRenderer::new);
-    event.registerEntityRenderer(TinkerGadgets.eflnEntity.get(), ThrownItemRenderer::new);
-    event.registerEntityRenderer(TinkerGadgets.quartzShurikenEntity.get(), ThrownShurikenRenderer::new);
-    event.registerEntityRenderer(TinkerGadgets.flintShurikenEntity.get(), ThrownShurikenRenderer::new);
+    TConstructClientCompat.registerEntity(event, TinkerGadgets.itemFrameEntity.get(), FancyItemFrameRendererCompat::new);
+    TConstructClientCompat.registerEntity(event, TinkerGadgets.armorStandEntity.get(), FancyArmorStandRendererCompat::new);
+    TConstructClientCompat.registerEntity(event, TinkerGadgets.glowBallEntity.get(), ThrownItemRenderer::new);
+    TConstructClientCompat.registerEntity(event, TinkerGadgets.eflnEntity.get(), ThrownItemRenderer::new);
+    TConstructClientCompat.registerEntity(event, TinkerGadgets.quartzShurikenEntity.get(), ThrownShurikenRenderer::new);
+    TConstructClientCompat.registerEntity(event, TinkerGadgets.flintShurikenEntity.get(), ThrownShurikenRenderer::new);
   }
 }

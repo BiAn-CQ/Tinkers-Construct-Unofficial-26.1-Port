@@ -153,7 +153,7 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<IDis
           if (fluid.isSource(fluid.defaultFluidState())
               && !fluid.builtInRegistryHolder().is(TinkerTags.Fluids.HIDE_IN_CREATIVE_TANKS)) {
             try {
-              var bucket = fluid.getBucket();
+              var bucket = BuiltInRegistries.ITEM.getValueOrThrow(fluid.getBucket());
               return bucket != Items.AIR && !bucket.builtInRegistryHolder().is(TinkerTags.Items.HIDDEN_IN_RECIPE_VIEWERS);
             } catch (Exception ignored) {
               // Some fluid implementations throw when they do not provide a bucket.

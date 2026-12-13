@@ -283,7 +283,8 @@ public class ToolAttackUtil {
     // apply knockback
     if (knockback > 0) {
       if (targetLiving != null) {
-        targetLiving.knockback(knockback, Mth.sin(attackerLiving.getYRot() * DEGREE_TO_RADIANS), -Mth.cos(attackerLiving.getYRot() * DEGREE_TO_RADIANS));
+        targetLiving.knockback(knockback, Mth.sin(attackerLiving.getYRot() * DEGREE_TO_RADIANS),
+          -Mth.cos(attackerLiving.getYRot() * DEGREE_TO_RADIANS), damageSource, damage);
       } else {
         targetEntity.push(-Mth.sin(attackerLiving.getYRot() * DEGREE_TO_RADIANS) * knockback, 0.1d, Mth.cos(attackerLiving.getYRot() * DEGREE_TO_RADIANS) * knockback);
       }
@@ -293,9 +294,9 @@ public class ToolAttackUtil {
     // removed: sword sweep attack, handled above
 
     // apply velocity change to players if needed
-    if (targetEntity.hurtMarked && targetEntity instanceof ServerPlayer serverPlayer) {
+    if (targetEntity.needsSync && targetEntity instanceof ServerPlayer serverPlayer) {
       serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(targetEntity));
-      targetEntity.hurtMarked = false;
+      targetEntity.needsSync = false;
       // TODO: why was this needed before? targetEntity.setDeltaMovement(originalTargetMotion);
     }
 
@@ -339,8 +340,8 @@ public class ToolAttackUtil {
     // hurt resistance adjustment for high speed weapons
     float speed = tool.getStats().get(ToolStats.ATTACK_SPEED);
     int time = Math.round(20f / speed);
-    if (time < targetEntity.invulnerableTime) {
-      targetEntity.invulnerableTime = (targetEntity.invulnerableTime + time) / 2;
+    if (targetLiving != null && time < targetLiving.damageCooldownTime) {
+      targetLiving.damageCooldownTime = (targetLiving.damageCooldownTime + time) / 2;
     }
 
     // final attack hooks
@@ -425,21 +426,23 @@ public class ToolAttackUtil {
   /**
    * Hurts an entity, bypassing invulnerability timers.
    * @param target  Entity to damage
-   * @param living  Living version of the target. Needed for the last hurt time.
+   * @param living  Living entity whose damage cooldown applies to the target.
    * @param source  Damage source to apply
    * @param damage  Damage to deal
    * @return True if the entity was actually damaged
    * @see #attackEntitySecondary(DamageSource, float, Entity, LivingEntity, boolean)
    */
   public static boolean hurtNoInvulnerableTime(Entity target, @Nullable LivingEntity living, DamageSource source, float damage) {
-    // store last damage before secondary attack
-    // set hurt resistance time to 0 because we always want to deal damage in traits
-    int lastInvulnerableTime = target.invulnerableTime;
-    target.invulnerableTime = 0;
-    boolean hit = target.hurtOrSimulate(source, damage);
-    // reset to the old time so bows work right
-    target.invulnerableTime = lastInvulnerableTime;
-    return hit;
+    if (living == null) {
+      return target.hurtOrSimulate(source, damage);
+    }
+    int previousCooldown = living.damageCooldownTime;
+    living.damageCooldownTime = 0;
+    try {
+      return target.hurtOrSimulate(source, damage);
+    } finally {
+      living.damageCooldownTime = previousCooldown;
+    }
   }
 
   /**

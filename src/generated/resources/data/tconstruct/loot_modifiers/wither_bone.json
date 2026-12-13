@@ -1,18 +1,21 @@
 {
   "type": "mantle:replace_item",
-  "conditions": [
-    {
-      "condition": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:entities/wither_skeleton"
-    },
-    {
-      "condition": "tconstruct:config",
-      "prop": "wither_bone_drop"
-    }
-  ],
   "functions": [],
   "original": "minecraft:bone",
   "replacement": {
     "id": "tconstruct:necrotic_bone"
+  },
+  "condition": {
+    "type": "minecraft:all_of",
+    "terms": [
+      {
+        "loot_table_id": "minecraft:entities/wither_skeleton",
+        "type": "neoforge:loot_table_id"
+      },
+      {
+        "prop": "wither_bone_drop",
+        "type": "tconstruct:config"
+      }
+    ]
   }
 }

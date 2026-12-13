@@ -70,18 +70,18 @@ public final class ItemStackDataUtil {
   }
 
   /** Decodes an item stack from its 26.1 component codec representation. */
-  public static ItemStack parse(HolderLookup.Provider provider, CompoundTag tag) {
+  public static ItemStack parse(net.minecraft.core.HolderGetter.Provider provider, CompoundTag tag) {
     return ItemStack.OPTIONAL_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag)
       .result().orElse(ItemStack.EMPTY);
   }
 
   /** Encodes an item stack into a new compound tag. */
-  public static CompoundTag save(HolderLookup.Provider provider, ItemStack stack) {
+  public static CompoundTag save(net.minecraft.core.HolderGetter.Provider provider, ItemStack stack) {
     return save(provider, stack, new CompoundTag());
   }
 
   /** Encodes an item stack into the supplied compound tag. */
-  public static CompoundTag save(HolderLookup.Provider provider, ItemStack stack, CompoundTag target) {
+  public static CompoundTag save(net.minecraft.core.HolderGetter.Provider provider, ItemStack stack, CompoundTag target) {
     Tag encoded = ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack)
       .result().orElseGet(CompoundTag::new);
     if (encoded instanceof CompoundTag compound) {

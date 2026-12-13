@@ -1,8 +1,9 @@
 package slimeknights.tconstruct.tools.modifiers.ability.tool;
 
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidType;
 import slimeknights.mantle.data.predicate.fluid.FluidPredicate;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -24,7 +25,7 @@ public class BucketingModifier extends Modifier {
   protected void registerHooks(Builder hookBuilder) {
     super.registerHooks(hookBuilder);
     hookBuilder.addModule(ToolTankHelper.TANK_HANDLER);
-    hookBuilder.addModule(StatBoostModule.add(ToolTankHelper.CAPACITY_STAT).flat(FluidType.BUCKET_VOLUME));
+    hookBuilder.addModule(StatBoostModule.add(ToolTankHelper.CAPACITY_STAT).flat(FluidInstance.BUCKET_VOLUME));
     hookBuilder.addModule(new TankInteractionModule(InteractionSource.ARMOR));
     hookBuilder.addModule(new BucketModule(FluidPredicate.ANY));
     hookBuilder.addModule(ShowOffhandModule.ALLOW_BROKEN);

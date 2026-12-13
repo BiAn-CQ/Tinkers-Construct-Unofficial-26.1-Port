@@ -1,12 +1,14 @@
 package slimeknights.tconstruct.plugin.jei.modifiers;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.gui.GuiPipeline;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.sprite.SpriteId;
@@ -31,21 +33,21 @@ public enum SlotIngredientRenderer implements IIngredientRenderer<SlotCount> {
   /** Shows a slot in the ingredients view */
   INGREDIENT {
     @Override
-    public List<Component> getTooltip(SlotCount slots, TooltipFlag tooltipFlag) {
+    public List<Component> getTooltip(SlotCount slots, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag tooltipFlag) {
       SlotType type = slots.type();
       return appendId(type, Component.translatable(KEY_INGREDIENT, type.getDisplayName()), tooltipFlag);
     }
 
     @Override
-    public void getTooltip(ITooltipBuilder tooltip, SlotCount slots, TooltipFlag tooltipFlag) {
-      tooltip.addAll(getTooltip(slots, tooltipFlag));
+    public void getTooltip(ITooltipBuilder tooltip, SlotCount slots, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag tooltipFlag) {
+      tooltip.addAll(getTooltip(slots, context, player, tooltipFlag));
       JEIPlugin.addCustomIngredientModName(tooltip, TConstruct.getResource(slots.type().getName()));
     }
   },
   /** Shows a slot as an input. Tooltip will discuss required slots. */
   INPUT {
     @Override
-    public List<Component> getTooltip(@Nullable SlotCount slots, TooltipFlag tooltipFlag) {
+    public List<Component> getTooltip(@Nullable SlotCount slots, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag tooltipFlag) {
       if (slots != null) {
         int count = slots.count();
         if (count > 0) {
@@ -65,7 +67,7 @@ public enum SlotIngredientRenderer implements IIngredientRenderer<SlotCount> {
   /** Shows a slot as an output. Tooltip will discuss gained slots. */
   OUTPUT {
     @Override
-    public List<Component> getTooltip(SlotCount slots, TooltipFlag tooltipFlag) {
+    public List<Component> getTooltip(SlotCount slots, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag tooltipFlag) {
       SlotType type = slots.type();
       return appendId(type, type.format(slots.count()), tooltipFlag);
     }
@@ -115,7 +117,7 @@ public enum SlotIngredientRenderer implements IIngredientRenderer<SlotCount> {
       Font fontRenderer = Minecraft.getInstance().font;
       graphics.text(fontRenderer, text, posX + 9 - fontRenderer.width(text), posY + 5, Color.GRAY.getRGB(), false);
     }
-    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITES.computeIfAbsent(SlotCount.type(slots), SLOT_LOOKUP), this == INGREDIENT ? posX : posX + 8, posY, 16, 16);
+    graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_SPRITES.computeIfAbsent(SlotCount.type(slots), SLOT_LOOKUP), this == INGREDIENT ? posX : posX + 8, posY, 16, 16);
   }
 
   /** Appends the ID in advanced tooltip */

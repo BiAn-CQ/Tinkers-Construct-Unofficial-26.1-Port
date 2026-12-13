@@ -96,7 +96,7 @@ public class DuctBlockEntity extends SmelteryFluidIO implements MenuProvider {
   }
 
   @Override
-  protected void saveSynced(CompoundTag tags, net.minecraft.core.HolderLookup.Provider provider) {
+  protected void saveSynced(CompoundTag tags, net.minecraft.core.HolderGetter.Provider provider) {
     super.saveSynced(tags, provider);
     tags.put(TAG_ITEM, itemHandler.writeToNBT(provider));
   }

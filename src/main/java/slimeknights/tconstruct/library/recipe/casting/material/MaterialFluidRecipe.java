@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
+import slimeknights.tconstruct.common.recipe.IIndexedRecipe;
+
 import slimeknights.tconstruct.library.recipe.FluidTinkerIngredients;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
@@ -28,7 +30,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /** Recipe defining casting and composite fluids for a given input */
-public class MaterialFluidRecipe implements ICustomOutputRecipe<ICastingContainer>, IDisplayMaterialRecipe {
+public class MaterialFluidRecipe implements ICustomOutputRecipe<ICastingContainer>, IDisplayMaterialRecipe, IIndexedRecipe {
   public static final RecordLoadable<MaterialFluidRecipe> LOADER = RecordLoadable.create(
     ContextKey.ID.requiredField(),
     FluidIngredient.LOADABLE.requiredField("fluid", r -> r.fluid),
@@ -59,6 +61,10 @@ public class MaterialFluidRecipe implements ICustomOutputRecipe<ICastingContaine
     this.temperature = temperature;
     this.input = inputId == null ? null : MaterialVariant.of(inputId);
     this.output = MaterialVariant.of(outputId);
+  }
+
+  @Override
+  public void addToRecipeIndex() {
     MaterialCastingLookup.registerFluid(this);
   }
 

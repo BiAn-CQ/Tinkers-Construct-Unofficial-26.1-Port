@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.melting;
 
+import mezz.jei.common.platform.Services;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
@@ -88,7 +89,7 @@ public class MeltingFuelHandler {
     RecipeType<?> fuel = TinkerRecipeTypes.FUEL.get();
     for (ItemStack stack : allStacks) {
       try {
-        int burnTime = stack.getBurnTime(fuel, net.minecraft.client.Minecraft.getInstance().level.fuelValues());
+        int burnTime = Services.PLATFORM.getItemStackHelper().getFuelProperties(stack, fuel).burnTime();
         if (burnTime > 0) {
           fuels.add(stack);
           newFuels.put(itemHelper.getUid(stack, UidContext.Ingredient), burnTime);

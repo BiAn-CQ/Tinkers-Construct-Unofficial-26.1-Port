@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools.clientcompat;
 
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -14,7 +16,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ExtraCodecs;
-import net.neoforged.neoforge.client.event.RegisterSpriteSourcesEvent;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.TConstruct;
@@ -49,8 +50,11 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
   });
 
   @Internal
-  public static void register(RegisterSpriteSourcesEvent event) {
-    event.register(TConstruct.getResource("shield_banner_to_modifier"), CODEC);
+  public static void register(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.SPRITE_SOURCE_TYPE) {
+      return;
+    }
+    event.register(ClientRegistries.SPRITE_SOURCE_TYPE, TConstruct.getResource("shield_banner_to_modifier"), () -> CODEC);
   }
 
   @Override

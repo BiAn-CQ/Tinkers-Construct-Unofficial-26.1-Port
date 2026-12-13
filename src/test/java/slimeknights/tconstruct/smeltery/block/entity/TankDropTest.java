@@ -109,17 +109,18 @@ class TankDropTest extends CoreTestBootstrap {
     source.setLevel(level);
     LootContext context = mock(LootContext.class);
     when(context.getLevel()).thenReturn(level);
-    when(context.getOptionalParameter(LootContextParams.BLOCK_ENTITY)).thenReturn(source);
+    when(context.getOptional(LootContextParams.BLOCK_ENTITY)).thenReturn(source);
 
     String path = "/data/tconstruct/loot_table/blocks/" + BuiltInRegistries.BLOCK.getKey(block).getPath() + ".json";
     try (InputStream stream = TankDropTest.class.getResourceAsStream(path)) {
       assertThat(stream).as("loot table %s", path).isNotNull();
-      JsonArray functions = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
+      var modifier = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
         .getAsJsonObject().getAsJsonArray("pools").get(0).getAsJsonObject()
-        .getAsJsonArray("entries").get(0).getAsJsonObject().getAsJsonArray("functions");
+        .getAsJsonArray("entries").get(0).getAsJsonObject().get("modifier");
       ItemStack dropped = new ItemStack(block);
+      var functions = modifier.isJsonArray() ? modifier.getAsJsonArray().asList() : java.util.List.of(modifier);
       for (var json : functions) {
-        LootItemFunction function = LootItemFunctions.ROOT_CODEC
+        LootItemFunction function = LootItemFunctions.TYPED_CODEC
           .parse(registries.createSerializationContext(JsonOps.INSTANCE), json).getOrThrow();
         dropped = function.apply(dropped, context);
       }

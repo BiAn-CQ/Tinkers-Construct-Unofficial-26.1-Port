@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.item;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -143,7 +144,7 @@ public class TankItem extends BlockTooltipItem {
               ItemStack split = held.split(1);
               setTank(split, tank);
               if (!player.getInventory().add(split)) {
-                player.drop(split, false);
+                player.drop(split, false, Prediction.SERVER_ONLY);
               }
             }
           }
@@ -178,7 +179,7 @@ public class TankItem extends BlockTooltipItem {
     if (player.containerMenu.getCarried() == held) {
       player.containerMenu.setCarried(FluidTransferHelper.getOrTransferFilled(player, held, result));
     } else if (!player.getInventory().add(result)) {
-      player.drop(result, false);
+      player.drop(result, false, Prediction.SERVER_ONLY);
     }
   }
 

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.modifiers;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Player;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -41,7 +43,7 @@ public record ModifierIngredientRenderer(int width, int height) implements IIngr
   }
 
   @Override
-  public List<Component> getTooltip(ModifierEntry entry, TooltipFlag flag) {
+  public List<Component> getTooltip(ModifierEntry entry, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag flag) {
     List<Component> tooltip = entry.getModifier().getDescriptionList(entry.getLevel());
     if (flag.isAdvanced()) {
       tooltip = new ArrayList<>(tooltip);

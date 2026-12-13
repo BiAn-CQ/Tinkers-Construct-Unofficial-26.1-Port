@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.menu;
 
+import net.minecraft.util.Prediction;
 import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -67,7 +68,7 @@ public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStatio
     for (ArmorSlotType slotType : slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial.ARMOR_TYPES) {
       this.addSlot(new ArmorSlot(inv, armorSlot(slotType), 152, 20 + slotType.ordinal() * 18));
     }
-    this.addSlot(new Slot(inv, 40, 132, 74));
+    this.addSlot(new Slot(inv, 40, 132, 74, Slot.Section.EQUIPMENT));
 
     this.addInventorySlots();
   }
@@ -123,38 +124,60 @@ public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStatio
     }
   }
 
+  /** Checks the same slots and stack limits used by the quick-move merge. */
+  private boolean hasResultSpace(ItemStack result, int start, int end) {
+    for (int index = start; index < end; index++) {
+      Slot target = this.slots.get(index);
+      if (!this.canTakeItemForPickAll(result, target)) {
+        continue;
+      }
+      int limit = Math.min(result.getMaxStackSize(), target.getMaxStackSize(result));
+      ItemStack present = target.getItem();
+      if (present.isEmpty()) {
+        if (limit > 0 && target.mayPlace(result)) {
+          return true;
+        }
+      } else if (result.isStackable() && present.getCount() < limit && ItemStack.isSameItemSameComponents(result, present)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean hasResultSpace(ItemStack result) {
+    if (this.playerInventoryStart > 0 && hasResultSpace(result, this.playerInventoryStart, this.slots.size())) {
+      return true;
+    }
+    for (var container : this.subContainers) {
+      var range = this.subContainerSlotRanges.get(container);
+      if (hasResultSpace(result, range.getLeft(), range.getRight())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   @Override
   public ItemStack quickMoveStack(Player player, int index) {
     Slot slot = this.slots.get(index);
-    // fix issue on shift clicking from the result slot if the recipe result mismatches the displayed item
-    if (slot == resultSlot) {
-      if (tile != null && slot.hasItem()) {
-        // return the original result so shift click works
-        ItemStack original = slot.getItem().copy();
-        // but add the true result into the inventory
-        ItemStack result = original.copy();
-        // take the result before we put it in containers; lets events modify the stack
-        tile.onCraft(player, result, result.getCount());
-        boolean nothingDone = true;
-        if (!subContainers.isEmpty()) { // the sub container check does not do well with 0 sub containers
-          nothingDone = this.refillAnyContainer(result, this.subContainers);
-        }
-        nothingDone &= this.moveToPlayerInventory(result);
-        if (!subContainers.isEmpty()) {
-          nothingDone &= this.moveToAnyContainer(result, this.subContainers);
-        }
-        // if successfully added to an inventory, update
-        if (!nothingDone) {
-          if (!result.isEmpty()) {
-            player.drop(result, false);
-          }
-          tile.getCraftingResult().clearContent();
-          return original;
-        }
-      }
-      return ItemStack.EMPTY;
-    } else {
+    if (slot != resultSlot) {
       return super.quickMoveStack(player, index);
     }
+    if (tile == null || !slot.hasItem() || !hasResultSpace(slot.getItem())) {
+      return ItemStack.EMPTY;
+    }
+
+    ItemStack original = slot.getItem().copy();
+    ItemStack result = original.copy();
+    // Crafting events may modify the result before it enters an inventory.
+    tile.onCraft(player, result, result.getCount());
+    this.refillAnyContainer(result, this.subContainers);
+    this.moveToPlayerInventory(result);
+    this.moveToAnyContainer(result, this.subContainers);
+    if (!result.isEmpty()) {
+      player.drop(result, false, Prediction.SERVER_ONLY);
+    }
+    tile.getCraftingResult().clearContent();
+    return original;
   }
 }

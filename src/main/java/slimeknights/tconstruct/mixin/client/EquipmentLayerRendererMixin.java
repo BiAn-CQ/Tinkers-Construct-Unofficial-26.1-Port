@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import slimeknights.tconstruct.client.TinkerArmorClientExtension;
 import slimeknights.tconstruct.client.SlimeskullRenderer;
 
@@ -42,7 +42,7 @@ public abstract class EquipmentLayerRendererMixin {
   private EquipmentAssetManager equipmentAssets;
 
   @Inject(
-    method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V",
+    method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)I",
     at = @At("TAIL")
   )
   private <S> void tconstruct$renderMaterialLuminosity(
@@ -57,7 +57,7 @@ public abstract class EquipmentLayerRendererMixin {
     @Nullable Identifier textureOverride,
     int outlineColor,
     int startingOrder,
-    CallbackInfo callback
+    CallbackInfoReturnable<Integer> callback
   ) {
     if (!(IClientItemExtensions.of(stack) instanceof TinkerArmorClientExtension extension)) {
       return;
@@ -92,8 +92,7 @@ public abstract class EquipmentLayerRendererMixin {
         OverlayTexture.NO_OVERLAY,
         color,
         null,
-        outlineColor,
-        null
+        outlineColor
       );
     }
 

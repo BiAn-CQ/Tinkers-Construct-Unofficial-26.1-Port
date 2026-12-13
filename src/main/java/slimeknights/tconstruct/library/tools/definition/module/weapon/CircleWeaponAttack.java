@@ -67,7 +67,7 @@ public record CircleWeaponAttack(LevelingValue diameters) implements MeleeHitToo
         if (aoeTarget != attacker && aoeTarget != target && !attacker.isAlliedTo(aoeTarget) && ToolAttackUtil.isAttackable(attacker, aoeTarget)
             && !(aoeTarget instanceof ArmorStand stand && stand.isMarker()) && target.distanceToSqr(aoeTarget) < rangeSq) {
           float angle = attacker.getYRot() * ((float)Math.PI / 180F);
-          aoeTarget.knockback(0.4F, Mth.sin(angle), -Mth.cos(angle));
+          aoeTarget.knockback(0.4F, Mth.sin(angle), -Mth.cos(angle), context.makeDamageSource(), damage);
           // TODO: do we want to bring back the behavior where circle returns success if any AOE target is hit?
           ToolAttackUtil.performAttack(tool, context.withAOETarget(aoeTarget));
         }

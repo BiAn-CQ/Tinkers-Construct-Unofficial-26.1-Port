@@ -72,12 +72,12 @@ public final class SlimeskullRenderer {
     int color = getHeadColor(materials.getMaterial(1));
     collector.submitModel(
       model, skullState, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY,
-      color, null, outlineColor, null
+      color, null, outlineColor
     );
     if (stack.hasFoil()) {
       collector.submitModel(
-        model, skullState, poseStack, RenderTypes.armorEntityGlint(), lightCoords, OverlayTexture.NO_OVERLAY,
-        color, null, outlineColor, null
+        model, skullState, poseStack, RenderTypes.trimmedArmorGlint(), lightCoords, OverlayTexture.NO_OVERLAY,
+        color, null, outlineColor
       );
     }
     poseStack.popPose();

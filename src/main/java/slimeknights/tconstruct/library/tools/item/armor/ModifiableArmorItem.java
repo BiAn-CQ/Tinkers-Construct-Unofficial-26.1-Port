@@ -22,7 +22,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -142,14 +142,14 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
     return armorSlotType == ArmorSlotType.BOOTS && ModifierUtil.checkVolatileFlag(stack, SNOW_BOOTS);
   }
 
-  public boolean isEnderMask(ItemStack stack, Player player, EnderMan endermanEntity) {
+  public boolean isEnderMask(ItemStack stack, Player player, Enderman endermanEntity) {
     return armorSlotType == ArmorSlotType.HELMET && ModifierUtil.checkVolatileFlag(stack, ENDERMASK);
   }
 
   @Override
   public boolean isGazeDisguise(ItemStack stack, Player player, @Nullable LivingEntity entity) {
-    return (entity == null || entity instanceof EnderMan)
-      && isEnderMask(stack, player, (EnderMan)entity);
+    return (entity == null || entity instanceof Enderman)
+      && isEnderMask(stack, player, (Enderman)entity);
   }
 
   @Override
@@ -284,11 +284,11 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
   }
 
   @Override
-  public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T damager, Consumer<Item> onBroken) {
+  public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T damager, Consumer<ItemStack> onBroken) {
     // We basically emulate Itemstack.damageItem here. We always return 0 to skip the handling in ItemStack.
     // If we don't tools ignore our damage logic
     if (canBeDepleted() && ToolDamageUtil.damage(ToolStack.from(stack), amount, damager, stack)) {
-      onBroken.accept(stack.getItem());
+      onBroken.accept(stack);
     }
 
     return 0;

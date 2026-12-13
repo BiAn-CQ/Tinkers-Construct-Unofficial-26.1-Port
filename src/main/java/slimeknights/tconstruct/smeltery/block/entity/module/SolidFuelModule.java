@@ -1,5 +1,16 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.loot.NeoForgeLootContextParams;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +26,6 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuelLookup;
 
@@ -47,6 +57,30 @@ public class SolidFuelModule extends FuelModule {
   }
 
 
+  /** Evaluates a fuel component in the active melter's context. */
+  public static int getBurnTime(ItemStack stack, MantleBlockEntity blockEntity) {
+    var fuel = stack.get(DataComponents.COOKING_FUEL);
+    if (fuel == null) {
+      return 0;
+    }
+    if (fuel.burnTime() instanceof ResolvableInt.Constant constant) {
+      return constant.value();
+    }
+    if (!(blockEntity.getLevel() instanceof ServerLevel level)) {
+      return 4;
+    }
+    var parameters = ContextMap.builder()
+      .set(LootContextParams.BLOCK_STATE, blockEntity.getBlockState())
+      .set(LootContextParams.BLOCK_ENTITY, blockEntity)
+      .set(LootContextParams.ORIGIN, Vec3.atCenterOf(blockEntity.getBlockPos()))
+      .set(NeoForgeLootContextParams.QUERIED_STACK, stack);
+    if (blockEntity instanceof Container container) {
+      parameters.set(LootContextParams.CONTAINER, container);
+    }
+    var context = new LootContext.Builder(new LootParams(level, parameters.build(), Map.of(), 0)).create(Optional.empty());
+    return fuel.burnTime().get(context, 0);
+  }
+
   /* Fuel updating */
 
   /**
@@ -57,7 +91,7 @@ public class SolidFuelModule extends FuelModule {
   private int trySolidFuel(ResourceHandler<ItemResource> handler, boolean consume) {
     for (int i = 0; i < handler.size(); i++) {
       ItemStack stack = ItemUtil.getStack(handler, i);
-      int time = stack.getBurnTime(TinkerRecipeTypes.FUEL.get(), getLevel().fuelValues()) / 4;
+      int time = getBurnTime(stack, parent) / 4;
       if (time > 0) {
         MeltingFuel solid = MeltingFuelLookup.getSolid();
         if (consume) {

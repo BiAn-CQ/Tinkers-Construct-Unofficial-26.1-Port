@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tools.modifiers.loot;
 
+import net.minecraft.core.Holder;
+import java.util.Optional;
+import slimeknights.mantle.data.MantleCodecs;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 
 import com.google.common.collect.ImmutableSet;
@@ -19,8 +22,8 @@ import java.util.List;
 import java.util.Set;
 
 /** Boosts drop rates based on modifier level */
-public class ModifierBonusLootFunction extends LootItemConditionalFunction {
-  public static final MapCodec<ModifierBonusLootFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> commonFields(instance).and(instance.group(
+public class ModifierBonusLootFunction extends LootItemConditionalFunction.ContextUser {
+  public static final MapCodec<ModifierBonusLootFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(MantleCodecs.LOOT_CONDITION.forGetter(function -> function.condition)).and(instance.group(
     net.minecraft.resources.Identifier.CODEC.xmap(ModifierId::new, ModifierId::location).fieldOf("modifier").forGetter(function -> function.modifier),
     BonusFormula.CODEC.forGetter(function -> function.formula),
     com.mojang.serialization.Codec.BOOL.optionalFieldOf("include_base", true).forGetter(function -> function.includeBase)
@@ -32,7 +35,7 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
   /** If true, considers level 1 as bonus, if false considers level 1 as no bonus */
   private final boolean includeBase;
 
-  protected ModifierBonusLootFunction(List<LootItemCondition> conditions, ModifierId modifier, BonusFormula formula, boolean includeBase) {
+  protected ModifierBonusLootFunction(Optional<Holder<LootItemCondition>> conditions, ModifierId modifier, BonusFormula formula, boolean includeBase) {
     super(conditions);
     this.modifier = modifier;
     this.formula = formula;
@@ -61,13 +64,13 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
 
 
   @Override
-  public Set<ContextKey<?>> getReferencedContextParams() {
+  public Set<ContextKey<?>> getRequiredParams() {
     return ImmutableSet.of(LootContextParams.TOOL);
   }
 
   @Override
   protected ItemStack run(ItemStack stack, LootContext context) {
-    net.minecraft.world.item.ItemInstance tool = context.getParameter(LootContextParams.TOOL);
+    net.minecraft.world.item.ItemInstance tool = java.util.Objects.requireNonNull(context.getOptional(LootContextParams.TOOL));
     int level = tool instanceof ItemStack itemStack ? ModifierUtil.getModifierLevel(itemStack, modifier) : 0;
     if (!includeBase) {
       level--;
@@ -79,7 +82,7 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
   }
 
   @Override
-  public MapCodec<? extends LootItemConditionalFunction> codec() {
+  public MapCodec<? extends LootItemConditionalFunction.ContextUser> codec() {
     return CODEC;
   }
 

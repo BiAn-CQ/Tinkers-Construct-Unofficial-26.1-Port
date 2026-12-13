@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.client;
 
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -15,9 +17,6 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -74,21 +73,30 @@ public final class TConstructItemModelProperties {
   }
 
   @SubscribeEvent
-  static void registerConditional(RegisterConditionalItemModelPropertyEvent event) {
-    event.register(BROKEN_ID, Broken.MAP_CODEC);
-    event.register(CHARGING_ID, ChargingCondition.MAP_CODEC);
-    event.register(CAST_ID, Cast.MAP_CODEC);
+  static void registerConditional(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE) {
+      return;
+    }
+    event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, BROKEN_ID, () -> Broken.MAP_CODEC);
+    event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, CHARGING_ID, () -> ChargingCondition.MAP_CODEC);
+    event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, CAST_ID, () -> Cast.MAP_CODEC);
   }
 
   @SubscribeEvent
-  static void registerRange(RegisterRangeSelectItemModelPropertyEvent event) {
-    event.register(CHARGING_ID, Charging.MAP_CODEC);
-    event.register(CHARGE_ID, Charge.MAP_CODEC);
+  static void registerRange(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE) {
+      return;
+    }
+    event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, CHARGING_ID, () -> Charging.MAP_CODEC);
+    event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, CHARGE_ID, () -> Charge.MAP_CODEC);
   }
 
   @SubscribeEvent
-  static void registerSelect(RegisterSelectItemModelPropertyEvent event) {
-    event.register(AMMO_ID, Ammo.TYPE);
+  static void registerSelect(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE) {
+      return;
+    }
+    event.register(ClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, AMMO_ID, () -> Ammo.TYPE);
   }
 
   /** True when the tool's fake durability has reached its broken state. */

@@ -41,8 +41,11 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
   }
 
   @Override
-  public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor graphics) {
+    int mouseX = graphics.mouseX();
+    int mouseY = graphics.mouseY();
+    float partialTicks = graphics.partialTicks();
+    super.extractBackground(graphics);
     GuiUtil.drawBackground(graphics, this, BACKGROUND);
 
     // fuel
@@ -61,8 +64,10 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
   }
 
   @Override
-  protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-    super.extractLabels(graphics, mouseX, mouseY);
+  protected void extractLabels(GuiGraphicsExtractor graphics) {
+    int mouseX = graphics.mouseX();
+    int mouseY = graphics.mouseY();
+    super.extractLabels(graphics);
     int checkX = mouseX - this.leftPos;
     int checkY = mouseY - this.topPos;
 
@@ -81,8 +86,10 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
   }
 
   @Override
-  protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-    super.extractTooltip(graphics, mouseX, mouseY);
+  public void extractRenderState(GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
+    int mouseX = graphics.mouseX();
+    int mouseY = graphics.mouseY();
 
     // tank tooltip
     if (tank != null) tank.renderTooltip(graphics, mouseX, mouseY);
@@ -100,11 +107,11 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
     double mouseY = event.y();
     int button = event.button();
     assert minecraft != null && minecraft.player != null && minecraft.gameMode != null;
-    if (!minecraft.player.isSpectator() && (button == 0 || button == 1) && !menu.getCarried().isEmpty()) {
+    if (!minecraft.player.isSpectator() && !menu.getCarried().isEmpty()) {
       int checkX = (int)mouseX - leftPos;
       int checkY = (int)mouseY - topPos;
       // left-clicking the fluid puts it in the held item (button 0/2)
-      // right-clicking or left clicking the empty spot dumps the item (button 1/3)
+      // right-clicking empties the held item (menu action 1/3)
 
       // try tank first
       if (tank != null && tank.tryClick(checkX, checkY, button, 0)) {

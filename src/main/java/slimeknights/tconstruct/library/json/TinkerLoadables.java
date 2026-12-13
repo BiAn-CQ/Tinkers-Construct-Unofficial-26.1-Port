@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.json;
 
+import net.minecraft.core.IdMap;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -10,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.stats.StatType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -61,17 +64,17 @@ public class TinkerLoadables {
   /* Registries */
   public static final StringLoadable<StatType<?>> STAT_TYPE = new RegistryLoadable<>(BuiltInRegistries.STAT_TYPE);
   public static final StringLoadable<Identifier> CUSTOM_STAT = new RegistryLoadable<>(BuiltInRegistries.CUSTOM_STAT);
-  public static final StringLoadable<RecipeType<?>> RECIPE_TYPE = new RegistryLoadable<>(BuiltInRegistries.RECIPE_TYPE);
+  public static final StringLoadable<RecipeType<?>> RECIPE_TYPE = Loadables.RECIPE_TYPE;
   /** Holder-valued enchantment loadable for registries that require holder identity. */
   public static final StringLoadable<Holder<Enchantment>> ENCHANTMENT_HOLDER = new StringLoadable<>() {
     @Override
     public Holder<Enchantment> parseString(String name, String key, TypedMap context) {
-      RegistryOps.RegistryInfoLookup registryLookup = context.get(ContextKey.REGISTRY_LOOKUP);
+      HolderGetter.Provider registryLookup = context.get(ContextKey.REGISTRY_LOOKUP);
       if (registryLookup != null) {
         ResourceKey<Enchantment> enchantmentKey = ResourceKey.create(Registries.ENCHANTMENT, Identifier.parse(name));
-        RegistryOps.RegistryInfo<Enchantment> info = registryLookup.lookup(Registries.ENCHANTMENT).orElse(null);
+        var info = registryLookup.lookup(Registries.ENCHANTMENT).orElse(null);
         if (info != null) {
-          return info.getter().getOrThrow(enchantmentKey);
+          return info.getOrThrow(enchantmentKey);
         }
       }
       RegistryAccess access = context.get(ContextKey.REGISTRY_ACCESS);
@@ -105,22 +108,25 @@ public class TinkerLoadables {
     @Override
     public Holder<Enchantment> decode(FriendlyByteBuf buffer, TypedMap context) {
       int id = buffer.readVarInt();
-      Registry<Enchantment> registry = context.get(ContextKey.REGISTRY_ACCESS) != null
-        ? context.get(ContextKey.REGISTRY_ACCESS).lookupOrThrow(Registries.ENCHANTMENT)
-        : RegistryHelper.getRegistry(Registries.ENCHANTMENT);
-      if (registry == null) {
-        throw new IllegalStateException("Enchantment registry is not available");
-      }
-      return registry.get(id).orElseThrow(() -> new IllegalArgumentException("Unknown enchantment registry ID " + id));
+      return bufferRegistry(buffer, context.get(ContextKey.REGISTRY_ACCESS)).byIdOrThrow(id);
     }
 
     @Override
     public void encode(FriendlyByteBuf buffer, Holder<Enchantment> holder) {
-      Registry<Enchantment> registry = RegistryHelper.getRegistry(Registries.ENCHANTMENT);
+      buffer.writeVarInt(bufferRegistry(buffer, null).getIdOrThrow(holder));
+    }
+
+    private IdMap<Holder<Enchantment>> bufferRegistry(FriendlyByteBuf buffer, RegistryAccess access) {
+      if (buffer instanceof RegistryFriendlyByteBuf registryBuffer) {
+        return registryBuffer.ids().idHolderMapOrThrow(Registries.ENCHANTMENT);
+      }
+      Registry<Enchantment> registry = access == null
+        ? RegistryHelper.getRegistry(Registries.ENCHANTMENT)
+        : access.lookupOrThrow(Registries.ENCHANTMENT);
       if (registry == null) {
         throw new IllegalStateException("Enchantment registry is not available");
       }
-      buffer.writeVarInt(registry.getId(holder.value()));
+      return registry.asHolderIdMap();
     }
   };
 
@@ -158,7 +164,8 @@ public class TinkerLoadables {
   });
 
   /* Loot tables */
-  /** Loadable for a loot entry instance */
+  /** @deprecated use {@link Loadables#LOOT_ENTRY} */
+  @Deprecated(forRemoval = true)
   public static final Loadable<LootPoolEntryContainer> LOOT_ENTRY = Loadables.LOOT_ENTRY;
 
   /** Loadble requiring the argument to be an instance of the passed class */

@@ -52,8 +52,8 @@ public class InventorySlotSyncPacket implements IThreadsafePacket {
         // server-authoritative changes such as a casting output or removing a consumed cast.
         if (blockEntity instanceof Container container && packet.slot >= 0 && packet.slot < container.getContainerSize()) {
           container.setItem(packet.slot, packet.itemStack.copy());
-          //noinspection ConstantConditions
-          Minecraft.getInstance().levelRenderer.blockChanged(null, packet.pos, null, null, 0);
+          var state = blockEntity.getBlockState();
+          world.sendBlockUpdated(packet.pos, state, state, 0);
         }
       }
     }

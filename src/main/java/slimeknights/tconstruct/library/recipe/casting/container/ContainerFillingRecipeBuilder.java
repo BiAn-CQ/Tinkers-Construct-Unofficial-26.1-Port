@@ -84,7 +84,7 @@ public class ContainerFillingRecipeBuilder extends AbstractRecipeBuilder<Contain
 
   @Override
   public void save(RecipeOutput consumerIn, Identifier id) {
-    var advancementId = this.buildOptionalAdvancement(id, "casting");
+    var advancementId = this.buildOptionalAdvancement(consumerIn, id, "casting");
     saveRecipe(consumerIn, id, new ContainerFillingRecipe(
       recipeType, recipeSerializer, id, group, fluidAmount, BuiltInRegistries.ITEM.getValue(result)), advancementId);
   }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jei;
 
+import net.minecraft.client.gui.GuiPipeline;
 import lombok.Getter;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -12,7 +13,6 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -25,7 +25,6 @@ import slimeknights.tconstruct.library.tools.layout.LayoutSlot;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.modifiers.hook.build.CraftCountModifierHook;
 import slimeknights.tconstruct.library.tools.nbt.MaterialIdNBT;
-import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.library.tools.part.IToolPart;
 import slimeknights.tconstruct.plugin.jei.util.CategoryUtil;
@@ -135,13 +134,6 @@ public class ToolBuildingCategory implements TinkersRecipeCategory<ToolBuildingR
         variants.add(parts.get(i).getMaterial(inputSlots.get(i).getDisplayedItemStack().orElse(ItemStack.EMPTY)));
       }
       variants.addAll(recipe.getExtraMaterials());
-      ItemStack stack = new MaterialIdNBT(variants).updateStack(new ItemStack(recipe.getOutput()));
-      if (stack.getMaxStackSize() > 1) {
-        ToolStack tool = ToolStack.from(stack);
-        tool.rebuildStats();
-        stack.setCount(CraftCountModifierHook.maxStackSize(tool, recipe.shrinkToolSlotBy()));
-      }
-
       resultSlot.createDisplayOverrides().addItemStack(CraftCountModifierHook.copyMaterials(new MaterialIdNBT(variants), recipe.getOutput(), recipe.getOutputCount()));
     }
   }
@@ -162,11 +154,11 @@ public class ToolBuildingCategory implements TinkersRecipeCategory<ToolBuildingR
 
     // Fade the enlarged tool into the background. Alpha must be submitted with each
     // blit: the cover and slot textures relied on shader color alpha before 26.1.
-    graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_LOC, 5, 6, 122, 77, 70, 60, 256, 256, ARGB.white(0.82f));
+    graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_LOC, 5, 6, 122, 77, 70, 60, 256, 256, ARGB.white(0.82f));
 
     for (LayoutSlot layoutSlot : recipe.getLayoutSlots()) {
       // need to offset by 1 because the inventory slot icons are 18x18
-      graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_LOC,
+      graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_LOC,
                     layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1,
                     144, 59, SLOT_SIZE, SLOT_SIZE, 256, 256, ARGB.white(0.28f));
     }

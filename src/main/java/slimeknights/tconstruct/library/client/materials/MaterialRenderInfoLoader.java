@@ -106,9 +106,9 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
   public void onReloadSafe(ResourceManager manager) {
     // first, we need to fetch all relevant JSON files
     Map<Identifier,JsonElement> jsons = new HashMap<>();
-    SimpleJsonResourceReloadListener.scanDirectoryWithModifier(
+    SimpleJsonResourceReloadListener.scanDirectory(
       manager, FileToIdConverter.json(FOLDER), com.mojang.serialization.JsonOps.INSTANCE,
-      TinkerJsonResourceReloadListener.JSON_ELEMENT_CODEC, jsons, ignored -> {});
+      TinkerJsonResourceReloadListener.JSON_ELEMENT_CODEC, jsons);
     // final result map
     Map<MaterialVariantId,MaterialRenderInfo> map = new HashMap<>();
 

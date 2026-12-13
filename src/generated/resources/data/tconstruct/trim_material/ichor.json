@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_ichor",
   "description": {
     "color": "#FF970D",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.ichor"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:ichor"
 }

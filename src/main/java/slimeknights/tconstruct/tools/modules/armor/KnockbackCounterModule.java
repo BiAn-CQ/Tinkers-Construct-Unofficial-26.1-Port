@@ -120,7 +120,7 @@ public record KnockbackCounterModule(TinkerDataKey<SlotInCharge> slotInCharge, L
       // did we end up with any bonus?
       if (bestBonus > 0) {
         float angle = attacker.getYRot() * (float)Math.PI / 180F;
-        attacker.knockback(bestBonus, -Mth.sin(angle), Mth.cos(angle));
+        attacker.knockback(bestBonus, -Mth.sin(angle), Mth.cos(angle), defender.damageSources().mobAttack(defender), 0, true);
       }
     }
   }

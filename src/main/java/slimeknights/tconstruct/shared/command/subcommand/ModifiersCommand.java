@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.shared.command.subcommand;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -37,20 +37,20 @@ public class ModifiersCommand {
    * @param subCommand  Command builder
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_GAME_COMMANDS))
+    subCommand.requires(MantleCommand.permission(MantleCommand.PERMISSION_GAME_COMMANDS))
               .then(Commands.argument("targets", EntityArgument.entities())
                             // modifiers <target> add <modifier> [<level>]
                             .then(Commands.literal("add")
-                                          .then(Commands.argument("modifier", ModifierArgument.modifier())
+                                          .then(Commands.argument("modifier", ModifierArgument.modifier().toBrigadier())
                                                         .executes(context -> add(context, 1))
-                                                        .then(Commands.argument("level", IntegerArgumentType.integer(1))
-                                                                      .executes(context -> add(context, IntegerArgumentType.getInteger(context, "level"))))))
+                                                        .then(Commands.argument("level", IntegerArgument.integer(1))
+                                                                      .executes(context -> add(context, IntegerArgument.getInteger(context, "level"))))))
                             // modifiers <target> remove <modifier> [<level>]
                             .then(Commands.literal("remove")
-                                          .then(Commands.argument("modifier", ModifierArgument.modifier())
+                                          .then(Commands.argument("modifier", ModifierArgument.modifier().toBrigadier())
                                                         .executes(context -> remove(context, -1))
-                                                        .then(Commands.argument("level", IntegerArgumentType.integer(1))
-                                                                      .executes(context -> remove(context, IntegerArgumentType.getInteger(context, "level")))))));
+                                                        .then(Commands.argument("level", IntegerArgument.integer(1))
+                                                                      .executes(context -> remove(context, IntegerArgument.getInteger(context, "level")))))));
   }
 
   /** Runs the command */

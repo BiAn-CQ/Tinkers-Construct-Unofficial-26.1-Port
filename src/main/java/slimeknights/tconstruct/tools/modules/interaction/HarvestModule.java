@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -161,9 +162,9 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
     // if we found one, replant, no seed means break
     if (hasSeed) {
       world.setBlockAndUpdate(pos, replant);
-      state.spawnAfterBreak(world, pos, stack, true);
+      state.spawnAfterBreak(world, pos, stack, true, player);
       // set block state will not play sounds, destory block will
-      world.playSound(null, pos, state.getSoundType(world, pos, player).getBreakSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+      state.getSounds(world, pos, player).breakSound().ifPresent(sound -> world.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 1, 1));
     } else {
       world.destroyBlock(pos, false);
     }
@@ -267,10 +268,10 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
         // animations
         if (player != null) {
           if (didHarvest) {
-            player.swing(context.getHand());
+            player.swing(context.getHand(), SwingAnimation.DEFAULT, false);
           }
           if (broken) {
-            player.onEquippedItemBroken(context.getItemInHand().getItem(), player.getEquipmentSlotForItem(context.getItemInHand()));
+            player.onEquippedItemBroken(context.getItemInHand(), player.getEquipmentSlotForItem(context.getItemInHand()));
           }
         }
       }

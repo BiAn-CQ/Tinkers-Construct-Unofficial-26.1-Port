@@ -1,10 +1,10 @@
 package slimeknights.tconstruct.client;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -12,14 +12,11 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -34,8 +31,7 @@ import slimeknights.tconstruct.tools.modules.cosmetic.TrimModule;
 import javax.annotation.Nullable;
 
 /**
- * Renders Tinkers' persistent armor trims through the native 26.1 armor-trim
- * atlas.  Tinkers stores its trim as modifier data rather than the vanilla
+ * Renders Tinkers' persistent armor trims through the native palette manager.  Tinkers stores its trim as modifier data rather than the vanilla
  * {@code DataComponents.TRIM} component, so the vanilla EquipmentLayerRenderer
  * cannot see it on its own.
  */
@@ -44,7 +40,6 @@ final class TConstructArmorTrimLayer extends RenderLayer<AvatarRenderState, Play
   private static final int OVERLAY_RENDER_ORDER = 8;
 
   private final ArmorModelSet<PlayerModel> modelSet;
-  private final TextureAtlas trimAtlas;
 
   TConstructArmorTrimLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent,
                            net.minecraft.client.model.geom.EntityModelSet entityModels,
@@ -55,8 +50,6 @@ final class TConstructArmorTrimLayer extends RenderLayer<AvatarRenderState, Play
       entityModels,
       part -> new PlayerModel(part, slim)
     );
-    this.trimAtlas = Minecraft.getInstance().getAtlasManager()
-      .getAtlasOrThrow(AtlasIds.ARMOR_TRIMS);
   }
 
   @Override
@@ -91,29 +84,20 @@ final class TConstructArmorTrimLayer extends RenderLayer<AvatarRenderState, Play
       return order;
     }
 
-    EquipmentClientInfo.LayerType layerType = state.isBaby
-      ? EquipmentClientInfo.LayerType.HUMANOID_BABY
-      : slot == EquipmentSlot.LEGS
-        ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS
-        : EquipmentClientInfo.LayerType.HUMANOID;
-    Identifier spriteId = trim.layerAssetId(layerType.trimAssetPrefix(), equippable.assetId().orElseThrow());
-    TextureAtlasSprite sprite = trimAtlas.getSprite(spriteId);
-    if (MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
+    if (state.isBaby) {
       return order;
     }
-
-    PlayerModel model = modelSet.get(slot);
+    EquipmentClientInfo.LayerType layerType = slot == EquipmentSlot.LEGS
+      ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS
+      : EquipmentClientInfo.LayerType.HUMANOID;
+    Identifier base = trim.pattern().value().assetId().withPath(path -> layerType.trimAssetPrefix() + "/" + path);
+    var texture = Minecraft.getInstance().getPalettedTextureManager().getOrPrepare(base, trim.material().value().paletteId());
+    if (MissingTextureAtlasSprite.getLocation().equals(texture.textureLocation())) {
+      return order;
+    }
     submitNodeCollector.order(order).submitModel(
-      model,
-      state,
-      poseStack,
-      Sheets.armorTrimsSheet(trim.pattern().value().decal()),
-      lightCoords,
-      OverlayTexture.NO_OVERLAY,
-      -1,
-      sprite,
-      state.outlineColor,
-      null
+      modelSet.get(slot), state, poseStack, RenderTypes.armorTrim(texture.textureLocation(), trim.pattern().value().decal()),
+      lightCoords, OverlayTexture.NO_OVERLAY, -1, texture, state.outlineColor
     );
     return order + 1;
   }

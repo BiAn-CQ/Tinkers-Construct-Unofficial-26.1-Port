@@ -174,7 +174,7 @@ public class CastingFluidHandler extends SnapshotJournal<CastingFluidHandler.Sta
   private static final String TAG_FILTER = "filter";
   private static final String TAG_CAPACITY = "capacity";
 
-  public void readFromTag(CompoundTag nbt, HolderLookup.Provider provider) {
+  public void readFromTag(CompoundTag nbt, net.minecraft.core.HolderGetter.Provider provider) {
     capacity = nbt.getIntOr(TAG_CAPACITY, 0);
     fluid = nbt.contains(TAG_FLUID)
       ? FluidStackDataUtil.parse(provider, nbt.getCompoundOrEmpty(TAG_FLUID))
@@ -194,7 +194,7 @@ public class CastingFluidHandler extends SnapshotJournal<CastingFluidHandler.Sta
     }
   }
 
-  public CompoundTag writeToTag(CompoundTag nbt, HolderLookup.Provider provider) {
+  public CompoundTag writeToTag(CompoundTag nbt, net.minecraft.core.HolderGetter.Provider provider) {
     nbt.putInt(TAG_CAPACITY, capacity);
     if (!fluid.isEmpty()) {
       nbt.put(TAG_FLUID, FluidStackDataUtil.save(provider, fluid));

@@ -223,7 +223,7 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> ex
     }
   }
 
-  public CompoundTag write(CompoundTag nbt, HolderLookup.Provider provider) {
+  public CompoundTag write(CompoundTag nbt, net.minecraft.core.HolderGetter.Provider provider) {
     ListTag list = new ListTag();
     for (FluidStack liquid : fluids) {
       list.add(FluidStackDataUtil.save(provider, liquid));
@@ -237,7 +237,7 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> ex
     return parent.getLevel() == null ? nbt : write(nbt, parent.getLevel().registryAccess());
   }
 
-  public void read(CompoundTag tag, HolderLookup.Provider provider) {
+  public void read(CompoundTag tag, net.minecraft.core.HolderGetter.Provider provider) {
     ListTag list = tag.getListOrEmpty(TAG_FLUIDS);
     fluids.clear();
     contained = 0;

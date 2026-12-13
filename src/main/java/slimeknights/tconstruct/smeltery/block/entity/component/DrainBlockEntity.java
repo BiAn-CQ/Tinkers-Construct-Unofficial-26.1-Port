@@ -53,7 +53,7 @@ public class DrainBlockEntity extends SmelteryFluidIO implements IDisplayFluidLi
 
   // override instead of writeSynced to avoid writing master to the main tag twice
   @Override
-  public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider provider) {
+  public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider provider) {
     CompoundTag nbt = super.getUpdateTag(provider);
     writeMaster(nbt);
     return nbt;

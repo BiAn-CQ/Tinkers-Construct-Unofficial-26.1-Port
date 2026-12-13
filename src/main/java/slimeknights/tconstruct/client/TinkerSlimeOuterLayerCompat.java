@@ -43,7 +43,6 @@ final class TinkerSlimeOuterLayerCompat extends RenderLayer<SlimeRenderState,Sli
       glowingInvisible ? RenderTypes.outline(texture) : RenderTypes.entityTranslucent(texture),
       lightCoords,
       overlayCoords,
-      state.outlineColor,
-      null);
+      state.outlineColor);
   }
 }

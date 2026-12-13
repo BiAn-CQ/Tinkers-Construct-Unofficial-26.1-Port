@@ -7,7 +7,11 @@ import net.minecraft.world.item.ItemStack;
 
 public class ReadOnlySlot extends Slot {
   public ReadOnlySlot(Container inventoryIn, int index, int xPosition, int yPosition) {
-    super(inventoryIn, index, xPosition, yPosition);
+    this(inventoryIn, index, xPosition, yPosition, Section.CONTAINER);
+  }
+
+  public ReadOnlySlot(Container inventoryIn, int index, int xPosition, int yPosition, Section section) {
+    super(inventoryIn, index, xPosition, yPosition, section);
   }
 
   @Override

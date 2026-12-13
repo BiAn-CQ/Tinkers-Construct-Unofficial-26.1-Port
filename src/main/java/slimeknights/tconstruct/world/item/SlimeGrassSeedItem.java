@@ -82,7 +82,7 @@ public class SlimeGrassSeedItem extends TooltipItem {
     // will have a state at this point
     if (!world.isClientSide()) {
       world.setBlockAndUpdate(pos, newState);
-      world.playSound(null, pos, newState.getSoundType(world, pos, context.getPlayer()).getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+      newState.getSounds(world, pos, context.getPlayer()).placeSound().ifPresent(sound -> world.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 1, 1));
       Player player = context.getPlayer();
       if (player == null || !player.isCreative()) {
         context.getItemInHand().shrink(1);

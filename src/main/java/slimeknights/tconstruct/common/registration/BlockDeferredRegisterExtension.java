@@ -1,8 +1,10 @@
 package slimeknights.tconstruct.common.registration;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import slimeknights.mantle.registration.deferred.BlockDeferredRegister;
@@ -26,7 +28,7 @@ public class BlockDeferredRegisterExtension extends BlockDeferredRegister {
    * @param props        Item props
    * @return The geode block
    */
-  public GeodeItemObject registerGeode(String name, MapColor color, SoundType blockSound, SoundEvent chimeSound, Map<BudSize,SoundType> clusterSounds, int baseLight, Item.Properties props) {
+  public GeodeItemObject registerGeode(String name, MapColor color, ResourceKey<BlockSoundSet> blockSound, SoundEvent chimeSound, Map<BudSize,ResourceKey<BlockSoundSet>> clusterSounds, int baseLight, Item.Properties props) {
     DeferredHolder<Item, ? extends Item> shard = itemRegister.register(name, ItemDeferredRegister.withCurrentItemId(modID, name, () -> new Item(ItemDeferredRegister.bindItemProperties(props))));
     return new GeodeItemObject(shard, this, color, blockSound, chimeSound, clusterSounds, baseLight, props);
   }

@@ -1,12 +1,18 @@
 package slimeknights.tconstruct.fluids;
 
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.cauldron.CauldronInteractions;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
@@ -21,6 +27,7 @@ import net.minecraft.world.item.CreativeModeTab.Output;
 import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
@@ -28,7 +35,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -37,13 +43,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.common.brewing.BrewingRecipe;
-import net.neoforged.neoforge.common.brewing.BrewingRecipeRegistry;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidType;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.fml.ModList;
@@ -105,7 +108,6 @@ public final class TinkerFluids extends TinkerModule {
     slimeknights.mantle.fluid.MantleFluids.registerStew(bus);
     bus.addListener(TinkerFluids::registerFluidAliases);
     NeoForgeMod.enableMilkFluid();
-    NeoForge.EVENT_BUS.addListener(this::registerBrewingRecipes);
     NeoForge.EVENT_BUS.addListener(this::registerCauldronInteractions);
   }
 
@@ -123,7 +125,7 @@ public final class TinkerFluids extends TinkerModule {
   private static void registerFluidAliases(net.neoforged.neoforge.registries.RegisterEvent event) {
     var registry = event.getRegistry();
     var key = event.getRegistryKey();
-    if (key.equals(net.minecraft.core.registries.Registries.FLUID) || key.equals(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES)) {
+    if (key.equals(net.minecraft.core.registries.Registries.FLUID)) {
       registry.addAlias(TConstruct.getResource("potion"), potion.id());
       registry.addAlias(TConstruct.getResource("powdered_snow"), powderedSnow.id());
     }
@@ -132,9 +134,7 @@ public final class TinkerFluids extends TinkerModule {
       var id = entry.getValue().id();
       if (key.equals(net.minecraft.core.registries.Registries.FLUID)) {
         registry.addAlias(TConstruct.getResource(name), id);
-        registry.addAlias(TConstruct.getResource("flowing_" + name), id.withPrefix("flowing_"));
-      } else if (key.equals(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES)) {
-        registry.addAlias(TConstruct.getResource(name), id);
+        registry.addAlias(TConstruct.getResource("flowing_" + name), id);
       } else if (key.equals(net.minecraft.core.registries.Registries.ITEM)) {
         registry.addAlias(TConstruct.getResource(name + "_bucket"), id.withSuffix("_bucket"));
       } else if (key.equals(net.minecraft.core.registries.Registries.BLOCK)) {
@@ -161,10 +161,10 @@ public final class TinkerFluids extends TinkerModule {
   public static final FluidObject<UnplaceableFluid> powderedSnow = slimeknights.mantle.fluid.MantleFluids.powderSnow;
 
   // slime -  note second name parameter is forge tag name
-  public static final FlowingFluidObject<SlimeFluid> earthSlime = FLUIDS.registerSlime("earth_slime").type(() -> new SlimeFluidType(slime("earth_slime").temperature(350))).bucket().block(createEffect(MapColor.GRASS, 0, () -> new MobEffectInstance(TinkerEffects.bouncy, 5*20))).commonTag("slime").flowing(SlimeFluid.Source::new, SlimeFluid.Flowing::new);
-  public static final FlowingFluidObject<SlimeFluid> skySlime   = FLUIDS.registerSlime("sky_slime"  ).type(() -> new SlimeFluidType(slime("sky_slime"  ).temperature(310))).bucket().block(createEffect(MapColor.DIAMOND, 0, () -> new MobEffectInstance(TinkerEffects.ricochet, 5*20))).flowing(SlimeFluid.Source::new, SlimeFluid.Flowing::new);
-  public static final FlowingFluidObject<SlimeFluid> enderSlime = FLUIDS.registerSlime("ender_slime").type(() -> new SlimeFluidType(slime("ender_slime").temperature(370))).bucket().block(createEffect(MapColor.COLOR_PURPLE, 0, () -> new MobEffectInstance(TinkerEffects.enderference, 5 * 20))).flowing(SlimeFluid.Source::new, SlimeFluid.Flowing::new);
-  public static final FlowingFluidObject<SlimeFluid> magma      = FLUIDS.registerSlime("magma").type(() -> new SlimeFluidType(slime("magma").temperature(600).lightLevel(3))).bucket().commonTag().block(createBurning(MapColor.NETHER, 3, 8, 3f)).flowing(SlimeFluid.Source::new, SlimeFluid.Flowing::new);
+  public static final FlowingFluidObject<SlimeFluid> earthSlime = FLUIDS.registerSlime("earth_slime").type(() -> new SlimeFluidType(slime("earth_slime").temperature(350))).bucket().block(createEffect(MapColor.GRASS, 0, () -> new MobEffectInstance(TinkerEffects.bouncy, 5*20))).commonTag("slime").flowing(SlimeFluid::new);
+  public static final FlowingFluidObject<SlimeFluid> skySlime   = FLUIDS.registerSlime("sky_slime"  ).type(() -> new SlimeFluidType(slime("sky_slime"  ).temperature(310))).bucket().block(createEffect(MapColor.DIAMOND, 0, () -> new MobEffectInstance(TinkerEffects.ricochet, 5*20))).flowing(SlimeFluid::new);
+  public static final FlowingFluidObject<SlimeFluid> enderSlime = FLUIDS.registerSlime("ender_slime").type(() -> new SlimeFluidType(slime("ender_slime").temperature(370))).bucket().block(createEffect(MapColor.COLOR_PURPLE, 0, () -> new MobEffectInstance(TinkerEffects.enderference, 5 * 20))).flowing(SlimeFluid::new);
+  public static final FlowingFluidObject<SlimeFluid> magma      = FLUIDS.registerSlime("magma").type(() -> new SlimeFluidType(slime("magma").temperature(600).lightLevel(3))).bucket().commonTag().block(createBurning(MapColor.NETHER, 3, 8, 3f)).flowing(SlimeFluid::new);
   public static final FlowingFluidObject<InvertedFluid> ichor   = FLUIDS.registerSlime("ichor").invertedType(() -> new SlimeFluidType.Inverted(slime("ichor").temperature(1000).density(-1600))).bucket().block(MapColor.COLOR_ORANGE, 0).invertedFlowing();
   public static final EnumObject<SlimeType, Fluid> slime = new EnumObject.Builder<SlimeType, Fluid>(SlimeType.class).put(SlimeType.EARTH, earthSlime).put(SlimeType.SKY, skySlime).put(SlimeType.ENDER, enderSlime).put(SlimeType.ICHOR, ichor).build();
   // bottles of slime
@@ -196,7 +196,10 @@ public final class TinkerFluids extends TinkerModule {
   // fancy molten fluids
   public static final FlowingFluidObject<BaseFlowingFluid> moltenObsidian = FLUIDS.registerStone("molten_obsidian").type(hot("molten_obsidian").temperature(1300).lightLevel(3)).block(createBurning(MapColor.COLOR_BLACK, 3, 12, 4f)).bucket().flowing();
   public static final FlowingFluidObject<BaseFlowingFluid> moltenEnder    = FLUIDS.registerStone("molten_ender").type(hot("molten_ender").temperature(777).lightLevel(5)).block(createEffect(MapColor.PLANT, 5, () -> new MobEffectInstance(TinkerEffects.enderference, 5 * 20))).bucket().commonTag("ender").flowing();
-  public static final FlowingFluidObject<BaseFlowingFluid> blazingBlood   = FLUIDS.register("blazing_blood").type(hot("blazing_blood").temperature(1800).lightLevel(15).density(3500)).block(createBurning(MapColor.COLOR_ORANGE, 15, 15, 5f)).bucket().flowing();
+  public static final FlowingFluidObject<BaseFlowingFluid> blazingBlood   = FLUIDS.register("blazing_blood").type(hot("blazing_blood").temperature(1800).lightLevel(15).density(3500)).block(createBurning(MapColor.COLOR_ORANGE, 15, 15, 5f))
+    .bucket(fluid -> new BucketItem(fluid.get(), itemProperties(new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+      .component(DataComponents.COOKING_FUEL, new CookingFuel(new ResolvableInt.Constant(30000), new ResolvableFloat.Constant(1))))))
+    .flowing();
 
   // ores
   public static final FlowingFluidObject<BaseFlowingFluid> moltenEmerald  = FLUIDS.registerGem("molten_emerald").type(hot("molten_emerald").temperature(1234).lightLevel(9)).block(createBurning(MapColor.EMERALD, 9, 10, 6f)).bucket().flowing();
@@ -270,7 +273,7 @@ public final class TinkerFluids extends TinkerModule {
   /** Creates a builder for a cool fluid with sounds */
   private static FluidType.Properties cool() {
     return FluidType.Properties.create()
-                               .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                               .pickupSound(SoundEvents.BUCKET_FILL)
                                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
                                .motionScale(0.0023333333333333335D)
                                .canExtinguish(true);
@@ -280,7 +283,7 @@ public final class TinkerFluids extends TinkerModule {
   /** Creates a builder for a cool fluid with sounds and description */
   private static FluidType.Properties cool(String name) {
     return cool().descriptionId(TConstruct.makeDescriptionId("fluid", name))
-                 .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                 .pickupSound(SoundEvents.BUCKET_FILL)
                  .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
   }
 
@@ -293,7 +296,7 @@ public final class TinkerFluids extends TinkerModule {
   @SuppressWarnings("SameParameterValue")
   private static FluidType.Properties powder(String name) {
     return FluidType.Properties.create().descriptionId(TConstruct.makeDescriptionId("fluid", name))
-                               .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL_POWDER_SNOW)
+                               .pickupSound(SoundEvents.BUCKET_FILL_POWDER_SNOW)
                                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY_POWDER_SNOW);
   }
 
@@ -301,7 +304,7 @@ public final class TinkerFluids extends TinkerModule {
   private static FluidType.Properties hot(String name) {
     return FluidType.Properties.create().density(2000).viscosity(10000).temperature(1000)
       .descriptionId(TConstruct.makeDescriptionId("fluid", name))
-      .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL_LAVA)
+      .pickupSound(SoundEvents.BUCKET_FILL_LAVA)
       .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY_LAVA)
       // from forge lava type
       .motionScale(0.0023333333333333335D)
@@ -309,14 +312,18 @@ public final class TinkerFluids extends TinkerModule {
       .pathType(PathType.LAVA).adjacentPathType(null);
   }
 
-  void registerBrewingRecipes(RegisterBrewingRecipesEvent event) {
-    var builder = event.getBuilder();
-    builder.addRecipe(new BottleBrewingRecipe(TinkerIngredients.of(Items.GLASS_BOTTLE), TinkerIngredients.of(Items.GUNPOWDER), new ItemStack(splashBottle)));
-    builder.addRecipe(new BottleBrewingRecipe(TinkerIngredients.of(MantleTags.Items.SPLASH_BOTTLE), TinkerIngredients.of(Items.DRAGON_BREATH), new ItemStack(lingeringBottle)));
+  public static void registerBrewingRecipes(RecipeOutput output) {
+    bottle(output, "splash_bottle", TinkerIngredients.of(Items.GLASS_BOTTLE), Items.GUNPOWDER, splashBottle.asItem());
+    bottle(output, "lingering_bottle", TinkerIngredients.of(MantleTags.Items.SPLASH_BOTTLE), Items.DRAGON_BREATH, lingeringBottle.asItem());
     for (SlimeType slime : SlimeType.values()) {
-      builder.addRecipe(new BrewingRecipe(TinkerIngredients.of(Items.GLASS_BOTTLE), TinkerIngredients.of(TinkerWorld.congealedSlime.get(slime)), new ItemStack(TinkerFluids.slimeBottle.get(slime))));
+      bottle(output, slime.getSerializedName() + "_slime_bottle", TinkerIngredients.of(Items.GLASS_BOTTLE), TinkerWorld.congealedSlime.get(slime).asItem(), slimeBottle.get(slime));
     }
-    builder.addRecipe(new BrewingRecipe(TinkerIngredients.of(Items.GLASS_BOTTLE), TinkerIngredients.of(Blocks.MAGMA_BLOCK), new ItemStack(TinkerFluids.magmaBottle)));
+    bottle(output, "magma_bottle", TinkerIngredients.of(Items.GLASS_BOTTLE), Blocks.MAGMA_BLOCK.asItem(), magmaBottle.asItem());
+  }
+
+  private static void bottle(RecipeOutput output, String name, Ingredient input, Item reagent, Item result) {
+    var recipe = new BottleBrewingRecipe(input, TinkerIngredients.of(reagent), new ItemStackTemplate(result));
+    output.accept(ResourceKey.create(Registries.RECIPE, TConstruct.getResource("brewing/" + name)), recipe, null);
   }
 
   @SubscribeEvent
@@ -326,83 +333,6 @@ public final class TinkerFluids extends TinkerModule {
       CauldronInteractions.WATER.put(lingeringBottle.get(), new FillBottle(Items.LINGERING_POTION));
     });
 
-    // dispense buckets
-    DispenseItemBehavior dispenseBucket = slimeknights.mantle.fluid.MantleFluids.DISPENCE_BUCKET;
-    event.enqueueWork(() -> {
-      // slime
-      DispenserBlock.registerBehavior(venom, dispenseBucket);
-      DispenserBlock.registerBehavior(earthSlime, dispenseBucket);
-      DispenserBlock.registerBehavior(skySlime, dispenseBucket);
-      DispenserBlock.registerBehavior(enderSlime, dispenseBucket);
-      DispenserBlock.registerBehavior(magma, dispenseBucket);
-      // foods
-      DispenserBlock.registerBehavior(meatSoup, dispenseBucket);
-      // base molten fluids
-      DispenserBlock.registerBehavior(searedStone, dispenseBucket);
-      DispenserBlock.registerBehavior(scorchedStone, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenClay, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenGlass, dispenseBucket);
-      DispenserBlock.registerBehavior(liquidSoul, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenPorcelain, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenObsidian, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenEnder, dispenseBucket);
-      DispenserBlock.registerBehavior(blazingBlood, dispenseBucket);
-      // ores
-      DispenserBlock.registerBehavior(moltenEmerald, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenQuartz, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenAmethyst, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenDiamond, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenDebris, dispenseBucket);
-      // metal ores
-      DispenserBlock.registerBehavior(moltenIron, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenGold, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenCopper, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenCobalt, dispenseBucket);
-      // alloys
-      DispenserBlock.registerBehavior(moltenSlimesteel, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenAmethystBronze, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenRoseGold, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenPigIron, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenManyullyn, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenHepatizon, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenQueensSlime, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenSoulsteel, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenNetherite, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenKnightslime, dispenseBucket);
-      // compat ores
-      DispenserBlock.registerBehavior(moltenTin, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenAluminum, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenLead, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenSilver, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenNickel, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenZinc, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenPlatinum, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenTungsten, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenOsmium, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenUranium, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenChromium, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenCadmium, dispenseBucket);
-      // compat alloys
-      DispenserBlock.registerBehavior(moltenBronze, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenBrass, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenElectrum, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenInvar, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenConstantan, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenPewter, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenSteel, dispenseBucket);
-      // mod-specific compat alloys
-      DispenserBlock.registerBehavior(moltenEnderium, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenLumium, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenSignalum, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenRefinedGlowstone, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenRefinedObsidian, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenNicrosil, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenDuralumin, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenBendalloy, dispenseBucket);
-      DispenserBlock.registerBehavior(moltenSteeleaf, dispenseBucket);
-      DispenserBlock.registerBehavior(fieryLiquid, dispenseBucket);
-
-    });
   }
 
   /** Item component prototypes are bound before the game server starts on NeoForge 26.1. */

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
+import net.minecraft.util.Prediction;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -196,7 +197,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
           this.setItem(slot, slimeknights.tconstruct.library.utils.ItemStackDataUtil.copyStackWithSize(original, original.getCount() - 1));
           // otherwise, drop the item as the player
           if (!newStack.isEmpty() && !player.getInventory().add(newStack)) {
-            player.drop(newStack, false);
+            player.drop(newStack, false, Prediction.SERVER_ONLY);
           }
         }
       }

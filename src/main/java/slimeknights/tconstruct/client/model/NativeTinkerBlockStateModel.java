@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.client.model.ExtraFaceData;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidType;
 import net.neoforged.neoforge.model.data.ModelData;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jspecify.annotations.Nullable;
@@ -324,7 +324,7 @@ public final class NativeTinkerBlockStateModel {
         Map<Direction,CuboidFace> faces = new EnumMap<>(Direction.class);
         element.faces().forEach((direction, face) -> faces.put(direction, faceMapper.apply(face)));
         result.add(new CuboidModelElement(
-          element.from(), element.to(), faces, element.rotation(), element.shade(), element.lightEmission(), element.faceData()
+          element.from(), element.to(), faces, element.rotation(), element.shadeDirectionOverride(), element.lightEmission(), element.faceData()
         ));
       }
       return result;
@@ -391,29 +391,29 @@ public final class NativeTinkerBlockStateModel {
       }
       Integer capacity = data.get(ModelProperties.TANK_CAPACITY);
       int max = capacity == null || capacity <= 0 ? fluid.getAmount() : capacity;
-      int amount = Mth.clamp(fluid.getAmount() * definition.increments() / max, 1, definition.increments());
+      int amount = Math.clamp(fluid.getAmount() * definition.increments() / max, 1, definition.increments());
       return new FluidKey(fluid.copy(), amount);
     }
 
     private BlockStateModelPart bakeFluid(FluidKey key) {
       FluidStack fluid = key.fluid();
-      FluidType type = fluid.getFluid().getFluidType();
+      var containedFluid = fluid.getFluid();
       FluidModel fluidModel = Minecraft.getInstance().getModelManager().getFluidStateModelSet()
         .get(fluid.getFluid().defaultFluidState());
       // Mantle registers a tint source for its data-driven fluids, but keep
       // the FluidTextureManager value as the compatibility fallback for
       // fluids supplied by older datapacks or by another mod.
       int color = fluidModel.fluidTintSource() == null
-                  ? FluidTextureManager.getColor(type)
+                  ? FluidTextureManager.getColor(containedFluid)
                   : fluidModel.fluidTintSource().colorAsStack(fluid);
-      int luminosity = type.getLightLevel(fluid);
+      int luminosity = containedFluid.getLightEmission();
       Map<String,Material> textures = Map.of(
         "fluid", new Material(fluidModel.stillMaterial().sprite().contents().name(), fluidModel.stillMaterial().forceTranslucent()),
         "flowing_fluid", new Material(fluidModel.flowingMaterial().sprite().contents().name(), fluidModel.flowingMaterial().forceTranslucent())
       );
       Vector3f from = new Vector3f(definition.fluidFrom());
       Vector3f to = new Vector3f(definition.fluidTo());
-      if (type.isLighterThanAir()) {
+      if (FluidType.isLighterThanAir(containedFluid)) {
         from.y = to.y + key.amount() * (from.y - to.y) / definition.increments();
       } else {
         to.y = from.y + key.amount() * (to.y - from.y) / definition.increments();
@@ -481,7 +481,7 @@ public final class NativeTinkerBlockStateModel {
       fluidUvs(from, to, direction, face.rotation(), face.flowing() ? 0.5f : 1f),
       quadrant(face.rotation()), data, new MutableObject<>()
     )));
-    return new CuboidModelElement(from, to, bakedFaces, null, false, 0, data);
+    return new CuboidModelElement(from, to, bakedFaces, null, null, 0, data);
   }
 
   private static CuboidFace.UVs fluidUvs(Vector3fc from, Vector3fc to, Direction side, int rotation, float scale) {
@@ -624,7 +624,7 @@ public final class NativeTinkerBlockStateModel {
         }
         ExtraFaceData elementData = fluidElement ? fluidData : colorData.applyTo(element.faceData());
         elements.add(new CuboidModelElement(
-          element.from(), element.to(), faces, element.rotation(), element.shade(), element.lightEmission(), elementData
+          element.from(), element.to(), faces, element.rotation(), element.shadeDirectionOverride(), element.lightEmission(), elementData
         ));
       }
       return bake(elements, replacements);
@@ -634,9 +634,9 @@ public final class NativeTinkerBlockStateModel {
       FluidModel fluidModel = Minecraft.getInstance().getModelManager().getFluidStateModelSet()
         .get(fluid.getFluid().defaultFluidState());
       int color = fluidModel.fluidTintSource() == null
-                  ? FluidTextureManager.getColor(fluid.getFluid().getFluidType())
+                  ? FluidTextureManager.getColor(fluid.getFluid())
                   : fluidModel.fluidTintSource().colorAsStack(fluid);
-      int luminosity = fluid.getFluid().getFluidType().getLightLevel(fluid);
+      int luminosity = fluid.getFluid().getLightEmission();
       return new ExtraFaceData(color == -1 ? 0xFFFFFFFF : color, luminosity, true);
     }
 

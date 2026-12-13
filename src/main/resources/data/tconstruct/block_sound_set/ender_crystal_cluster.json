@@ -1,0 +1,8 @@
+{
+  "pitch": 1.45,
+  "break_sound": "minecraft:block.amethyst_cluster.break",
+  "step_sound": "minecraft:block.amethyst_cluster.step",
+  "place_sound": "minecraft:block.amethyst_cluster.place",
+  "hit_sound": "minecraft:block.amethyst_cluster.hit",
+  "fall_sound": "minecraft:block.amethyst_cluster.fall"
+}

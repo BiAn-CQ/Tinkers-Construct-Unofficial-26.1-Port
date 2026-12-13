@@ -1,9 +1,13 @@
 package slimeknights.tconstruct.gadgets.data;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -38,8 +42,8 @@ import slimeknights.tconstruct.world.block.FoliageType;
 import java.util.function.Consumer;
 
 public class GadgetRecipeProvider extends BaseRecipeProvider {
-  public GadgetRecipeProvider(net.minecraft.core.HolderLookup.Provider registries, RecipeOutput output) {
-    super(registries, output);
+  public GadgetRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+    super(recipes, advancements);
   }
 
   @Override
@@ -101,7 +105,7 @@ public class GadgetRecipeProvider extends BaseRecipeProvider {
         SlimeType slime = foliage.asSlime();
         ItemLike grass = TinkerWorld.slimeTallGrass.get(foliage);
         shaped(RecipeCategory.FOOD, cake)
-                           .define('M', slime != null ? TinkerFluids.slime.get(slime).getBucket() : TinkerFluids.honey.asItem())
+                           .define('M', slime != null ? BuiltInRegistries.ITEM.getValueOrThrow(TinkerFluids.slime.get(slime).getBucket()) : TinkerFluids.honey.asItem())
                            .define('S', foliage.isNether()
                              ? TinkerIngredients.of(Tags.Items.DUSTS_GLOWSTONE)
                              : foliage == FoliageType.ENDER ? TinkerIngredients.of(Tags.Items.DUSTS_REDSTONE) : TinkerIngredients.of(Items.SUGAR))

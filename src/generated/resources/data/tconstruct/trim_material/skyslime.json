@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_skyslime",
   "description": {
     "color": "#01CBCD",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.skyslime"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:skyslime"
 }

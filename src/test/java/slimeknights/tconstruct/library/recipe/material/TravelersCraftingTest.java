@@ -12,6 +12,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -126,7 +127,7 @@ class TravelersCraftingTest extends CoreTestBootstrap {
             Item metalItem = metal.equals("copper") ? Items.COPPER_INGOT : Items.IRON_INGOT;
             for (String lining : List.of("leather", "wool#pink")) {
               MaterialVariantId liningId = MaterialVariantId.parse("tconstruct:" + lining);
-              Item liningItem = lining.equals("leather") ? Items.LEATHER : Items.PINK_WOOL;
+              Item liningItem = lining.equals("leather") ? Items.LEATHER : Items.WOOL.pick(DyeColor.PINK);
               cache.when(() -> MaterialRecipeCache.findRecipe(any())).thenAnswer(invocation -> {
                 Item input = ((ItemStack)invocation.getArgument(0)).getItem();
                 if (input != metalItem && input != liningItem) return MaterialRecipe.EMPTY;

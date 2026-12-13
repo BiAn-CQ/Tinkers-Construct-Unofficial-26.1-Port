@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.shared.command.subcommand;
 
+import net.neoforged.neoforge.fluids.FluidInstance;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.Registry;
+import java.util.stream.Stream;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
 import com.google.gson.JsonObject;
@@ -42,7 +46,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidType;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
@@ -99,8 +103,8 @@ public class GenerateMeltingRecipesCommand {
    * @param context    Context to fetch the recipe type argument
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand, CommandBuildContext context) {
-    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_GAME_COMMANDS))
-      .then(Commands.argument("recipe_type", ResourceArgument.resource(context, Registries.RECIPE_TYPE))
+    subCommand.requires(MantleCommand.permission(MantleCommand.PERMISSION_GAME_COMMANDS))
+      .then(Commands.argument("recipe_type", ResourceArgument.resource(Registries.RECIPE_TYPE))
         .executes(GenerateMeltingRecipesCommand::run));
   }
 
@@ -152,7 +156,14 @@ public class GenerateMeltingRecipesCommand {
       }
 
       @Override
-      public void includeRootAdvancement() {}
+      public <S> HolderGetter<S> lookup(ResourceKey<? extends Registry<? extends S>> key) {
+        return access.lookupOrThrow(key);
+      }
+
+      @Override
+      public <S> Stream<Holder.Reference<S>> listContextElements(ResourceKey<? extends Registry<? extends S>> key) {
+        return access.lookupOrThrow(key).listElements();
+      }
 
       @Override
       public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
@@ -162,7 +173,7 @@ public class GenerateMeltingRecipesCommand {
       @Override
       public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement,
                          ICondition... conditions) {
-        JsonObject json = Recipe.CODEC.encodeStart(RegistryOps.create(JsonOps.INSTANCE, access), recipe).getOrThrow(JsonParseException::new).getAsJsonObject();
+        JsonObject json = Recipe.DIRECT_CODEC.encodeStart(RegistryOps.create(JsonOps.INSTANCE, access), recipe).getOrThrow(JsonParseException::new).getAsJsonObject();
         if (conditions.length > 0) {
           json.add("neoforge:conditions", ICondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(conditions)).getOrThrow(JsonParseException::new));
         }
@@ -337,7 +348,7 @@ public class GenerateMeltingRecipesCommand {
 
     /** Creates a transfer from a fluid stack instance */
     public static MeltingResult from(FluidStack fluid) {
-      return new MeltingResult(fluid, null, Math.max(100, fluid.getFluid().getFluidType().getTemperature(fluid) - 300));
+      return new MeltingResult(fluid, null, Math.max(100, FluidType.getTemperature(fluid.getFluid()) - 300));
     }
 
     /** Creates a copy of this with the given amount */
@@ -468,7 +479,7 @@ public class GenerateMeltingRecipesCommand {
       if (item instanceof BucketItem bucket) {
         Fluid fluid = bucket.content;
         if (fluid != Fluids.EMPTY) {
-          return MeltingResult.from(new FluidStack(fluid, FluidType.BUCKET_VOLUME));
+          return MeltingResult.from(new FluidStack(fluid, FluidInstance.BUCKET_VOLUME));
         }
       }
       // fluid capability check

@@ -68,13 +68,13 @@ public final class FluidStackDataUtil {
   }
 
   /** Decodes the component-based fluid representation used by 26.1. */
-  public static FluidStack parse(HolderLookup.Provider provider, CompoundTag tag) {
+  public static FluidStack parse(net.minecraft.core.HolderGetter.Provider provider, CompoundTag tag) {
     return FluidStack.OPTIONAL_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag)
       .result().orElse(FluidStack.EMPTY);
   }
 
   /** Encodes a fluid stack into a compound tag using the active registry context. */
-  public static CompoundTag save(HolderLookup.Provider provider, FluidStack stack) {
+  public static CompoundTag save(net.minecraft.core.HolderGetter.Provider provider, FluidStack stack) {
     Tag encoded = FluidStack.OPTIONAL_CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack)
       .result().orElseGet(CompoundTag::new);
     return encoded instanceof CompoundTag compound ? compound : new CompoundTag();

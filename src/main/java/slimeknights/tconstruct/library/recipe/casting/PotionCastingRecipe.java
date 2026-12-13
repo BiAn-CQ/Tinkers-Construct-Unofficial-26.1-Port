@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
+import slimeknights.tconstruct.common.recipe.IIndexedRecipe;
+
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
 import lombok.Getter;
@@ -34,7 +36,7 @@ import java.util.List;
 /**
  * Recipe for casting a fluid onto an item, copying the fluid NBT to the item
  */
-public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<DisplayCastingRecipe> {
+public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<DisplayCastingRecipe>, IIndexedRecipe {
   protected static final LoadableField<FluidIngredient, PotionCastingRecipe> FLUID_FIELD = FluidIngredient.LOADABLE.requiredField("fluid", r -> r.fluid);
   protected static final LoadableField<Integer, PotionCastingRecipe> COOLING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooling_time", 5, r -> r.coolingTime);
   public static final RecordLoadable<PotionCastingRecipe> LOADER = RecordLoadable.create(
@@ -80,6 +82,10 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<Display
     this.fluid = fluid;
     this.result = result;
     this.coolingTime = coolingTime;
+  }
+
+  @Override
+  public void addToRecipeIndex() {
     CastingRecipeLookup.registerCastable(result);
   }
 

@@ -21,6 +21,15 @@ public class SmelteryComponentBlockEntity extends ServantTileEntity {
     super(type, pos, state);
   }
 
+  @Override
+  public void preRemoveSideEffects(BlockPos pos, BlockState oldState) {
+    super.preRemoveSideEffects(pos, oldState);
+    if (level != null) {
+      // The replacement state is already in the chunk, and the component still knows its master.
+      notifyMasterOfChange(pos, level.getBlockState(pos));
+    }
+  }
+
   /**
    * Block method to update neighbors of a smeltery component when a new one is placed
    * @param world  World instance

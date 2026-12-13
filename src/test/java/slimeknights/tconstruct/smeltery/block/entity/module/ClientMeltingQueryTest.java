@@ -37,7 +37,7 @@ class ClientMeltingQueryTest extends BaseMcTest {
     when(recipe.getTime(any())).thenReturn(12);
     when(recipe.getTemperature(any(slimeknights.tconstruct.library.recipe.melting.IMeltingContainer.class))).thenReturn(800);
     var holder = new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, Identifier.parse("test:melting")), recipe);
-    TinkerRecipeHelper.setClientRecipeMap(RecipeMap.create(List.of(holder)));
+    TinkerRecipeHelper.setClientRecipeMap(RecipeMap.createClient(List.of(holder)));
     try {
       MeltingModule module = new MeltingModule(parent, ignored -> false, null, -1, ignored -> {});
       module.updateStackFromInventory(new ItemStack(Items.IRON_INGOT));

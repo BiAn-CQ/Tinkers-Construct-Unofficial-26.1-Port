@@ -46,7 +46,7 @@ public class ItemPartRecipeBuilder extends AbstractRecipeBuilder<ItemPartRecipeB
 
   @Override
   public void save(RecipeOutput consumer, Identifier id) {
-    var advancementId = buildOptionalAdvancement(id, "parts");
+    var advancementId = buildOptionalAdvancement(consumer, id, "parts");
     saveRecipe(consumer, id, new ItemPartRecipe(id, materialId, pattern, patternItem, cost, result, titleKey), advancementId);
   }
 }

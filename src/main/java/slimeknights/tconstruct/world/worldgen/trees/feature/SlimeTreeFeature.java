@@ -1,8 +1,9 @@
 package slimeknights.tconstruct.world.worldgen.trees.feature;
 
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -17,7 +18,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
@@ -28,22 +28,28 @@ import slimeknights.tconstruct.world.worldgen.trees.config.SlimeTreeConfig;
 import java.util.List;
 import java.util.Set;
 
-public class SlimeTreeFeature extends Feature<SlimeTreeConfig> {
+public class SlimeTreeFeature implements Feature {
+  public static final MapCodec<SlimeTreeFeature> CODEC = SlimeTreeConfig.CODEC.xmap(SlimeTreeFeature::new, feature -> feature.config);
+  private final SlimeTreeConfig config;
 
-  public SlimeTreeFeature(Codec<SlimeTreeConfig> codec) {
-    super(codec);
+  public SlimeTreeFeature(SlimeTreeConfig config) {
+    this.config = config;
   }
 
   @Override
-  public boolean place(FeaturePlaceContext<SlimeTreeConfig> context) {
+  public MapCodec<SlimeTreeFeature> codec() {
+    return CODEC;
+  }
+
+  @Override
+  public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
     Set<BlockPos> trunkPos = Sets.newHashSet();
     Set<BlockPos> foliagePos = Sets.newHashSet();
     Set<BlockPos> leavesPos = Sets.newHashSet();
 
     BoundingBox boundingBox = BoundingBox.infinite();
-    WorldGenLevel level = context.level();
 
-    boolean placed = this.place(level, context.random(), context.origin(), trunkPos, foliagePos, boundingBox, context.config());
+    boolean placed = this.place(level, random, origin, trunkPos, foliagePos, boundingBox, config);
     if (boundingBox.minX() <= boundingBox.maxX() && placed && !trunkPos.isEmpty()) {
       DiscreteVoxelShape voxelshapepart = this.updateLeaves(level, boundingBox, trunkPos, leavesPos);
       StructureTemplate.updateShapeAtEdge(level, 3, voxelshapepart, boundingBox.minX(), boundingBox.minY(), boundingBox.minZ());

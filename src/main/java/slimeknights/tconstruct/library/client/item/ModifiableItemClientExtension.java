@@ -2,7 +2,7 @@ package slimeknights.tconstruct.library.client.item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -24,9 +24,14 @@ public class ModifiableItemClientExtension implements IClientItemExtensions {
   }
 
   @Override
-  public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm, ItemStack stack, float partialTicks, float equipProgress, float swingProgress) {
-    InteractionHand hand = arm == player.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-    if (!player.isUsingItem() || player.getUseItemRemainingTicks() <= 0 || player.getUsedItemHand() != hand) {
+  public boolean applyForgeHandTransform(PoseStack poseStack, PlayerRenderState renderState, HumanoidArm arm, ItemStack stack, float partialTicks, float equipProgress, float swingProgress) {
+    var avatar = renderState.avatarRenderState;
+    var hands = renderState.firstPersonHandsAndItems;
+    if (avatar == null) {
+      return false;
+    }
+    InteractionHand hand = arm == avatar.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+    if (!avatar.isUsingItem || hands.useItemRemainingTicks <= 0 || avatar.useItemHand != hand) {
       return false;
     }
 
@@ -47,11 +52,12 @@ public class ModifiableItemClientExtension implements IClientItemExtensions {
     poseStack.translate(sideOffset * -0.5f, 0.7f, 0.1f);
     // Tinkers' throwing tools are diagonal item sprites, unlike a vanilla
     // trident. The extra 35 degrees produces the intended throwing pose.
-    poseStack.mulPose(Axis.XP.rotationDegrees(-90));
-    poseStack.mulPose(Axis.YP.rotationDegrees(sideOffset * 35.3f));
-    poseStack.mulPose(Axis.ZP.rotationDegrees(sideOffset * -9.785f));
+    poseStack.rotate(Axis.XP.rotationDegrees(-90));
+    poseStack.rotate(Axis.YP.rotationDegrees(sideOffset * 35.3f));
+    poseStack.rotate(Axis.ZP.rotationDegrees(sideOffset * -9.785f));
 
-    float remainingTime = stack.getUseDuration(player) - (player.getUseItemRemainingTicks() - partialTicks + 1);
+    int duration = hand == InteractionHand.MAIN_HAND ? hands.mainHandUseDuration : hands.offHandUseDuration;
+    float remainingTime = duration - (hands.useItemRemainingTicks - partialTicks + 1);
     float charge = remainingTime / Math.max(1,
       ModifierUtil.getPersistentInt(stack, GeneralInteractionModifierHook.KEY_DRAWTIME, 20));
     charge = Math.min(charge, 1);
@@ -60,7 +66,7 @@ public class ModifiableItemClientExtension implements IClientItemExtensions {
     }
     poseStack.translate(0, 0, charge * 0.2f);
     poseStack.scale(1, 1, 1 + charge * 0.2f);
-    poseStack.mulPose(Axis.YN.rotationDegrees(sideOffset * 45));
+    poseStack.rotate(Axis.YN.rotationDegrees(sideOffset * 45));
     return true;
   }
 }

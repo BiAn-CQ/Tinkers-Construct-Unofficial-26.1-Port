@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
+import net.neoforged.neoforge.fluids.FluidInstance;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidType;
 import slimeknights.tconstruct.library.utils.ItemTransferUtil;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import net.neoforged.neoforge.transfer.transaction.RootCommitJournal;
@@ -53,7 +54,7 @@ import javax.annotation.Nullable;
 
 public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlockEntity.ITankInventoryBlockEntity, WorldlyContainer {
   /** Max capacity for the tank */
-  public static final int DEFAULT_CAPACITY = FluidType.BUCKET_VOLUME * 4;
+  public static final int DEFAULT_CAPACITY = FluidInstance.BUCKET_VOLUME * 4;
   // slots
   public static final int INPUT = 0;
   public static final int OUTPUT = 1;
@@ -318,7 +319,7 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
    * Updates the tank from an NBT tag, used in the block
    * @param nbt  tank NBT
    */
-  public void updateTank(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
+  public void updateTank(CompoundTag nbt, net.minecraft.core.HolderGetter.Provider registries) {
     if (nbt.isEmpty()) {
       tank.setFluid(FluidStack.EMPTY);
     } else {
@@ -342,7 +343,7 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
   }
 
   @Override
-  protected void saveSynced(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+  protected void saveSynced(CompoundTag tag, net.minecraft.core.HolderGetter.Provider registries) {
     super.saveSynced(tag, registries);
     // want tank on the client on world load
     if (!tank.isEmpty()) {

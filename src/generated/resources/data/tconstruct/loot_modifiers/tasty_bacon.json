@@ -1,22 +1,5 @@
 {
   "type": "mantle:add_entry",
-  "conditions": [
-    {
-      "condition": "tconstruct:has_context_set",
-      "set": "minecraft:entity"
-    },
-    {
-      "condition": "minecraft:entity_properties",
-      "entity": "this",
-      "predicate": {
-        "type": "#tconstruct:bacon_producer"
-      }
-    },
-    {
-      "condition": "tconstruct:has_modifier",
-      "modifier": "tconstruct:tasty"
-    }
-  ],
   "entry": {
     "type": "minecraft:item",
     "name": "tconstruct:bacon"
@@ -26,10 +9,10 @@
       "add": false,
       "count": {
         "type": "minecraft:uniform",
-        "max": 1.0,
-        "min": -2.0
+        "max": 1,
+        "min": -2
       },
-      "function": "minecraft:set_count"
+      "type": "minecraft:set_count"
     },
     {
       "count": {
@@ -38,8 +21,28 @@
         "min": 0.0
       },
       "enchantment": "minecraft:looting",
-      "function": "minecraft:enchanted_count_increase"
+      "type": "minecraft:enchanted_count_increase"
     }
   ],
-  "post_conditions": []
+  "post_conditions": [],
+  "condition": {
+    "type": "minecraft:all_of",
+    "terms": [
+      {
+        "set": "minecraft:entity",
+        "type": "tconstruct:has_context_set"
+      },
+      {
+        "entity": "this",
+        "predicate": {
+          "minecraft:entity_type": "#tconstruct:bacon_producer"
+        },
+        "type": "minecraft:entity_properties"
+      },
+      {
+        "modifier": "tconstruct:tasty",
+        "type": "tconstruct:has_modifier"
+      }
+    ]
+  }
 }

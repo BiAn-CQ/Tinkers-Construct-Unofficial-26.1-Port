@@ -119,7 +119,7 @@ public class IncrementalModifierRecipeBuilder extends AbstractModifierRecipeBuil
     if (input == TinkerIngredients.EMPTY) {
       throw new IllegalStateException("Must set input");
     }
-    var advancementId = buildOptionalAdvancement(id, "modifiers");
+    var advancementId = buildOptionalAdvancement(consumer, id, "modifiers");
     saveRecipe(consumer, id, new IncrementalModifierRecipe(id, input, amountPerItem, neededPerLevel, tools, maxToolSize, result, ModifierEntry.VALID_LEVEL.range(minLevel, maxLevel), slots, leftover, allowCrystal, checkTraitLevel), advancementId);
   }
 }

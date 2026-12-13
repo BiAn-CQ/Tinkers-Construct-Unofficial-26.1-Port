@@ -32,7 +32,7 @@ public class ModifierMaterialRepairRecipeBuilder extends AbstractRecipeBuilder<M
   /** Builds the recipe for the crafting table using a repair kit */
   @SuppressWarnings("removal")
   public ModifierMaterialRepairRecipeBuilder saveCraftingTable(RecipeOutput consumer, Identifier id) {
-    var advancementId = buildOptionalAdvancement(id, "tinker_station");
+    var advancementId = buildOptionalAdvancement(consumer, id, "tinker_station");
     saveRecipe(consumer, id, new ModifierMaterialRepairKitRecipe(id, modifier, material, statType), advancementId);
     return this;
   }
@@ -40,7 +40,7 @@ public class ModifierMaterialRepairRecipeBuilder extends AbstractRecipeBuilder<M
   @SuppressWarnings("removal")
   @Override
   public void save(RecipeOutput consumer, Identifier id) {
-    var advancementId = buildOptionalAdvancement(id, "tinker_station");
+    var advancementId = buildOptionalAdvancement(consumer, id, "tinker_station");
     saveRecipe(consumer, id, new ModifierMaterialRepairRecipe(id, modifier, material, statType), advancementId);
   }
 }

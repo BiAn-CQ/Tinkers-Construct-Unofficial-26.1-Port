@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
+import slimeknights.tconstruct.common.recipe.IIndexedRecipe;
+
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
 import lombok.Getter;
@@ -24,7 +26,7 @@ import java.util.List;
 
 /** Casting recipe that takes a fluid and optional cast and outputs an item. */
 @Getter
-public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplayableCastingRecipe {
+public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplayableCastingRecipe, IIndexedRecipe {
   /* Shared fields */
   protected static final LoadableField<FluidIngredient,ItemCastingRecipe> FLUID_FIELD = FluidIngredient.LOADABLE.requiredField("fluid", ItemCastingRecipe::getFluid);
   protected static final LoadableField<ItemOutput,ItemCastingRecipe> RESULT_FIELD = ItemOutput.Loadable.REQUIRED_ITEM.requiredField("result", r -> r.result);
@@ -49,6 +51,10 @@ public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplay
     this.fluid = fluid;
     this.result = result;
     this.coolingTime = coolingTime;
+  }
+
+  @Override
+  public void addToRecipeIndex() {
     CastingRecipeLookup.registerCastable(result);
   }
 

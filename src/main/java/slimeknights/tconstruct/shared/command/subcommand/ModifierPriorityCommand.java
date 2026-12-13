@@ -28,11 +28,11 @@ public class ModifierPriorityCommand {
    * @param subCommand  Command builder
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_EDIT_SPAWN))
+    subCommand.requires(MantleCommand.permission(MantleCommand.PERMISSION_EDIT_SPAWN))
               // no argument: list all priorities
               .executes(context -> run(context, false))
               // argument: list only priorities of modifiers using that hook
-              .then(Commands.argument("modifier_hook", ModifierHookArgument.modifierHook())
+              .then(Commands.argument("modifier_hook", ModifierHookArgument.modifierHook().toBrigadier())
                             .executes(context -> run(context, true)));
   }
 

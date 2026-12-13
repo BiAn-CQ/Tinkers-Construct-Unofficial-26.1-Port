@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -109,7 +109,7 @@ public final class TinkerTables extends TinkerModule {
    */
   public static final ItemObject<TableBlock> craftingStation, tinkerStation, partBuilder, tinkersChest, partChest;
   static {
-    Supplier<Block.Properties> woodTable = () -> builder(MapColor.WOOD, SoundType.WOOD).instrument(NoteBlockInstrument.BASS).strength(1.0F, 5.0F).noOcclusion();
+    Supplier<Block.Properties> woodTable = () -> builder(MapColor.WOOD, BlockSoundSets.WOOD).instrument(NoteBlockInstrument.BASS).strength(1.0F, 5.0F).noOcclusion();
     craftingStation = BLOCKS.register("crafting_station", () -> new CraftingStationBlock(woodTable.get()), RETEXTURED_TABLE_ITEM);
     tinkerStation = BLOCKS.register("tinker_station", () -> new TinkerStationBlock(woodTable.get(), 4), RETEXTURED_TABLE_ITEM);
     partBuilder = BLOCKS.register("part_builder", () -> new GenericTableBlock(woodTable.get(), PartBuilderBlockEntity::new), RETEXTURED_TABLE_ITEM);
@@ -119,14 +119,14 @@ public final class TinkerTables extends TinkerModule {
 
   public static final ItemObject<TableBlock> castChest, modifierWorktable;
   static {
-    Supplier<Block.Properties> stoneTable = () -> builder(MapColor.COLOR_GRAY, SoundType.METAL).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.0F, 9.0F).noOcclusion();
+    Supplier<Block.Properties> stoneTable = () -> builder(MapColor.COLOR_GRAY, BlockSoundSets.METAL).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.0F, 9.0F).noOcclusion();
     castChest = BLOCKS.register("cast_chest", () -> new ChestBlock(stoneTable.get(), CastChestBlockEntity::new, false), BLOCK_ITEM);
     modifierWorktable = BLOCKS.register("modifier_worktable", () -> new GenericTableBlock(stoneTable.get(), ModifierWorktableBlockEntity::new), RETEXTURED_TABLE_ITEM);
   }
 
   public static final ItemObject<TableBlock> tinkersAnvil, scorchedAnvil;
   static {
-    Supplier<Block.Properties> metalTable = () -> builder(MapColor.COLOR_GRAY, SoundType.ANVIL).pushReaction(PushReaction.BLOCK).requiresCorrectToolForDrops().strength(5.0F, 1200.0F).noOcclusion();
+    Supplier<Block.Properties> metalTable = () -> builder(MapColor.COLOR_GRAY, BlockSoundSets.ANVIL).pushReaction(PushReaction.IMMOVEABLE).requiresCorrectToolForDrops().strength(5.0F, 1200.0F).noOcclusion();
     Function<Block, BlockItem> blockItem = block -> new AnvilBlockItem(block, itemProperties(ITEM_PROPS), TinkerToolParts.fakeStorageBlockItem, TinkerTags.Materials.COMPATABILITY_ALLOYS);
     tinkersAnvil = BLOCKS.register("tinkers_anvil", () -> new TinkersAnvilBlock(metalTable.get(), 6), blockItem);
     scorchedAnvil = BLOCKS.register("scorched_anvil", () -> new ScorchedAnvilBlock(metalTable.get(), 6), blockItem);

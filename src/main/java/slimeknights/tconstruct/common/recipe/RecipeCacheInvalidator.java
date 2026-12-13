@@ -3,23 +3,21 @@ package slimeknights.tconstruct.common.recipe;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.resource.VanillaServerListeners;
-import slimeknights.mantle.data.listener.IEarlySafeManagerReloadListener;
 import slimeknights.tconstruct.TConstruct;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Class that handles notifying recipe caches that they need to invalidate
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class RecipeCacheInvalidator implements IEarlySafeManagerReloadListener {
-  private static final RecipeCacheInvalidator INSTANCE = new RecipeCacheInvalidator();
-  private static final List<BooleanConsumer> listeners = new ArrayList<>();
+public class RecipeCacheInvalidator {
+  private static final List<BooleanConsumer> listeners = new CopyOnWriteArrayList<>();
 
   /**
    * Adds a new listener that runs every time the recipes are reloaded
@@ -49,9 +47,20 @@ public class RecipeCacheInvalidator implements IEarlySafeManagerReloadListener {
     }
   }
 
-  @Override
-  public void onReloadSafe(ResourceManager resourceManager) {
-    reload(false);
+  /** Rebuilds lookups from the complete recipe set on the reload or client thread. */
+  public static void indexRecipes(Iterable<RecipeHolder<?>> recipes, boolean client) {
+    for (BooleanConsumer runnable : listeners) {
+      if (runnable instanceof DuelSidedListener listener) {
+        listener.clearCache();
+      } else {
+        runnable.accept(client);
+      }
+    }
+    for (RecipeHolder<?> holder : recipes) {
+      if (holder.value() instanceof IIndexedRecipe indexedRecipe) {
+        indexedRecipe.addToRecipeIndex();
+      }
+    }
   }
 
   /**
@@ -60,11 +69,10 @@ public class RecipeCacheInvalidator implements IEarlySafeManagerReloadListener {
    */
   public static void onReloadListenerReload(AddServerReloadListenersEvent event) {
     var key = TConstruct.getResource("recipe_cache");
-    event.addListener(key, INSTANCE);
-    // Material recipes populate their caches while RecipeManager prepares the recipe JSONs.
-    // Clear the previous reload's values before that preparation starts; the default ordering
-    // places mod listeners after recipes and would erase the newly populated material cache.
-    event.addDependency(key, VanillaServerListeners.RECIPES);
+    // In 26.3 the recipe registry is decoded in parallel before this event is posted.
+    ResourceManagerReloadListener index = manager -> indexRecipes(event.getServerResources().getRecipeManager().getRecipes(), false);
+    event.addListener(key, index);
+    event.addDependency(key, VanillaServerListeners.LAST);
   }
 
   /** Logic to respond properly to late running of the client */

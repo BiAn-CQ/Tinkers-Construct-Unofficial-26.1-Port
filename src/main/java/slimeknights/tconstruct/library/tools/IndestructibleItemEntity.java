@@ -24,7 +24,7 @@ public class IndestructibleItemEntity extends ItemEntity {
     // using setUnlimitedLifetime() makes the item no longer spin, dumb design
     // since age is a short, this value should never be reachable so the item will never despawn
     this.lifespan = Integer.MAX_VALUE;
-    this.setInvulnerable(true);
+    this.setPermanentlyInvulnerable(true);
   }
 
   public IndestructibleItemEntity(Level worldIn, double x, double y, double z, ItemStack stack) {

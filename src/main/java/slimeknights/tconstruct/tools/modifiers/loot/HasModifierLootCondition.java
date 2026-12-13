@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modifiers.loot;
 
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.mojang.serialization.MapCodec;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.world.item.ItemStack;
@@ -22,8 +23,16 @@ public class HasModifierLootCondition implements LootItemCondition {
 
 
   @Override
+  public Boolean constantValue(ConstantConditionEvaluationContext context) {
+    return null;
+  }
+
+  @Override
+  public void validate(ValidationContext context) {}
+
+  @Override
   public boolean test(LootContext context) {
-    ItemInstance tool = context.getOptionalParameter(LootContextParams.TOOL);
+    ItemInstance tool = context.getOptional(LootContextParams.TOOL);
     return tool instanceof ItemStack stack && stack.is(TinkerTags.Items.MODIFIABLE) && ModifierUtil.getModifierLevel(stack, modifier) > 0;
   }
 

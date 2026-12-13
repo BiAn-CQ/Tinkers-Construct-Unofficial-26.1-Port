@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.plugin.jei;
 import java.util.stream.Stream;
 
+import net.neoforged.neoforge.fluids.FluidInstance;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.google.common.collect.ImmutableList;
@@ -38,6 +39,7 @@ import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -61,7 +63,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidType;
 import net.neoforged.fml.ModList;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.mantle.util.RetexturedHelper;
@@ -215,7 +217,7 @@ public class JEIPlugin implements IModPlugin {
     if (helper != null && !helper.isDisplayingModNameEnabled()) {
       String namespace = identifier.getNamespace();
       String translationKey = "jade.modName." + namespace;
-      String modName = I18n.exists(translationKey) ? I18n.get(translationKey) : helper.getModNameForModId(namespace);
+      String modName = Language.getInstance().has(translationKey) ? I18n.get(translationKey) : helper.getModNameForModId(namespace);
       tooltip.add(Component.literal(modName)
                            .withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
     }
@@ -625,7 +627,7 @@ public class JEIPlugin implements IModPlugin {
    * @param fluid   Fluid to remove
    */
   private static void removeFluid(List<FluidStack> remove, Fluid fluid) {
-    remove.add(new FluidStack(fluid, FluidType.BUCKET_VOLUME));
+    remove.add(new FluidStack(fluid, FluidInstance.BUCKET_VOLUME));
   }
 
   @Override

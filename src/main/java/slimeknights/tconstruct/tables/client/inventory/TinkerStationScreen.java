@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.google.common.collect.Lists;
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
@@ -8,7 +9,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -18,7 +18,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import slimeknights.mantle.client.screen.ElementScreen;
 import slimeknights.mantle.client.screen.ModuleScreen;
 import slimeknights.mantle.client.screen.ScalableElementScreen;
@@ -87,7 +87,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
 
   /** Applies alpha modulation to slot overlays. */
   private static void drawTinted(GuiGraphicsExtractor graphics, ElementScreen element, int x, int y, int color) {
-    graphics.blit(RenderPipelines.GUI_TEXTURED, element.texture, x, y,
+    graphics.blit(GuiPipeline.TEXTURED, element.texture, x, y,
       element.x, element.y, element.w, element.h, element.w, element.h, element.texW, element.texH, color);
   }
 
@@ -184,7 +184,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     textField.setValue("");
     this.textFieldEditable = false;
     addWidget(textField);
-    textField.visible = false;
+    textField.setVisible(false);
     textField.setEditable(false);
 
     int buttonsStyle = this.maxInputs > 3 ? TinkerStationButtonsWidget.METAL_STYLE : TinkerStationButtonsWidget.WOOD_STYLE;
@@ -292,12 +292,12 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
       textField.setEditable(false);
       this.textFieldEditable = false;
       textField.setValue("");
-      textField.visible = false;
+      textField.setVisible(false);
     } else if (!this.textFieldEditable) {
       textField.setEditable(true);
       this.textFieldEditable = true;
       textField.setValue("");
-      textField.visible = true;
+      textField.setVisible(true);
     } else {
       // ensure the text matches
       textField.setValue(tile.getItemName());
@@ -452,12 +452,12 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
 
     super.renderBg(graphics, partialTicks, mouseX, mouseY);
 
-    this.buttonsScreen.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+    this.buttonsScreen.extractRenderState(graphics);
 
     // text field
-    if (textField != null && textField.visible) {
+    if (textField != null && textField.isVisible()) {
       TEXT_BOX.draw(graphics, this.cornerX + 79, this.cornerY + 5);
-      this.textField.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+      this.textField.extractRenderState(graphics);
     }
 
     renderArmorStand(graphics);
@@ -533,17 +533,17 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
 
   /** Returns true if a key changed that requires a display update */
   static boolean needsDisplayUpdate(int keyCode) {
-    if (keyCode == GLFW.GLFW_KEY_LEFT_SHIFT || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+    if (keyCode == InputConstants.KEY_LSHIFT || keyCode == InputConstants.KEY_RSHIFT) {
       return true;
     }
-    return keyCode == GLFW.GLFW_KEY_LEFT_CONTROL || keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL
-      || keyCode == GLFW.GLFW_KEY_LEFT_SUPER || keyCode == GLFW.GLFW_KEY_RIGHT_SUPER;
+    return keyCode == InputConstants.KEY_LCONTROL || keyCode == InputConstants.KEY_RCONTROL
+      || keyCode == InputConstants.KEY_LGUI || keyCode == InputConstants.KEY_RGUI;
   }
 
   @Override
   public boolean keyPressed(KeyEvent event) {
     int keyCode = event.key();
-    if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+    if (keyCode == InputConstants.KEY_ESCAPE) {
       this.onClose();
       return true;
     }
@@ -566,13 +566,9 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   }
 
   @Override
-  protected void extractSlot(GuiGraphicsExtractor graphics, Slot slotIn, int mouseX, int mouseY) {
-    // don't draw dormant slots with no item
-    Slot logicalSlot = logicalSlot(slotIn);
-    if (logicalSlot instanceof TinkerStationSlot && ((TinkerStationSlot) logicalSlot).isDormant() && !slotIn.hasItem()) {
-      return;
-    }
-    super.extractSlot(graphics, slotIn, mouseX, mouseY);
+  protected boolean shouldDrawSlot(Slot slot) {
+    Slot logicalSlot = logicalSlot(slot);
+    return super.shouldDrawSlot(slot) && (!(logicalSlot instanceof TinkerStationSlot station) || !station.isDormant() || slot.hasItem());
   }
 
   @Override
@@ -650,8 +646,8 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   }
 
   @Override
-  protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
-    return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop)
+  protected boolean hasClickedOutside(double mouseX, double mouseY) {
+    return super.hasClickedOutside(mouseX, mouseY)
       && !this.buttonsScreen.isMouseOver(mouseX, mouseY);
   }
 

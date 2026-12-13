@@ -77,7 +77,7 @@ class UpdateToolDefinitionDataPacketTest extends BaseMcTest {
       .module(ToolSlotsModule.builder().slots(SlotType.UPGRADE, 5).slots(SlotType.ABILITY, 8).build())
       // traits
       .module(ToolTraitsModule.builder().trait(ModifierFixture.TEST_1, 10).build())
-      .module(ToolActionsModule.of(TinkerToolActions.AXE_DIG, ItemAbilities.SHOVEL_FLATTEN))
+      .module(ToolActionsModule.of(TinkerToolActions.AXE_DIG, net.neoforged.neoforge.common.ItemAbility.get("shovel_flatten")))
       // behavior
       .module(new IsEffectiveModule(BlockPredicate.set(Blocks.GRANITE), true))
       .module(new CircleAOEIterator(7, true))
@@ -163,7 +163,7 @@ class UpdateToolDefinitionDataPacketTest extends BaseMcTest {
     assertThat(((ToolActionsModule) actionModule).actions()).hasSize(2);
     IToolStackView tool = mock(IToolStackView.class);
     assertThat(parsed.getHook(ToolHooks.TOOL_ACTION).canPerformAction(tool, TinkerToolActions.AXE_DIG)).isTrue();
-    assertThat(parsed.getHook(ToolHooks.TOOL_ACTION).canPerformAction(tool, ItemAbilities.SHOVEL_FLATTEN)).isTrue();
+    assertThat(parsed.getHook(ToolHooks.TOOL_ACTION).canPerformAction(tool, net.neoforged.neoforge.common.ItemAbility.get("shovel_flatten"))).isTrue();
 
     // harvest
     IsEffectiveToolHook harvestLogic = parsed.getHook(ToolHooks.IS_EFFECTIVE);

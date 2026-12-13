@@ -148,7 +148,7 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
       if (inventoryTE != null) {
         ResourceHandler<ItemResource> capability = inventoryTE.getLevel().getCapability(Capabilities.Item.BLOCK, inventoryTE.getBlockPos(), accessDir);
         int invSlots = capability == null ? 0 : capability.size();
-        int columns = Mth.clamp((invSlots - 1) / 9 + 1, 3, 6);
+        int columns = Math.clamp((invSlots - 1) / 9 + 1, 3, 6);
         this.addSubContainer(new SideInventoryContainer<>(TinkerTables.craftingStationContainer.get(), containerId, inv, inventoryTE, accessDir, -6 - 18 * 6, 8, columns), false);
       }
     }
@@ -244,7 +244,7 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
   private static class ClientOnly {
     /** Updates the client's screen */
     private static void clientScreenUpdate() {
-      Screen screen = Minecraft.getInstance().screen;
+      Screen screen = Minecraft.getInstance().gui.screen();
       if (screen instanceof BaseTabbedScreen<?,?> tabbedScreen) {
         tabbedScreen.updateDisplay();
       }
@@ -252,7 +252,7 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
 
     /** Sends the error message from the container to the client's screen */
     private static void clientError(MutableComponent errorMessage) {
-      Screen screen = Minecraft.getInstance().screen;
+      Screen screen = Minecraft.getInstance().gui.screen();
       if (screen instanceof BaseTabbedScreen<?,?> tabbedScreen) {
         tabbedScreen.error(errorMessage);
       }
@@ -260,7 +260,7 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
 
     /** Sends the warning message from the container to the client's screen */
     private static void clientWarning(MutableComponent warningMessage) {
-      Screen screen = Minecraft.getInstance().screen;
+      Screen screen = Minecraft.getInstance().gui.screen();
       if (screen instanceof BaseTabbedScreen<?,?> tabbedScreen) {
         tabbedScreen.warning(warningMessage);
       }

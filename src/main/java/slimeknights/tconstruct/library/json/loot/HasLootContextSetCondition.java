@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.json.loot;
 
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.util.context.ContextKeySet;
@@ -26,6 +27,17 @@ public record HasLootContextSetCondition(ContextKeySet set) implements LootItemC
     return CODEC;
   }
 
+
+  @Override
+  public Boolean constantValue(ConstantConditionEvaluationContext context) {
+    if (!context.contextKeySet().allowed().containsAll(set.required())) {
+      return false;
+    }
+    return context.contextKeySet().required().containsAll(set.required()) ? true : null;
+  }
+
+  @Override
+  public void validate(ValidationContext context) {}
 
   @Override
   public boolean test(LootContext context) {

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modifiers.ability.interaction;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.RegistryAccess;
@@ -59,7 +60,7 @@ public class ShearsAbilityModifier extends NoLevelsModifier implements EntityInt
    */
   @Deprecated(forRemoval = true)
   protected void swingTool(Player player, InteractionHand hand) {
-    player.swing(hand);
+    player.swing(hand, SwingAnimation.DEFAULT, false);
   }
 
   @Override

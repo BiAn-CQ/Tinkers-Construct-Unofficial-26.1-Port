@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools;
 
+import slimeknights.tconstruct.shared.TinkerDispenseBehaviors;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleType;
@@ -8,6 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
@@ -196,9 +198,9 @@ public final class TinkerTools extends TinkerModule {
   public static final ItemObject<ModifiableBowItem> longbow = ITEMS.register("longbow", () -> new ModifiableBowItem(itemProperties(UNSTACKABLE_PROPS), ToolDefinitions.LONGBOW, true));
   public static final ItemObject<ModifiableItem> fishingRod = ITEMS.register("fishing_rod", () -> new ModifiableItem(itemProperties(UNSTACKABLE_PROPS), ToolDefinitions.FISHING_ROD));
   public static final ItemObject<ModifiableItem> javelin = ITEMS.register("javelin", () -> new ModifiableItem(itemProperties(UNSTACKABLE_PROPS), ToolDefinitions.JAVELIN));
-  public static final ItemObject<ModifiableArrowItem> arrow = ITEMS.register("arrow", () -> new ModifiableArrowItem(itemProperties(ITEM_PROPS), ToolDefinitions.ARROW));
-  public static final ItemObject<ModifiableShurikenItem> shuriken = ITEMS.register("shuriken", () -> new ModifiableShurikenItem(itemProperties().stacksTo(16), ToolDefinitions.SHURIKEN));
-  public static final ItemObject<ModifiableShurikenItem> throwingAxe = ITEMS.register("throwing_axe", () -> new ModifiableShurikenItem(itemProperties().stacksTo(16), ToolDefinitions.THROWING_AXE));
+  public static final ItemObject<ModifiableArrowItem> arrow = ITEMS.register("arrow", () -> new ModifiableArrowItem(itemProperties(ITEM_PROPS).dispensed(TinkerDispenseBehaviors.key("arrow")), ToolDefinitions.ARROW));
+  public static final ItemObject<ModifiableShurikenItem> shuriken = ITEMS.register("shuriken", () -> new ModifiableShurikenItem(itemProperties().stacksTo(16).dispensed(TinkerDispenseBehaviors.key("shuriken")), ToolDefinitions.SHURIKEN));
+  public static final ItemObject<ModifiableShurikenItem> throwingAxe = ITEMS.register("throwing_axe", () -> new ModifiableShurikenItem(itemProperties().stacksTo(16).dispensed(TinkerDispenseBehaviors.key("shuriken")), ToolDefinitions.THROWING_AXE));
 
   public static final ItemObject<ModifiableItem> flintAndBrick = ITEMS.register("flint_and_brick", () -> new ModifiableItem(itemProperties(UNSTACKABLE_PROPS), ToolDefinitions.FLINT_AND_BRICK));
   public static final ItemObject<ModifiableItem> skyStaff = ITEMS.register("sky_staff", () -> new ModifiableItem(itemProperties(UNSTACKABLE_PROPS), ToolDefinitions.SKY_STAFF));
@@ -297,14 +299,11 @@ public final class TinkerTools extends TinkerModule {
       event.enqueueWork(action);
     }
     event.enqueueWork(() -> {
-      DispenserBlock.registerBehavior(TinkerTools.arrow.get(), ModifiableArrowDispenserBehavior.INSTANCE);
-      DispenserBlock.registerBehavior(TinkerTools.shuriken.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
-      DispenserBlock.registerBehavior(TinkerTools.throwingAxe.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
       ModifierUtil.registerShieldDisabler(entity -> {
         if (entity instanceof Player player && player.isBlocking()) {
           player.stopUsingItem();
         }
-      }, EntityType.PLAYER);
+      }, EntityTypes.PLAYER);
     });
     ModifierHooks.init();
     ToolHooks.init();

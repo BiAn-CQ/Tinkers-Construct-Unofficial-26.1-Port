@@ -1,14 +1,12 @@
 package slimeknights.tconstruct.tools.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.BlockBreakingRenderState;
-import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
@@ -74,7 +72,6 @@ public class ToolRenderEvents {
       return;
     }
     BlockHitResult blockTrace = event.getHitResult();
-    BlockPos origin = event.getBlockPos();
     BlockState state = event.getBlockState();
     AOEMatchType matchType = AOEMatchType.BREAKING;
     // if we have any modifier that has an AOE interaction, make our match type more liberal
@@ -101,29 +98,27 @@ public class ToolRenderEvents {
       }
     } while(rendered < MAX_BLOCKS && extraBlocks.hasNext());
     if (!outlines.isEmpty()) {
-      event.addCustomRenderer((renderState, buffers, poseStack, translucentPass, levelRenderState) -> {
-        if (renderState.isTranslucent() != translucentPass) {
-          return false;
-        }
+      event.addCustomRenderer((renderState, collector, poseStack, levelRenderState) -> {
         Vec3 camera = levelRenderState.cameraRenderState.pos;
+        boolean translucent = renderState.isTranslucent();
         if (renderState.highContrast()) {
-          VertexConsumer contrast = buffers.getBuffer(RenderTypes.secondaryBlockOutline());
-          renderOutlines(outlines, poseStack, contrast, camera, -16777216, 7.0F);
+          submitOutlines(outlines, poseStack, collector, RenderTypes.linesDepthBias(), camera, -16777216, 7.0F, translucent);
         }
-        VertexConsumer lines = buffers.getBuffer(RenderTypes.lines());
         int color = renderState.highContrast() ? -11010079 : ARGB.black(102);
-        renderOutlines(outlines, poseStack, lines, camera, color, 2.5F);
+        submitOutlines(outlines, poseStack, collector, RenderTypes.lines(), camera, color, 2.5F, translucent);
         return false;
       });
     }
   }
 
-  private static void renderOutlines(List<OutlineData> outlines, PoseStack poseStack, VertexConsumer consumer,
-                                     Vec3 camera, int color, float width) {
+  private static void submitOutlines(List<OutlineData> outlines, PoseStack poseStack, SubmitNodeCollector collector,
+                                     RenderType renderType, Vec3 camera, int color, float width, boolean translucent) {
     for (OutlineData outline : outlines) {
       BlockPos pos = outline.pos();
-      ShapeRenderer.renderShape(poseStack, consumer, outline.shape(),
-        pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z, color, width);
+      poseStack.pushPose();
+      poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
+      collector.submitShapeOutline(poseStack, outline.shape(), renderType, color, width, translucent);
+      poseStack.popPose();
     }
   }
 

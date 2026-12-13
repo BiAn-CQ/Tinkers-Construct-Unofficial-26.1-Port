@@ -1,7 +1,64 @@
 {
   "variants": {
-    "": {
+    "rotation=0": {
       "model": "tconstruct:block/wood/enderbark/sign"
+    },
+    "rotation=4": {
+      "model": "tconstruct:block/wood/enderbark/sign",
+      "y": 90
+    },
+    "rotation=8": {
+      "model": "tconstruct:block/wood/enderbark/sign",
+      "y": 180
+    },
+    "rotation=12": {
+      "model": "tconstruct:block/wood/enderbark/sign",
+      "y": 270
+    },
+    "rotation=1": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_1"
+    },
+    "rotation=5": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_1",
+      "y": 90
+    },
+    "rotation=9": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_1",
+      "y": 180
+    },
+    "rotation=13": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_1",
+      "y": 270
+    },
+    "rotation=2": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_2"
+    },
+    "rotation=6": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_2",
+      "y": 90
+    },
+    "rotation=10": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_2",
+      "y": 180
+    },
+    "rotation=14": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_2",
+      "y": 270
+    },
+    "rotation=3": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_3"
+    },
+    "rotation=7": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_3",
+      "y": 90
+    },
+    "rotation=11": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_3",
+      "y": 180
+    },
+    "rotation=15": {
+      "model": "tconstruct:block/wood/enderbark/sign_rot_3",
+      "y": 270
     }
   }
 }

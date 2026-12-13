@@ -1,10 +1,10 @@
 package slimeknights.tconstruct.shared.inventory;
 
+import net.minecraft.core.Holder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,18 +31,18 @@ public class BlockContainerOpenedTrigger extends SimpleCriterionTrigger<BlockCon
 
   public static class Instance implements SimpleCriterionTrigger.SimpleInstance {
     public static final Codec<Instance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-      EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player),
+      LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Instance::player),
       BuiltInRegistries.BLOCK_ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(Instance::type)
     ).apply(instance, Instance::new));
 
-    private final Optional<ContextAwarePredicate> player;
+    private final Optional<Holder<LootItemCondition>> player;
     private final BlockEntityType<?> type;
 
-    public Instance(ContextAwarePredicate predicate, BlockEntityType<?> type) {
+    public Instance(Holder<LootItemCondition> predicate, BlockEntityType<?> type) {
       this(Optional.of(predicate), type);
     }
 
-    public Instance(Optional<ContextAwarePredicate> player, BlockEntityType<?> type) {
+    public Instance(Optional<Holder<LootItemCondition>> player, BlockEntityType<?> type) {
       this.player = player;
       this.type = type;
     }
@@ -52,7 +52,7 @@ public class BlockContainerOpenedTrigger extends SimpleCriterionTrigger<BlockCon
     }
 
     @Override
-    public Optional<ContextAwarePredicate> player() {
+    public Optional<Holder<LootItemCondition>> player() {
       return player;
     }
 

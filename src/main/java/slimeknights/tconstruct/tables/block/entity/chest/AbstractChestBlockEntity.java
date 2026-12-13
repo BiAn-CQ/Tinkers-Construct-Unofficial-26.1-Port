@@ -79,7 +79,7 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
   }
 
   /** Reads the inventory from NBT */
-  public void readInventory(CompoundTag tags, net.minecraft.core.HolderLookup.Provider provider) {
+  public void readInventory(CompoundTag tags, net.minecraft.core.HolderGetter.Provider provider) {
     CompoundTag handlerNBT = new CompoundTag();
     handlerNBT.put(StacksResourceHandler.VALUE_IO_KEY, tags.getListOrEmpty(StacksResourceHandler.VALUE_IO_KEY));
     ProblemReporter.Collector reporter = new ProblemReporter.Collector();

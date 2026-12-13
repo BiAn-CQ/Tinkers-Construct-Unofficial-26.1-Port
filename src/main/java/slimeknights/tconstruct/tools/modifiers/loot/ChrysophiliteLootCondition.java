@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modifiers.loot;
 
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.util.context.ContextKey;
@@ -20,17 +21,21 @@ public class ChrysophiliteLootCondition implements LootItemCondition {
   private ChrysophiliteLootCondition() {}
 
   public boolean test(LootContext context) {
-    return context.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof LivingEntity living
+    return context.getOptional(LootContextParams.THIS_ENTITY) instanceof LivingEntity living
            && living.getAttributeValue(TinkerAttributes.CHRYSOPHILITE) >= 1;
-  }
-
-  @Override
-  public Set<ContextKey<?>> getReferencedContextParams() {
-    return ImmutableSet.of(LootContextParams.THIS_ENTITY);
   }
 
   @Override
   public MapCodec<? extends LootItemCondition> codec() {
     return CODEC;
   }
+  @Override
+  public Boolean constantValue(ConstantConditionEvaluationContext context) {
+    return null;
+  }
+
+  @Override
+  public void validate(ValidationContext context) {}
+
+
 }

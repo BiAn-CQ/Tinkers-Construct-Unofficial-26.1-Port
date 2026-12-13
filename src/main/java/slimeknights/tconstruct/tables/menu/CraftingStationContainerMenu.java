@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.menu;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,7 +33,7 @@ public class CraftingStationContainerMenu extends TabbedContainerMenu<CraftingSt
       // add crafting slots first, as each added slot will clear the result cache
       for (int row = 0; row < 3; row++) {
         for (int col = 0; col < 3; col++) {
-          this.addSlot(new Slot(tile, col + row * 3, 30 + col * 18, 17 + row * 18));
+          this.addSlot(new Slot(tile, col + row * 3, 30 + col * 18, 17 + row * 18, Slot.Section.INPUT));
         }
       }
       // add result slot, will fetch result cache
@@ -81,7 +82,7 @@ public class CraftingStationContainerMenu extends TabbedContainerMenu<CraftingSt
           // if successfully added to an inventory, update
           if (!nothingDone) {
             if (!result.isEmpty()) {
-              player.drop(result, false);
+              player.drop(result, false, Prediction.SERVER_ONLY);
             }
             tile.getCraftingResult().clearContent();
             return original;

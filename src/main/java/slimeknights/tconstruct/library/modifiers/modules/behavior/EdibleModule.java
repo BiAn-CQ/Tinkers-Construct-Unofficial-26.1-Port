@@ -114,7 +114,7 @@ public record EdibleModule(ItemStackTemplate representativeItem, LevelingInt dur
       int damage = this.durabilityUsage.compute(modifier.getEffectiveLevel());
       if (damage > 0 && ToolDamageUtil.directDamage(tool, damage, player, player.getUseItem())) {
         EquipmentSlot slot = player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-        player.onEquippedItemBroken(player.getUseItem().getItem(), slot);
+        player.onEquippedItemBroken(player.getUseItem(), slot);
       }
     }
   }

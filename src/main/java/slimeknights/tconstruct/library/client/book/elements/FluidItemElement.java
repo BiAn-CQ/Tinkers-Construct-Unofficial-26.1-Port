@@ -39,7 +39,7 @@ public class FluidItemElement extends ItemElement {
   public static List<ItemStack> createItemList(List<FluidStack> fluids) {
     return fluids.stream().map(fluidStack -> {
       // if it has a bucket, use the bucket
-      Item bucket = fluidStack.getFluid().getBucket();
+      Item bucket = fluidStack.getFluid().getBucket(fluidStack).getItem();
       if (bucket != Items.AIR) {
         return bucket.getDefaultInstance();
       }

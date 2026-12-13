@@ -64,7 +64,7 @@ public class CommonsEvents {
         event.setCanceled(true);
         if (provider != null) {
           if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(provider, buffer -> buffer.writeBlockPos(pos));
+            slimeknights.mantle.inventory.BaseContainerMenu.open(serverPlayer, provider, buffer -> buffer.writeBlockPos(pos));
             if (player.containerMenu instanceof BaseContainerMenu<?> menu) {
               menu.syncOnOpen(serverPlayer);
             }

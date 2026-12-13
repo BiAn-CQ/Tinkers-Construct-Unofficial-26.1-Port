@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidType;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import slimeknights.mantle.client.render.FluidRenderer;
@@ -71,8 +71,7 @@ public final class SmelteryTankRenderer {
     FluidModel fluidModel = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.getFluid().defaultFluidState());
     TextureAtlasSprite still = fluidModel.stillMaterial().sprite();
     int color = fluidModel.fluidTintSource() == null ? -1 : fluidModel.fluidTintSource().colorAsStack(fluid);
-    FluidType fluidType = fluid.getFluid().getFluidType();
-    brightness = FluidRenderer.withBlockLight(brightness, fluidType.getLightLevel(fluid));
+    brightness = FluidRenderer.withBlockLight(brightness, fluid.getFluid().getLightEmission());
 
     int yd = (int)(yMax - (int)yMin);
     if (yMax % 1d == 0) {

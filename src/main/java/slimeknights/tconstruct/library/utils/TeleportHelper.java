@@ -38,7 +38,7 @@ public class TeleportHelper {
     float maxHeight = level.getMinY() + level.getHeight() - 1;
     for(int i = 0; i < chances; ++i) {
       double x = posX + (random.nextDouble() - 0.5D) * diameter;
-      double y = Mth.clamp(posY + (double)(random.nextInt(diameter) - 8), minHeight, maxHeight);
+      double y = Math.clamp(posY + (double)(random.nextInt(diameter) - 8), minHeight, maxHeight);
       double z = posZ + (random.nextDouble() - 0.5D) * diameter;
       if (living.isPassenger()) {
         living.stopRiding();
@@ -47,7 +47,7 @@ public class TeleportHelper {
       level.gameEvent(GameEvent.TELEPORT, living.position(), GameEvent.Context.of(living));
       EntityTeleportEvent event = factory.create(living, x, y, z);
       NeoForge.EVENT_BUS.post(event);
-      if (!event.isCanceled() && living.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true)) {
+      if (!event.isCanceled() && living.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true, state -> false)) {
         SoundEvent soundevent = Sounds.SLIME_TELEPORT.getSound();
         // sound where we left
         level.playSound(null, posX, posY, posZ, soundevent, living.getSoundSource(), 1.0F, 1.0F);

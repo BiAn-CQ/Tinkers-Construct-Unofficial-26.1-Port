@@ -1,13 +1,12 @@
 package slimeknights.tconstruct.tools.data.material;
 
 import net.minecraft.util.Util;
-import net.minecraft.core.RegistrySetBuilder;
+import net.neoforged.neoforge.data.event.DatapackRegistryGatherer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
-import net.minecraft.world.item.equipment.trim.MaterialAssetGroup;
 import net.minecraft.world.level.ItemLike;
 import slimeknights.mantle.registration.object.MetalItemObject;
 import slimeknights.tconstruct.TConstruct;
@@ -20,7 +19,7 @@ public class TrimMaterialProvider {
   private static final String TRIM_FORMAT = TConstruct.makeDescriptionId("trim_material", "format");
 
   /** Registers all providers */
-  public static void register(RegistrySetBuilder builder) {
+  public static void register(DatapackRegistryGatherer builder) {
     builder.add(Registries.TRIM_MATERIAL, TrimMaterialProvider::registerTrimMaterials);
   }
 
@@ -57,7 +56,7 @@ public class TrimMaterialProvider {
     context.register(
       ResourceKey.create(Registries.TRIM_MATERIAL, material.location()),
       new TrimMaterial(
-        MaterialAssetGroup.create(TConstruct.MOD_ID + "_" + material.getSuffix()),
+        TConstruct.getResource(material.getSuffix()),
         Component.translatable(TRIM_FORMAT, Component.translatable(Util.makeDescriptionId("material", material.location())))
           .withStyle(style -> style.withColor(color)))
     );

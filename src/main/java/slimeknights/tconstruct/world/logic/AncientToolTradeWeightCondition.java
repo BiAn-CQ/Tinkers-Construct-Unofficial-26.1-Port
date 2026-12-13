@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world.logic;
 
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -21,4 +22,13 @@ public record AncientToolTradeWeightCondition(int minimum) implements LootItemCo
   public MapCodec<? extends LootItemCondition> codec() {
     return CODEC;
   }
+  @Override
+  public Boolean constantValue(ConstantConditionEvaluationContext context) {
+    return null;
+  }
+
+  @Override
+  public void validate(ValidationContext context) {}
+
+
 }

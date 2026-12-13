@@ -1,9 +1,10 @@
 package slimeknights.tconstruct.tools.logic;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -12,13 +13,20 @@ import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.tools.entity.ThrownShuriken;
 
 /** Dispenser behavior for a modifiable shuriken item */
-public class ModifiableShurikenDispenserBehavior extends DefaultDispenseItemBehavior {
+public class ModifiableShurikenDispenserBehavior implements DispenseBehavior {
   public static final ModifiableShurikenDispenserBehavior INSTANCE = new ModifiableShurikenDispenserBehavior();
+
+  public static final MapCodec<ModifiableShurikenDispenserBehavior> CODEC = MapCodec.unit(INSTANCE);
+
+  @Override
+  public MapCodec<ModifiableShurikenDispenserBehavior> codec() {
+    return CODEC;
+  }
 
   private ModifiableShurikenDispenserBehavior() {}
 
   @Override
-  public ItemStack execute(BlockSource source, ItemStack stack) {
+  public DispenseResult execute(BlockSource source, ItemStack stack) {
     Level level = source.level();
     Position position = DispenserBlock.getDispensePosition(source);
     Direction direction = source.state().getValue(DispenserBlock.FACING);
@@ -27,6 +35,6 @@ public class ModifiableShurikenDispenserBehavior extends DefaultDispenseItemBeha
     shuriken.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), tool.getStats().get(ToolStats.VELOCITY), 6);
     level.addFreshEntity(shuriken);
     stack.shrink(1);
-    return stack;
+    return DispenseResult.success(stack);
   }
 }

@@ -40,8 +40,8 @@ public class ThrownShurikenRenderer<E extends Entity & ToolProjectile> extends E
   public void submit(State state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
     if (state.visible) {
       poseStack.pushPose();
-      poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot));
-      poseStack.mulPose(Axis.ZP.rotationDegrees(state.age * 30 % 360));
+      poseStack.rotate(Axis.YP.rotationDegrees(state.yRot));
+      poseStack.rotate(Axis.ZP.rotationDegrees(state.age * 30 % 360));
       poseStack.translate(-0.03125, -0.09375, 0);
       state.item.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
       poseStack.popPose();

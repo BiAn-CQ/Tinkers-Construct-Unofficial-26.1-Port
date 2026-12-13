@@ -1,14 +1,23 @@
 package slimeknights.tconstruct.client;
 
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
-import net.neoforged.neoforge.client.event.RegisterBlockStateModels;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterSpriteSourcesEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -117,7 +126,7 @@ public final class TConstructClientCompat {
         TinkerFluids.enderSlime, TinkerFluids.moltenDiamond, TinkerFluids.moltenEmerald,
         TinkerFluids.moltenGlass, TinkerFluids.liquidSoul, TinkerFluids.moltenSoulsteel,
         TinkerFluids.moltenAmethyst)) {
-      FluidTextureManager.registerTranslucent(fluid.getStill().getFluidType());
+      FluidTextureManager.registerTranslucent(fluid.getStill());
     }
     // Register book page types and transformers before the first resource
     // reload.  Lazy initialization from the item use path is too late for
@@ -184,42 +193,54 @@ public final class TConstructClientCompat {
   }
 
   @SubscribeEvent
-  static void registerItemModels(RegisterItemModelsEvent event) {
-    event.register(TConstruct.getResource("tool"), NativeTinkerItemModel.ToolUnbaked.MAP_CODEC);
-    event.register(TConstruct.getResource("material"), NativeTinkerItemModel.MaterialUnbaked.MAP_CODEC);
-    event.register(TConstruct.getResource("material_block"), NativeTinkerItemModel.MaterialBlockUnbaked.MAP_CODEC);
-    event.register(TConstruct.getResource("tank"), NativeTinkerItemModel.TankUnbaked.MAP_CODEC);
-    event.register(TConstruct.getResource("overrides"), NativeTinkerItemModel.PropertyOverridesUnbaked.MAP_CODEC);
-    event.register(TConstruct.getResource("fluid_container"), FluidContainerModel.Unbaked.MAP_CODEC.xmap(value -> value, value -> value));
+  static void registerItemModels(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.ITEM_MODEL_TYPE) {
+      return;
+    }
+    event.register(ClientRegistries.ITEM_MODEL_TYPE, TConstruct.getResource("tool"), () -> NativeTinkerItemModel.ToolUnbaked.MAP_CODEC);
+    event.register(ClientRegistries.ITEM_MODEL_TYPE, TConstruct.getResource("material"), () -> NativeTinkerItemModel.MaterialUnbaked.MAP_CODEC);
+    event.register(ClientRegistries.ITEM_MODEL_TYPE, TConstruct.getResource("material_block"), () -> NativeTinkerItemModel.MaterialBlockUnbaked.MAP_CODEC);
+    event.register(ClientRegistries.ITEM_MODEL_TYPE, TConstruct.getResource("tank"), () -> NativeTinkerItemModel.TankUnbaked.MAP_CODEC);
+    event.register(ClientRegistries.ITEM_MODEL_TYPE, TConstruct.getResource("overrides"), () -> NativeTinkerItemModel.PropertyOverridesUnbaked.MAP_CODEC);
+    event.register(ClientRegistries.ITEM_MODEL_TYPE, TConstruct.getResource("fluid_container"), () -> FluidContainerModel.Unbaked.MAP_CODEC.xmap(value -> value, value -> value));
   }
 
   @SubscribeEvent
-  static void registerBlockStateModels(RegisterBlockStateModels event) {
-    event.registerModel(TConstruct.getResource("tank"), NativeTinkerBlockStateModel.TankUnbaked.MAP_CODEC);
-    event.registerModel(TConstruct.getResource("fluid_texture"), NativeTinkerBlockStateModel.FluidTextureUnbaked.MAP_CODEC);
-    event.registerModel(TConstruct.getResource("material_block"), NativeTinkerBlockStateModel.MaterialBlockUnbaked.MAP_CODEC);
+  static void registerBlockStateModels(RegisterEvent event) {
+    if (event.getRegistryKey() != NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE) {
+      return;
+    }
+    event.register(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, TConstruct.getResource("tank"), () -> NativeTinkerBlockStateModel.TankUnbaked.MAP_CODEC);
+    event.register(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, TConstruct.getResource("fluid_texture"), () -> NativeTinkerBlockStateModel.FluidTextureUnbaked.MAP_CODEC);
+    event.register(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, TConstruct.getResource("material_block"), () -> NativeTinkerBlockStateModel.MaterialBlockUnbaked.MAP_CODEC);
   }
 
   @SubscribeEvent
-  static void registerParticleFactories(RegisterParticleProvidersEvent event) {
-    event.registerSpecial(TinkerCommons.fluidParticle.get(), new FluidParticle.Factory());
-    event.registerSpriteSet(TinkerTools.hammerAttackParticle.get(), AttackParticle.Factory::new);
-    event.registerSpriteSet(TinkerTools.axeAttackParticle.get(), AttackParticle.Factory::new);
-    event.registerSpriteSet(TinkerTools.bonkAttackParticle.get(), AttackParticle.Factory::new);
+  static void registerParticleFactories(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.PARTICLE_PROVIDER) {
+      return;
+    }
+    event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(TinkerCommons.fluidParticle.get()), () -> new FluidParticle.Factory());
+    event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(TinkerTools.hammerAttackParticle.get()), () -> ParticleResources.instantiateSpriteParticleRegistration(TinkerTools.hammerAttackParticle.get(), AttackParticle.Factory::new));
+    event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(TinkerTools.axeAttackParticle.get()), () -> ParticleResources.instantiateSpriteParticleRegistration(TinkerTools.axeAttackParticle.get(), AttackParticle.Factory::new));
+    event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(TinkerTools.bonkAttackParticle.get()), () -> ParticleResources.instantiateSpriteParticleRegistration(TinkerTools.bonkAttackParticle.get(), AttackParticle.Factory::new));
   }
 
   @SubscribeEvent
-  static void registerMenuScreens(RegisterMenuScreensEvent event) {
-    event.register(TinkerSmeltery.melterContainer.get(), MelterScreen::new);
-    event.register(TinkerSmeltery.alloyerContainer.get(), AlloyerScreen::new);
-    event.register(TinkerSmeltery.smelteryContainer.get(), HeatingStructureScreen::new);
-    event.register(TinkerSmeltery.singleItemContainer.get(), new SingleItemScreenFactory());
-    event.register(TinkerTables.craftingStationContainer.get(), CraftingStationScreen::new);
-    event.register(TinkerTables.tinkerStationContainer.get(), TinkerStationScreen::new);
-    event.register(TinkerTables.partBuilderContainer.get(), PartBuilderScreen::new);
-    event.register(TinkerTables.tinkerChestContainer.get(), TinkerChestScreen::new);
-    event.register(TinkerTables.modifierWorktableContainer.get(), slimeknights.tconstruct.tables.client.inventory.ModifierWorktableScreen::new);
-    event.register(TinkerTools.toolContainer.get(), ToolContainerScreen::new);
+  static void registerMenuScreens(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.MENU_SCREEN) {
+      return;
+    }
+    registerMenu(event, TinkerSmeltery.melterContainer.get(), MelterScreen::new);
+    registerMenu(event, TinkerSmeltery.alloyerContainer.get(), AlloyerScreen::new);
+    registerMenu(event, TinkerSmeltery.smelteryContainer.get(), HeatingStructureScreen::new);
+    registerMenu(event, TinkerSmeltery.singleItemContainer.get(), new SingleItemScreenFactory());
+    registerMenu(event, TinkerTables.craftingStationContainer.get(), CraftingStationScreen::new);
+    registerMenu(event, TinkerTables.tinkerStationContainer.get(), TinkerStationScreen::new);
+    registerMenu(event, TinkerTables.partBuilderContainer.get(), PartBuilderScreen::new);
+    registerMenu(event, TinkerTables.tinkerChestContainer.get(), TinkerChestScreen::new);
+    registerMenu(event, TinkerTables.modifierWorktableContainer.get(), slimeknights.tconstruct.tables.client.inventory.ModifierWorktableScreen::new);
+    registerMenu(event, TinkerTools.toolContainer.get(), ToolContainerScreen::new);
   }
 
   @SubscribeEvent
@@ -246,33 +267,39 @@ public final class TConstructClientCompat {
 
   /** Registers custom tint codecs referenced by native 26.1 item definitions. */
   @SubscribeEvent
-  static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
-    event.register(TConstruct.getResource("modifier_crystal"), ModifierCrystalTintSource.MAP_CODEC);
+  static void registerItemTintSources(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.ITEM_TINT_SOURCE_TYPE) {
+      return;
+    }
+    event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, TConstruct.getResource("modifier_crystal"), () -> ModifierCrystalTintSource.MAP_CODEC);
   }
 
   @SubscribeEvent
-  static void registerTableRenderers(EntityRenderersEvent.RegisterRenderers event) {
+  static void registerTableRenderers(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.BLOCK_ENTITY_RENDERER) {
+      return;
+    }
     BlockEntityRendererProvider<TableBlockEntity, InventoryRenderState> renderer = InventoryBlockEntityRenderer::new;
-    event.registerBlockEntityRenderer(TinkerTables.craftingStationTile.get(), renderer);
-    event.registerBlockEntityRenderer(TinkerTables.tinkerStationTile.get(), renderer);
-    event.registerBlockEntityRenderer(TinkerTables.modifierWorktableTile.get(), renderer);
-    event.registerBlockEntityRenderer(TinkerTables.partBuilderTile.get(), renderer);
+    registerBlockEntity(event, TinkerTables.craftingStationTile.get(), renderer);
+    registerBlockEntity(event, TinkerTables.tinkerStationTile.get(), renderer);
+    registerBlockEntity(event, TinkerTables.modifierWorktableTile.get(), renderer);
+    registerBlockEntity(event, TinkerTables.partBuilderTile.get(), renderer);
 
     // First native 26.1 smeltery renderer slice. Keep the remaining legacy
     // renderers staged out until each one has an extracted render state.
-    event.registerBlockEntityRenderer(TinkerSmeltery.tank.get(), TankBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.alloyer.get(), TankBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.fluidCannon.get(), context -> new TankInventoryBlockEntityRenderer<>(context, BlockStateProperties.FACING));
-    event.registerBlockEntityRenderer(TinkerSmeltery.melter.get(), context -> new TankInventoryBlockEntityRenderer<>(context, BlockStateProperties.HORIZONTAL_FACING));
-    event.registerBlockEntityRenderer(TinkerSmeltery.castingTank.get(), context -> new TankInventoryBlockEntityRenderer<>(context, BlockStateProperties.HORIZONTAL_FACING));
-    event.registerBlockEntityRenderer(TinkerSmeltery.gauge.get(), GaugeBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.proxyTank.get(), ProxyTankBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.faucet.get(), FaucetBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.channel.get(), ChannelBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.table.get(), CastingBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.basin.get(), CastingBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.smeltery.get(), HeatingStructureBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.foundry.get(), HeatingStructureBlockEntityRenderer::new);
+    registerBlockEntity(event, TinkerSmeltery.tank.get(), TankBlockEntityRenderer::new);
+    registerBlockEntity(event, TinkerSmeltery.alloyer.get(), TankBlockEntityRenderer::new);
+    registerBlockEntity(event, TinkerSmeltery.fluidCannon.get(), context -> new TankInventoryBlockEntityRenderer<>(context, BlockStateProperties.FACING));
+    registerBlockEntity(event, TinkerSmeltery.melter.get(), context -> new TankInventoryBlockEntityRenderer<>(context, BlockStateProperties.HORIZONTAL_FACING));
+    registerBlockEntity(event, TinkerSmeltery.castingTank.get(), context -> new TankInventoryBlockEntityRenderer<>(context, BlockStateProperties.HORIZONTAL_FACING));
+    registerBlockEntity(event, TinkerSmeltery.gauge.get(), GaugeBlockEntityRenderer::new);
+    registerBlockEntity(event, TinkerSmeltery.proxyTank.get(), ProxyTankBlockEntityRenderer::new);
+    registerBlockEntity(event, TinkerSmeltery.faucet.get(), FaucetBlockEntityRenderer::new);
+    registerBlockEntity(event, TinkerSmeltery.channel.get(), ChannelBlockEntityRenderer::new);
+    registerBlockEntity(event, TinkerSmeltery.table.get(), CastingBlockEntityRenderer::new);
+    registerBlockEntity(event, TinkerSmeltery.basin.get(), CastingBlockEntityRenderer::new);
+    registerBlockEntity(event, TinkerSmeltery.smeltery.get(), HeatingStructureBlockEntityRenderer::new);
+    registerBlockEntity(event, TinkerSmeltery.foundry.get(), HeatingStructureBlockEntityRenderer::new);
   }
 
   @SubscribeEvent
@@ -291,21 +318,42 @@ public final class TConstructClientCompat {
   }
 
   @SubscribeEvent
-  static void registerCrystalshotRenderer(EntityRenderersEvent.RegisterRenderers event) {
-    event.registerEntityRenderer(TinkerTools.indestructibleItem.get(), ItemEntityRenderer::new);
-    event.registerEntityRenderer(TinkerTools.crystalshotEntity.get(), CrystalshotRenderer::new);
-    event.registerEntityRenderer(TinkerTools.fishingHook.get(), CombatFishingHookRendererCompat::new);
-    event.registerEntityRenderer(TinkerTools.materialArrow.get(), context -> new ThrownToolRenderer<ModifiableArrow>(context));
-    event.registerEntityRenderer(TinkerTools.thrownShuriken.get(), ThrownShurikenRenderer::new);
-    event.registerEntityRenderer(TinkerTools.thrownTool.get(), context -> new ThrownToolRenderer<ThrownTool>(context));
-    event.registerEntityRenderer(TinkerModifiers.fluidSpitEntity.get(), FluidEffectProjectileRenderer::new);
-    event.registerEntityRenderer(TinkerModifiers.fireball.get(), context -> new ThrownItemRenderer<>(context, 0.75f, true));
+  static void registerCrystalshotRenderer(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.ENTITY_RENDERER) {
+      return;
+    }
+    registerEntity(event, TinkerTools.indestructibleItem.get(), ItemEntityRenderer::new);
+    registerEntity(event, TinkerTools.crystalshotEntity.get(), CrystalshotRenderer::new);
+    registerEntity(event, TinkerTools.fishingHook.get(), CombatFishingHookRendererCompat::new);
+    registerEntity(event, TinkerTools.materialArrow.get(), context -> new ThrownToolRenderer<ModifiableArrow>(context));
+    registerEntity(event, TinkerTools.thrownShuriken.get(), ThrownShurikenRenderer::new);
+    registerEntity(event, TinkerTools.thrownTool.get(), context -> new ThrownToolRenderer<ThrownTool>(context));
+    registerEntity(event, TinkerModifiers.fluidSpitEntity.get(), FluidEffectProjectileRenderer::new);
+    registerEntity(event, TinkerModifiers.fireball.get(), context -> new ThrownItemRenderer<>(context, 0.75f, true));
   }
 
   @SubscribeEvent
-  static void registerSpriteSourceTypes(RegisterSpriteSourcesEvent event) {
+  static void registerSpriteSourceTypes(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.SPRITE_SOURCE_TYPE) {
+      return;
+    }
     ShieldBannerModifierSpriteSource.register(event);
-    event.register(TConstruct.getResource("opaque_block"), slimeknights.tconstruct.client.model.OpaqueBlockSpriteSource.CODEC);
+    event.register(ClientRegistries.SPRITE_SOURCE_TYPE, TConstruct.getResource("opaque_block"), () -> slimeknights.tconstruct.client.model.OpaqueBlockSpriteSource.CODEC);
+  }
+
+  static <E extends Entity> void registerEntity(RegisterEvent event, EntityType<? extends E> type, EntityRendererProvider<E> provider) {
+    event.register(ClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), () -> provider);
+  }
+
+  private static <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntity(
+      RegisterEvent event, BlockEntityType<? extends T> type, BlockEntityRendererProvider<T,S> provider) {
+    event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type),
+      () -> (BlockEntityRendererProvider<T,S>) provider::create);
+  }
+
+  private static <T extends AbstractContainerMenu,S extends Screen & MenuAccess<T>> void registerMenu(
+      RegisterEvent event, MenuType<?> type, MenuScreens.ScreenConstructor<T,S> constructor) {
+    event.register(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), () -> constructor);
   }
 
 }

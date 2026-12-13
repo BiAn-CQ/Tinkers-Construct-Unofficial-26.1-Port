@@ -45,13 +45,13 @@ public class ModifierUsageCommand {
    * @param subCommand  Command builder
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_EDIT_SPAWN))
+    subCommand.requires(MantleCommand.permission(MantleCommand.PERMISSION_EDIT_SPAWN))
               .executes(context -> runForType(context, ModifierUsages.ALL, null))
               // modifier_usage all
               .then(Commands.literal("all").executes(context -> runForType(context, ModifierUsages.ALL, null)))
               // modifier_usage recipe [<slot_type>]
               .then(Commands.literal("recipe")
-                            .then(Commands.argument("slot_type", SlotTypeArgument.slotType()).executes(ModifierUsageCommand::runRecipeWithFilter))
+                            .then(Commands.argument("slot_type", SlotTypeArgument.slotType().toBrigadier()).executes(ModifierUsageCommand::runRecipeWithFilter))
                             .executes(context -> runForType(context, ModifierUsages.RECIPE, null)))
               // modifier_usage material_trait
               .then(Commands.literal("material_trait").executes(context -> runForType(context, ModifierUsages.MATERIAL_TRAIT, null)))

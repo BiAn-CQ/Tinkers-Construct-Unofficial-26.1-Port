@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.client.modifiers;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -9,7 +10,6 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.SpriteId;
@@ -119,15 +119,15 @@ public class ModifierIconManager implements IEarlySafeManagerReloadListener {
       for (Identifier icon : icons) {
         TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager()
           .get(new SpriteId(atlasFor(icon), icon));
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, size, size, -1);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, size, size, -1);
       }
     } else {
       TextureAtlasSprite pages = Minecraft.getInstance().getAtlasManager()
         .get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, DEFAULT_PAGES));
       TextureAtlasSprite cover = Minecraft.getInstance().getAtlasManager()
         .get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, DEFAULT_COVER));
-      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, pages, x, y, size, size, -1);
-      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, cover, x, y, size, size, 0xFF000000 | modifier.getColor());
+      graphics.blitSprite(GuiPipeline.TEXTURED, pages, x, y, size, size, -1);
+      graphics.blitSprite(GuiPipeline.TEXTURED, cover, x, y, size, size, 0xFF000000 | modifier.getColor());
     }
   }
 

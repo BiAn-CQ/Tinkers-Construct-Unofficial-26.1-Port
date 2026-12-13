@@ -109,7 +109,8 @@ public class MeltingRecipeBuilder extends AbstractRecipeBuilder<MeltingRecipeBui
    * @return  Builder instance
    */
   public static MeltingRecipeBuilder melting(Ingredient input, Fluid fluid, int amount, float timeFactor) {
-    return melting(input, new FluidStack(fluid, amount), timeFactor);
+    int temperature = getTemperature(fluid);
+    return melting(input, FluidOutput.fromFluid(fluid, amount), temperature, IMeltingRecipe.calcTime(temperature, timeFactor));
   }
 
   /**
@@ -187,7 +188,7 @@ public class MeltingRecipeBuilder extends AbstractRecipeBuilder<MeltingRecipeBui
       throw new IllegalStateException("Builder cannot be both ore and damagable");
     }
     // only build JSON if needed
-    var advancementId = this.buildOptionalAdvancement(id, "melting");
+    var advancementId = this.buildOptionalAdvancement(consumer, id, "melting");
     // based on properties, choose which recipe to build
     if (oreRate != null) {
       saveRecipe(consumer, id, new OreMeltingRecipe(id, group, input, output, temperature, time, byproducts, oreRate, byproductRates), advancementId);

@@ -91,7 +91,7 @@ public class ToolInventoryTransferInfo implements IRecipeTransferHandler<ToolCon
 
   @Override
   public boolean canHandle(ToolContainerMenu container, RecipeHolder<CraftingRecipe> recipe) {
-    return true;
+    return CraftingStationTransferInfo.fits(recipe.value(), container.getCraftingHeight());
   }
 
   @Override

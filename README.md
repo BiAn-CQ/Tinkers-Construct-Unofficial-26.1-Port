@@ -1,19 +1,22 @@
-# Tinkers' Construct Unofficial 26.1 Port
+# Tinkers' Construct Unofficial 26.4 Port
 
-Tinkers' Construct 的 Minecraft 26.1 / NeoForge 非官方移植版，依赖
+Tinkers' Construct 的 Minecraft 26.4 / NeoForge 非官方移植版，依赖
 [Mantle Unofficial 26.1 Port](https://github.com/BiAn-CQ/Mantle-Unofficial-26.1-Port)。
 
 ## 运行环境
 
-- Minecraft `26.1.2`
-- NeoForge `26.1.2.95` 或更高的 26.1.2 兼容版本
+- Minecraft `26.4`
+- NeoForge `26.4.0.4-beta`
 - Java `25`
 - Mantle `1.12.19` 或更高版本
-- JEI `29.43.0.107` 或更高版本（可选）
+- JEI `32.2.0.2` 或更高版本（可选）
 
-安装上述 JEI 时，NeoForge 至少需要 `26.1.2.99`。
 
 ## 构建与测试
+
+使用 Java 25，将对应游戏版本的 `Mantle-26.4-1.12.19.jar` 放到 `libs/`，也可用 `-Pmantle_jar=<jar>` 指定路径。
+
+联机时，客户端和服务端需同时使用同版匹配的 Mantle 和匠魂测试构建。
 
 Windows：
 

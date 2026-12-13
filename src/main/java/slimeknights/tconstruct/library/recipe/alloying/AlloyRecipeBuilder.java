@@ -66,7 +66,7 @@ public class AlloyRecipeBuilder extends AbstractRecipeBuilder<AlloyRecipeBuilder
    * @return  Builder instance
    */
   public static AlloyRecipeBuilder alloy(Fluid fluid, int amount) {
-    return alloy(new FluidStack(fluid, amount));
+    return alloy(FluidOutput.fromFluid(fluid, amount), getTemperature(fluid));
   }
 
 
@@ -108,7 +108,7 @@ public class AlloyRecipeBuilder extends AbstractRecipeBuilder<AlloyRecipeBuilder
    * @return  Builder instance
    */
   public AlloyRecipeBuilder addInput(Fluid fluid, int amount) {
-    return addInput(FluidTinkerIngredients.of(new FluidStack(fluid, amount)));
+    return addInput(FluidTinkerIngredients.of(fluid, amount));
   }
 
   /**
@@ -134,6 +134,6 @@ public class AlloyRecipeBuilder extends AbstractRecipeBuilder<AlloyRecipeBuilder
     if (inputs.size() < 2) {
       throw new IllegalStateException("Invalid alloying recipe " + id + ", must have at least two inputs");
     }
-    saveRecipe(consumer, id, new AlloyRecipe(id, inputs, output, temperature), this.buildOptionalAdvancement(id, "alloys"));
+    saveRecipe(consumer, id, new AlloyRecipe(id, inputs, output, temperature), this.buildOptionalAdvancement(consumer, id, "alloys"));
   }
 }

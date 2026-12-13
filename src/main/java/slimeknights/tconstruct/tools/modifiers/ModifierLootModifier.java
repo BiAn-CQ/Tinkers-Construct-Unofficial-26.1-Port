@@ -1,5 +1,10 @@
 package slimeknights.tconstruct.tools.modifiers;
 
+import com.mojang.serialization.Codec;
+import net.minecraft.core.Holder;
+import java.util.Optional;
+import java.util.List;
+import slimeknights.mantle.data.MantleCodecs;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -30,14 +35,21 @@ import javax.annotation.Nonnull;
 
 /** Global loot modifier for modifiers */
 public class ModifierLootModifier extends LootModifier {
-  public static final MapCodec<ModifierLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, ModifierLootModifier::new));
+  public static final MapCodec<ModifierLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+    MantleCodecs.LOOT_CONDITION.forGetter(modifier -> modifier.condition),
+    Codec.INT.optionalFieldOf("priority", IGlobalLootModifier.DEFAULT_PRIORITY).forGetter(LootModifier::priority)
+  ).apply(inst, ModifierLootModifier::new));
 
   protected ModifierLootModifier(LootItemCondition[] conditionsIn) {
     this(conditionsIn, IGlobalLootModifier.DEFAULT_PRIORITY);
   }
 
   protected ModifierLootModifier(LootItemCondition[] conditionsIn, int priority) {
-    super(conditionsIn, priority);
+    this(MantleCodecs.lootCondition(List.of(conditionsIn)), priority);
+  }
+
+  protected ModifierLootModifier(Optional<Holder<LootItemCondition>> condition, int priority) {
+    super(condition, priority);
   }
 
   /** Creates a builder for datagen */
@@ -49,14 +61,14 @@ public class ModifierLootModifier extends LootModifier {
   @Override
   protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
     // tool is for harvest
-    net.minecraft.world.item.ItemInstance toolInstance = context.getOptionalParameter(LootContextParams.TOOL);
+    net.minecraft.world.item.ItemInstance toolInstance = context.getOptional(LootContextParams.TOOL);
     ItemStack stack = toolInstance instanceof ItemStack itemStack ? itemStack : null;
 
     // if null, try killer entity
     if (stack == null) {
       // if this loot is due to a projectile fired by one of our tools, then use that projectile as the loot source
       // prevents weirdness when held tool switches after firing a projectile
-      if (context.getOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY) instanceof Projectile projectile) {
+      if (context.getOptional(LootContextParams.DIRECT_ATTACKING_ENTITY) instanceof Projectile projectile) {
         ModifierNBT modifiers = EntityModifierCapability.getOrEmpty(projectile);
 
         // no need to build the dummy tool if we lack modifiers
@@ -73,9 +85,9 @@ public class ModifierLootModifier extends LootModifier {
 
       // The held tool is responsible only for explicitly whitelisted damage. This prevents
       // explosions and other indirect deaths from inheriting severing or luck from the hand.
-      DamageSource damageSource = context.getOptionalParameter(LootContextParams.DAMAGE_SOURCE);
+      DamageSource damageSource = context.getOptional(LootContextParams.DAMAGE_SOURCE);
       if (damageSource != null && damageSource.is(TinkerTags.DamageTypes.LOOT_MODIFIER_WHITELIST)
-        && context.getOptionalParameter(LootContextParams.ATTACKING_ENTITY) instanceof LivingEntity living) {
+        && context.getOptional(LootContextParams.ATTACKING_ENTITY) instanceof LivingEntity living) {
         stack = living.getItemBySlot(ModifierLootingHandler.getLootingSlot(living));
       }
     }

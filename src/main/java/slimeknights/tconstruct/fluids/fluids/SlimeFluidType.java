@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.fluids.fluids;
 
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidType;
 import slimeknights.mantle.fluid.InvertedFluidType;
 import slimeknights.mantle.fluid.TextureFluidType;
 import slimeknights.tconstruct.common.TinkerTags;

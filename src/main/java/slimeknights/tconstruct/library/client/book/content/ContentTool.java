@@ -174,8 +174,8 @@ public class ContentTool extends PageContent {
             .map(ingredient -> ingredient.map(value -> ItemStackList.of(slimeknights.tconstruct.library.recipe.TinkerIngredients.getItems(value)))
               .orElseGet(() -> ItemStackList.of()))
             .collect(Collectors.toList());
-          int width = Mth.clamp(shaped.getWidth() - 1, 0, 2);
-          this.imgSlots = IMG_SLOTS_SHAPED[Mth.clamp(shaped.getHeight() - 1, 0, 2)][width];
+          int width = Math.clamp(shaped.getWidth() - 1, 0, 2);
+          this.imgSlots = IMG_SLOTS_SHAPED[Math.clamp(shaped.getHeight() - 1, 0, 2)][width];
           this.slotPos = SLOTS_WIDTH[width];
         } else {
           this.parts = recipe.placementInfo().ingredients().stream()

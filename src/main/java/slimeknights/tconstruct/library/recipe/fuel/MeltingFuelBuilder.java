@@ -68,7 +68,7 @@ public class MeltingFuelBuilder extends AbstractRecipeBuilder<MeltingFuelBuilder
 
   @Override
   public void save(RecipeOutput consumer, Identifier id) {
-    var advancementId = this.buildOptionalAdvancement(id, "melting_fuel");
+    var advancementId = this.buildOptionalAdvancement(consumer, id, "melting_fuel");
     saveRecipe(consumer, id, new MeltingFuel(id, input, duration, temperature, rate), advancementId);
   }
 }

@@ -67,7 +67,7 @@ final class TinkerCraftingRecipeSerializer {
    */
   static DynamicOps<JsonElement> registryJsonOps(DynamicOps<?> ops) {
     if (ops instanceof net.minecraft.resources.RegistryOps<?> registryOps) {
-      return net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, registryOps.lookupProvider);
+      return net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, registryOps.getterProvider);
     }
     return com.mojang.serialization.JsonOps.INSTANCE;
   }

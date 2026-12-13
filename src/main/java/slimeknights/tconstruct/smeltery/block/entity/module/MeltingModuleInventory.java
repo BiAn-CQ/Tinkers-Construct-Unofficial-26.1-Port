@@ -254,7 +254,7 @@ public class MeltingModuleInventory extends ItemStacksResourceHandler implements
    * Writes this module to Tag
    * @return  Module in Tag
    */
-  public CompoundTag writeToTag(HolderLookup.Provider provider) {
+  public CompoundTag writeToTag(net.minecraft.core.HolderGetter.Provider provider) {
     CompoundTag nbt = new CompoundTag();
     ListTag list = new ListTag();
     for (int i = 0; i < modules.length; i++) {
@@ -279,7 +279,7 @@ public class MeltingModuleInventory extends ItemStacksResourceHandler implements
    * Reads this inventory from Tag
    * @param nbt  Tag compound
    */
-  public void readFromTag(CompoundTag nbt, HolderLookup.Provider provider) {
+  public void readFromTag(CompoundTag nbt, net.minecraft.core.HolderGetter.Provider provider) {
     if (!strictSize) {
       int newSize = nbt.getByteOr(TAG_SIZE, (byte)0) & 255;
       if (newSize != modules.length) {

@@ -1,9 +1,10 @@
 package slimeknights.tconstruct.tools.client;
 
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -110,17 +111,21 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
   }
 
   @Override
-  protected void slotClicked(Slot slot, int slotId, int index, ContainerInput type) {
+  protected void slotClicked(@javax.annotation.Nullable SlotWidget widget, int slotId, int index, ContainerInput type) {
+    Slot slot = widget == null ? null : widget.slot();
     // disallow swapping the tool slot
-    if (type == ContainerInput.SWAP && slot.container == menu.getPlayer().getInventory() && slot.getSlotIndex() == menu.getSlotIndex()) {
+    if (type == ContainerInput.SWAP && slot != null && slot.container == menu.getPlayer().getInventory() && slot.getSlotIndex() == menu.getSlotIndex()) {
       return;
     }
-    super.slotClicked(slot, slotId, index, type);
+    super.slotClicked(widget, slotId, index, type);
   }
 
   @Override
-  public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor graphics) {
+    int mouseX = graphics.mouseX();
+    int mouseY = graphics.mouseY();
+    float partialTicks = graphics.partialTicks();
+    super.extractBackground(graphics);
     this.renderBg(graphics, partialTicks, mouseX, mouseY);
   }
 
@@ -133,20 +138,20 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
     int slotBackground = REPEAT_BACKGROUND_START + (inventoryRows + craftingHeight) * SLOT_SIZE;
     if (slotBackground < PLAYER_INVENTORY_START) {
       // small background? draw a single segment up to the size
-      graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xStart, yStart, 0, 0, this.imageWidth, slotBackground, 256, 256);
+      graphics.blit(GuiPipeline.TEXTURED, TEXTURE, xStart, yStart, 0, 0, this.imageWidth, slotBackground, 256, 256);
     } else {
       // large background? repeat as needed
       // start with the top bar + roughly 6 slots
-      graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xStart, yStart, 0, 0, this.imageWidth, PLAYER_INVENTORY_START, 256, 256);
+      graphics.blit(GuiPipeline.TEXTURED, TEXTURE, xStart, yStart, 0, 0, this.imageWidth, PLAYER_INVENTORY_START, 256, 256);
       int yOffset = PLAYER_INVENTORY_START;
       int remainingBackground = slotBackground - yOffset;
       // add chunks of about 6 until we run out
       for (; remainingBackground > REPEAT_BACKGROUND_SIZE; remainingBackground -= REPEAT_BACKGROUND_SIZE) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xStart, yStart + yOffset, 0, REPEAT_BACKGROUND_START, this.imageWidth, REPEAT_BACKGROUND_SIZE, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, xStart, yStart + yOffset, 0, REPEAT_BACKGROUND_START, this.imageWidth, REPEAT_BACKGROUND_SIZE, 256, 256);
         yOffset += REPEAT_BACKGROUND_SIZE;
       }
       // draw last partial chunk
-      graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xStart, yStart + yOffset, 0, REPEAT_BACKGROUND_START, this.imageWidth, remainingBackground, 256, 256);
+      graphics.blit(GuiPipeline.TEXTURED, TEXTURE, xStart, yStart + yOffset, 0, REPEAT_BACKGROUND_START, this.imageWidth, remainingBackground, 256, 256);
     }
     // draw tank if we have capacity
     if (tank != null) {
@@ -154,7 +159,7 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
       slotBackground += FLUID_TANK.h;
     }
     // draw the player inventory background
-    graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xStart, yStart + slotBackground, 0, PLAYER_INVENTORY_START, this.imageWidth, PLAYER_INVENTORY_HEIGHT, 256, 256);
+    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, xStart, yStart + slotBackground, 0, PLAYER_INVENTORY_START, this.imageWidth, PLAYER_INVENTORY_HEIGHT, 256, 256);
 
     // add crafting table slots
     // if we have no slots, push them below the title, otherwise above the title
@@ -171,10 +176,10 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
       int rowLeft = xStart + 7;
       int rowStart = yStart + REPEAT_BACKGROUND_START - SLOT_SIZE + (craftingHeight * SLOT_SIZE);
       for (int i = 1; i < inventoryRows; i++) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rowLeft, rowStart + i * SLOT_SIZE, 0, SLOTS_START, 9 * SLOT_SIZE, SLOT_SIZE, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rowLeft, rowStart + i * SLOT_SIZE, 0, SLOTS_START, 9 * SLOT_SIZE, SLOT_SIZE, 256, 256);
       }
       // last row may not have all slots
-      graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rowLeft, rowStart + inventoryRows * SLOT_SIZE, 0, SLOTS_START, slotsInLastRow * SLOT_SIZE, SLOT_SIZE, 256, 256);
+      graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rowLeft, rowStart + inventoryRows * SLOT_SIZE, 0, SLOTS_START, slotsInLastRow * SLOT_SIZE, SLOT_SIZE, 256, 256);
     }
 
     // draw a background on the selected slot index
@@ -194,7 +199,7 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
     // armor is not shown, so that will be -1
     if (highlightIndex != -1 && highlightIndex < menu.slots.size()) {
       Slot slot = menu.getSlot(highlightIndex);
-      graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xStart + slot.x - 2, yStart + slot.y - 2, SELECTED_X, 0, SLOT_SIZE + 2, SLOT_SIZE + 2, 256, 256);
+      graphics.blit(GuiPipeline.TEXTURED, TEXTURE, xStart + slot.x - 2, yStart + slot.y - 2, SELECTED_X, 0, SLOT_SIZE + 2, SLOT_SIZE + 2, 256, 256);
     }
 
     // prepare pattern drawing
@@ -237,16 +242,20 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
   }
 
   @Override
-  protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-    super.extractLabels(graphics, mouseX, mouseY);
+  protected void extractLabels(GuiGraphicsExtractor graphics) {
+    int mouseX = graphics.mouseX();
+    int mouseY = graphics.mouseY();
+    super.extractLabels(graphics);
     if (tank != null) {
       tank.highlightHoveredFluid(graphics, mouseX - this.leftPos, mouseY - this.topPos);
     }
   }
 
   @Override
-  protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-    super.extractTooltip(graphics, mouseX, mouseY);
+  public void extractRenderState(GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
+    int mouseX = graphics.mouseX();
+    int mouseY = graphics.mouseY();
 
     if (tank != null) {
       tank.renderTooltip(graphics, mouseX, mouseY);
@@ -259,7 +268,7 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
     double mouseY = event.y();
     int button = event.button();
     assert minecraft != null && minecraft.player != null && minecraft.gameMode != null;
-    if (tank != null && (button == 0 || button == 1) && !menu.getCarried().isEmpty() && !minecraft.player.isSpectator()) {
+    if (tank != null && !menu.getCarried().isEmpty() && !minecraft.player.isSpectator()) {
       if (tank.tryClick((int)mouseX - leftPos, (int)mouseY - topPos, button, 0)) {
         return true;
       }

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.gadgets.entity;
 
+import java.util.Locale;
+import net.minecraft.util.StringRepresentable;
 import lombok.Getter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -154,7 +156,7 @@ public class FancyArmorStandEntity extends ArmorStand {
 
 
   /** List of all stand types */
-  public enum StandType {
+  public enum StandType implements StringRepresentable {
     /** Bamboo: small */
     BAMBOO {
       @Override
@@ -185,6 +187,11 @@ public class FancyArmorStandEntity extends ArmorStand {
     private static final StandType[] VALUES = values();
     @Getter
     private final int id = ordinal();
+
+    @Override
+    public String getSerializedName() {
+      return name().toLowerCase(Locale.ROOT);
+    }
 
     /** Callback on place to apply type specific properties */
     public void onPlace(FancyArmorStandEntity entity) {

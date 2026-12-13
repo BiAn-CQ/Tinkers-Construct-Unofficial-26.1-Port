@@ -600,7 +600,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   }
 
   @Override
-  protected void saveSynced(CompoundTag tags, net.minecraft.core.HolderLookup.Provider registries) {
+  protected void saveSynced(CompoundTag tags, net.minecraft.core.HolderGetter.Provider registries) {
     super.saveSynced(tags, registries);
     tags.put(TAG_TANK, tank.writeToTag(new CompoundTag(), registries));
     if (currentRecipe != null || recipeName != null) {

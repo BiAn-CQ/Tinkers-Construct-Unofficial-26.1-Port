@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_pig_iron",
   "description": {
     "color": "#F0A8A4",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.pig_iron"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:pig_iron"
 }

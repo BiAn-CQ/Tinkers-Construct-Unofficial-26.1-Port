@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.utils;
 
+import net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ExplosionParticleInfo;
@@ -301,7 +302,11 @@ public class CustomExplosion extends ServerExplosion {
     Holder<SoundEvent> sound = SoundEvents.GENERIC_EXPLODE;
     for (ServerPlayer player : level.players()) {
       if (player.distanceToSqr(center) < 4096.0D) {
-        player.connection.send(new ClientboundExplodePacket(center, radius, toBlow.size(), Optional.ofNullable(hitPlayers.get(player)), particle, sound, BLOCK_PARTICLES));
+        Vec3 push = hitPlayers.get(player);
+        if (push != null) {
+          player.connection.send(new ClientboundAddEntityMotionPacket(player.getId(), push));
+        }
+        player.connection.send(new ClientboundExplodePacket(center, radius, toBlow.size(), Optional.of(particle), Optional.of(sound), BLOCK_PARTICLES));
       }
     }
   }

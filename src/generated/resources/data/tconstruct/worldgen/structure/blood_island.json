@@ -18,8 +18,11 @@
       "spawns": [
         {
           "type": "minecraft:magma_cube",
-          "maxCount": 6,
-          "minCount": 4,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 4,
+            "max_inclusive": 6
+          },
           "weight": 1
         }
       ]

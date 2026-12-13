@@ -135,7 +135,7 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
   }
 
   @Override
-  protected void saveSynced(CompoundTag tag, net.minecraft.core.HolderLookup.Provider provider) {
+  protected void saveSynced(CompoundTag tag, net.minecraft.core.HolderGetter.Provider provider) {
     super.saveSynced(tag, provider);
     tag.put(TAG_ITEM, itemTank.writeToNBT(provider));
   }

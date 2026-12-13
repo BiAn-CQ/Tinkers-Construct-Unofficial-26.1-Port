@@ -1,12 +1,12 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -18,6 +18,7 @@ import slimeknights.tconstruct.library.tools.item.armor.ModifiableArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag.Default;
+import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.tconstruct.TConstruct;
@@ -94,6 +95,8 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
       assert this.minecraft != null;
       assert this.minecraft.level != null;
       this.armorStandPreview = new ArmorStand(this.minecraft.level, 0.0D, 0.0D, 0.0D);
+      // The item renderer needs an ID even for a preview entity outside the level.
+      BaseSpawner.SET_DISPLAY_ENTITY_ID.process(this.armorStandPreview);
       this.armorStandPreview.setNoBasePlate(true);
       this.armorStandPreview.setShowArms(true);
       this.armorStandPreview.yBodyRot = 210.0F;
@@ -109,7 +112,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
    */
   protected void renderArmorStand(GuiGraphicsExtractor graphics) {
     if (this.armorStandPreview != null) {
-      graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32, 256, 256);
+      graphics.blit(GuiPipeline.TEXTURED, ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32, 256, 256);
       graphics.nextStratum();
 
       var renderer = this.minecraft.getEntityRenderDispatcher().getRenderer(this.armorStandPreview);

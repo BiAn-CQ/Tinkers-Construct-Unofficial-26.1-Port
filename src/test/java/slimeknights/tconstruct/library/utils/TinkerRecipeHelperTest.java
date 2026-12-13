@@ -41,7 +41,7 @@ class TinkerRecipeHelperTest {
 
     ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("tconstruct", "client_test"));
     RecipeHolder<Recipe<RecipeInput>> holder = new RecipeHolder<>(key, recipe);
-    TinkerRecipeHelper.setClientRecipeMap(RecipeMap.create(List.of(holder)));
+    TinkerRecipeHelper.setClientRecipeMap(RecipeMap.createClient(List.of(holder)));
 
     assertThat(TinkerRecipeHelper.getRecipeFor(manager, type, input, level)).contains(holder);
     // The same cached client recipe must never be selected by an empty server manager.

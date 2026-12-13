@@ -48,7 +48,7 @@ public class MaxToolStat implements IToolStat<Integer> {
 
   @Override
   public Integer clamp(Integer value) {
-    return Mth.clamp(value, 0, Integer.MAX_VALUE);
+    return Math.clamp(value, 0, Integer.MAX_VALUE);
   }
 
   @Override

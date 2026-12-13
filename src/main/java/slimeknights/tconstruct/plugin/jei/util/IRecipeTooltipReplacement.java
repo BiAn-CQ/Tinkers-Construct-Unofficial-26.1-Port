@@ -22,7 +22,7 @@ public interface IRecipeTooltipReplacement extends IRecipeSlotRichTooltipCallbac
   default void onRichTooltip(IRecipeSlotView recipeSlotView, ITooltipBuilder builder) {
     List<Component> lines = new ArrayList<>();
     for (Either<FormattedText, TooltipComponent> line : builder.getLines()) {
-      line.left().ifPresent(text -> lines.add(text instanceof Component component ? component : Component.literal(text.getString())));
+      line.left().ifPresent(text -> lines.add(text instanceof Component component ? component : Component.literal(text.getString(Integer.MAX_VALUE))));
     }
     if (lines.isEmpty()) {
       return;

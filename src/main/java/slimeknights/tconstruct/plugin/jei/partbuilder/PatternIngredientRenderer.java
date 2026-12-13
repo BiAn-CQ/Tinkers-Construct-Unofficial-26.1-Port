@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.partbuilder;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Player;
 import lombok.NoArgsConstructor;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.ingredients.IIngredientRenderer;
@@ -33,7 +35,7 @@ public class PatternIngredientRenderer implements IIngredientRenderer<Pattern> {
   }
 
   @Override
-  public List<Component> getTooltip(Pattern pattern, TooltipFlag flag) {
+  public List<Component> getTooltip(Pattern pattern, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag flag) {
     if (flag.isAdvanced()) {
       return Arrays.asList(pattern.getDisplayName(), Component.literal(pattern.toString()).withStyle(ChatFormatting.DARK_GRAY));
     } else {
@@ -42,8 +44,8 @@ public class PatternIngredientRenderer implements IIngredientRenderer<Pattern> {
   }
 
   @Override
-  public void getTooltip(ITooltipBuilder tooltip, Pattern pattern, TooltipFlag flag) {
-    tooltip.addAll(getTooltip(pattern, flag));
+  public void getTooltip(ITooltipBuilder tooltip, Pattern pattern, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag flag) {
+    tooltip.addAll(getTooltip(pattern, context, player, flag));
     JEIPlugin.addCustomIngredientModName(tooltip, pattern.location());
   }
 }

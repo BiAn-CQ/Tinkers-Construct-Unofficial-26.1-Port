@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import static net.minecraft.commands.SharedSuggestionProvider.matchesSubStr;
+import static net.minecraft.commands.suggestions.SuggestionContext.matchesSubStr;
 
 /** Suggestion helpers for Tinkers' Construct commands */
 public interface TinkerSuggestionProvider {

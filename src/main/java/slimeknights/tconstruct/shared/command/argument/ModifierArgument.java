@@ -1,13 +1,13 @@
 package slimeknights.tconstruct.shared.command.argument;
 
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import lombok.NoArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.Modifier;
@@ -20,8 +20,21 @@ import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
 /** Argument type for a modifier */
-@NoArgsConstructor(staticName = "modifier")
-public class ModifierArgument implements ArgumentType<Modifier> {
+public class ModifierArgument implements SerializableArgument.ContextFree<Modifier> {
+  private static final ModifierArgument INSTANCE = new ModifierArgument();
+  public static final SerializableArgument.Type<ModifierArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+
+  private ModifierArgument() {}
+
+  public static ModifierArgument modifier() {
+    return INSTANCE;
+  }
+
+  @Override
+  public SerializableArgument.Type<ModifierArgument> type() {
+    return TYPE;
+  }
+
   private static final Collection<String> EXAMPLES = Arrays.asList("tconstruct:haste", "tconstruct:luck");
   private static final DynamicCommandExceptionType MODIFIER_NOT_FOUND = new DynamicCommandExceptionType(name -> TConstruct.makeTranslation("command", "modifier.not_found", name));
 
@@ -40,7 +53,7 @@ public class ModifierArgument implements ArgumentType<Modifier> {
   }
 
   @Override
-  public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+  public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
     return TinkerSuggestionProvider.suggestResource(TConstruct.MOD_ID, ModifierManager.INSTANCE.getAllValues(), builder, modifier -> modifier.getId().location(), Modifier::getDisplayName);
   }
 

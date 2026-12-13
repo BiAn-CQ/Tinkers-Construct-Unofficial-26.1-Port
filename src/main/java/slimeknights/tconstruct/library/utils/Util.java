@@ -4,6 +4,7 @@
 
 package slimeknights.tconstruct.library.utils;
 
+import net.minecraft.util.CommonColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.locale.Language;
@@ -181,7 +182,7 @@ public class Util {
 
   /** Calculates the given color */
   private static int calcColor(DyeColor color) {
-    return ARGB.opaque(color.getTextureDiffuseColor());
+    return ARGB.opaque(CommonColors.TEXTURE_TINT_COLORS.pick(color));
   }
 
   /** Array of tints for each dye color */

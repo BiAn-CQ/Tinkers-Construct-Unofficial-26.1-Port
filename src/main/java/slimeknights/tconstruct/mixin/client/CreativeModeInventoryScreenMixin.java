@@ -1,7 +1,8 @@
 package slimeknights.tconstruct.mixin.client;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -9,6 +10,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
 import slimeknights.tconstruct.TConstruct;
 
 import java.util.ArrayList;
@@ -19,9 +22,14 @@ import java.util.Set;
 /** Removes Jade's redundant mod-name line when the creative tooltip already names a Tinkers' tab. */
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeModeInventoryScreenMixin {
-  @WrapMethod(method = "getTooltipFromContainerItem", order = 2000)
-  private List<Component> tconstruct$hideDuplicateModName(ItemStack stack, Operation<List<Component>> original) {
-    List<Component> tooltip = original.call(stack);
+  @WrapOperation(method = "lambda$new$4", at = @At(value = "INVOKE",
+    target = "Lnet/minecraft/client/gui/components/Tooltip;createForItem(Ljava/util/List;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/client/gui/components/Tooltip;"))
+  private Tooltip tconstruct$hideDuplicateModName(List<Component> lines, ItemStack stack, Operation<Tooltip> original) {
+    return original.call(tconstruct$withoutDuplicateModName(lines, stack), stack);
+  }
+
+  @Unique
+  private static List<Component> tconstruct$withoutDuplicateModName(List<Component> tooltip, ItemStack stack) {
     if (tooltip.size() < 2 || !TConstruct.MOD_ID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) {
       return tooltip;
     }

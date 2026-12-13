@@ -1,5 +1,10 @@
 package slimeknights.tconstruct.gadgets;
 
+import slimeknights.tconstruct.shared.TinkerDispenseBehaviors;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.Compostable;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
@@ -11,7 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -62,14 +67,14 @@ public final class TinkerGadgets extends TinkerModule {
   /*
    * Blocks
    */
-  public static final ItemObject<PunjiBlock> punji = BLOCKS.register("punji", () -> new PunjiBlock(builder(MapColor.PLANT, SoundType.GRASS).strength(3.0F).speedFactor(0.4F).noOcclusion().pushReaction(PushReaction.DESTROY)), TOOLTIP_BLOCK_ITEM);
+  public static final ItemObject<PunjiBlock> punji = BLOCKS.register("punji", () -> new PunjiBlock(builder(MapColor.PLANT, BlockSoundSets.GRASS).strength(3.0F).speedFactor(0.4F).noOcclusion().pushReaction(PushReaction.POPPED)), TOOLTIP_BLOCK_ITEM);
 
   /*
    * Items
    */
   public static final ItemObject<PiggyBackPackItem> piggyBackpack = ITEMS.register("piggy_backpack", () -> new PiggyBackPackItem(itemProperties().stacksTo(16)));
   public static final EnumObject<FrameType,FancyItemFrameItem> itemFrame = ITEMS.registerEnum(FrameType.values(), "item_frame", (type) -> new FancyItemFrameItem(itemProperties(ITEM_PROPS), (world, pos, dir) -> new FancyItemFrameEntity(world, pos, dir, type)));
-  public static final EnumObject<StandType,FancyArmorStandItem> armorStand = ITEMS.registerEnum(StandType.values(), "armor_stand", type -> new FancyArmorStandItem(itemProperties().stacksTo(16), type));
+  public static final EnumObject<StandType,FancyArmorStandItem> armorStand = ITEMS.registerEnum(StandType.values(), "armor_stand", type -> new FancyArmorStandItem(itemProperties().stacksTo(16).dispensed(TinkerDispenseBehaviors.key(type.getSerializedName() + "_armor_stand")), type));
 
   // throwballs
   @Deprecated
@@ -79,11 +84,10 @@ public final class TinkerGadgets extends TinkerModule {
   @Deprecated
   public static final ItemObject<ShurikenItem> quartzShuriken, flintShuriken;
   static {
-    Item.Properties THROWABLE_PROPS = itemProperties().stacksTo(16);
-    glowBall = ITEMS.register("glow_ball", () -> new GlowBallItem(itemProperties(THROWABLE_PROPS)));
-    efln = ITEMS.register("efln_ball", () -> new EFLNItem(itemProperties(THROWABLE_PROPS)));
-    quartzShuriken = ITEMS.register("quartz_shuriken", () -> new ShurikenItem(itemProperties(THROWABLE_PROPS), QuartzShurikenEntity::new));
-    flintShuriken = ITEMS.register("flint_shuriken", () -> new ShurikenItem(itemProperties(THROWABLE_PROPS), FlintShurikenEntity::new));
+    glowBall = ITEMS.register("glow_ball", () -> new GlowBallItem(itemProperties().stacksTo(16).dispensed(TinkerDispenseBehaviors.key("glow_ball"))));
+    efln = ITEMS.register("efln_ball", () -> new EFLNItem(itemProperties().stacksTo(16).dispensed(TinkerDispenseBehaviors.key("efln_ball"))));
+    quartzShuriken = ITEMS.register("quartz_shuriken", () -> new ShurikenItem(itemProperties().stacksTo(16).dispensed(TinkerDispenseBehaviors.key("quartz_shuriken")), QuartzShurikenEntity::new));
+    flintShuriken = ITEMS.register("flint_shuriken", () -> new ShurikenItem(itemProperties().stacksTo(16).dispensed(TinkerDispenseBehaviors.key("flint_shuriken")), FlintShurikenEntity::new));
 
   }
 
@@ -91,7 +95,7 @@ public final class TinkerGadgets extends TinkerModule {
   public static final EnumObject<FoliageType,FoodCakeBlock> cake;
   public static final ItemObject<FoodCakeBlock> magmaCake;
   static {
-    Supplier<BlockBehaviour.Properties> CAKE = () -> builder(SoundType.WOOL).forceSolidOn().strength(0.5F).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY);
+    Supplier<BlockBehaviour.Properties> CAKE = () -> builder(BlockSoundSets.WOOL).forceSolidOn().strength(0.5F).sound(BlockSoundSets.WOOL).pushReaction(PushReaction.POPPED);
     Function<FoodCakeBlock,FoodCakeItem> cakeItem = block -> new FoodCakeItem(block, itemProperties(UNSTACKABLE_PROPS));
     cake = BLOCKS.registerEnum(FoliageType.values(), "cake", type -> {
       if (type == FoliageType.ICHOR) {
@@ -165,18 +169,15 @@ public final class TinkerGadgets extends TinkerModule {
    * Events
    */
   @SubscribeEvent
+  void addCompostableComponents(ModifyDefaultComponentsEvent event) {
+    var compostable = new Compostable(ContextIntProviders.COMPOSTABLE_ALWAYS_ADD_ONE);
+    cake.forEach(block -> event.modify(block, (changes, registries, key) -> changes.set(DataComponents.COMPOSTABLE, compostable)));
+    event.modify(magmaCake, (changes, registries, key) -> changes.set(DataComponents.COMPOSTABLE, compostable));
+  }
+
+  @SubscribeEvent
   void commonSetup(final FMLCommonSetupEvent event) {
     PiggybackCapability.register();
-    event.enqueueWork(() -> {
-      cake.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 1.0f));
-      ComposterBlock.COMPOSTABLES.put(magmaCake.get(), 1.0f);
-
-      DispenserBlock.registerBehavior(glowBall, new ShootProjectileDispenserBehavior(glowBallEntity.get()));
-      DispenserBlock.registerBehavior(efln, new ShootProjectileDispenserBehavior(eflnEntity.get()));
-      DispenserBlock.registerBehavior(flintShuriken, new ShootProjectileDispenserBehavior(flintShurikenEntity.get()));
-      DispenserBlock.registerBehavior(quartzShuriken, new ShootProjectileDispenserBehavior(quartzShurikenEntity.get()));
-      armorStand.forEach((type, item) -> DispenserBlock.registerBehavior(item, new DispenseFancyArmorStand(type)));
-    });
   }
 
   @SubscribeEvent

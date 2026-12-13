@@ -2,12 +2,16 @@ package slimeknights.tconstruct.test;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.DispenseBehaviors;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlockTransformers;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinitionData;
@@ -36,7 +40,10 @@ public class TestHelper {
     entriesField.setAccessible(true);
     List<?> entries = (List<?>)entriesField.get(BuiltInRegistries.DATA_COMPONENT_INITIALIZERS);
     DataComponentMap.Builder components = DataComponentMap.builder();
-    HolderLookup.Provider registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+    HolderLookup.Provider registries = new RegistrySetBuilder()
+      .add(Registries.BLOCK_TRANSFORMER, BlockTransformers::bootstrap)
+      .add(Registries.DISPENSE_BEHAVIOR, DispenseBehaviors::bootstrap)
+      .build(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
 
     for (Object entry : entries) {
       Method keyMethod = entry.getClass().getDeclaredMethod("key");

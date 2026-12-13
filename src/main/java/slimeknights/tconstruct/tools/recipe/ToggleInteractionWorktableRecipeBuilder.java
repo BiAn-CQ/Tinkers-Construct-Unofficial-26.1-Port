@@ -30,7 +30,7 @@ public class ToggleInteractionWorktableRecipeBuilder extends AbstractSizedIngred
     if (inputs.isEmpty()) {
       throw new IllegalStateException("Must have at least one ingredient");
     }
-    var advancementId = buildOptionalAdvancement(id, "modifiers");
+    var advancementId = buildOptionalAdvancement(consumer, id, "modifiers");
     saveRecipe(consumer, id, new ToggleInteractionWorktableRecipe(id, tools, inputs), advancementId);
   }
 }

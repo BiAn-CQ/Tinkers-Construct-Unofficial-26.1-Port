@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.shared.command.subcommand;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -33,21 +33,21 @@ public class DurabilityCommand {
    * @param subCommand  Command builder
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_GAME_COMMANDS))
+    subCommand.requires(MantleCommand.permission(MantleCommand.PERMISSION_GAME_COMMANDS))
       .then(Commands.argument("targets", EntityArgument.entities())
         // durability <target> add <amount>
         .then(Commands.literal("add")
-          .then(Commands.argument("amount", IntegerArgumentType.integer())
+          .then(Commands.argument("amount", IntegerArgument.integer())
             .executes(context -> run(context, Operation.ADD))))
         // durability <target> set <amount>
         .then(Commands.literal("set")
-          .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+          .then(Commands.argument("amount", IntegerArgument.integer(0))
             .executes(context -> run(context, Operation.SET)))));
   }
 
   /** Runs the command */
   private static int run(CommandContext<CommandSourceStack> context, Operation op) throws CommandSyntaxException {
-    int amount = IntegerArgumentType.getInteger(context, "amount");
+    int amount = IntegerArgument.getInteger(context, "amount");
     if (amount == 0 && op != Operation.SET) {
       throw INVALID_ADD_COUNT.create();
     }

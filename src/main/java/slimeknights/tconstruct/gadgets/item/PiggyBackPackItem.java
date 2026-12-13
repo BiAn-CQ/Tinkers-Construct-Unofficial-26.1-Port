@@ -1,12 +1,12 @@
 package slimeknights.tconstruct.gadgets.item;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -203,23 +203,25 @@ public class PiggyBackPackItem extends TooltipItem {
         };
 
         /** Common logic to render the icon */
-        private void renderIcon(MobEffectInstance effect, GuiGraphicsExtractor graphics, int x, int y) {
+        private void renderIcon(MobEffectInstance effect, GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
           int amplifier = effect.getAmplifier();
           if (amplifier > 2) {
             amplifier = 2;
           }
-          graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ICONS[amplifier], x, y, 18, 18);
+          graphics.blitSprite(GuiPipeline.TEXTURED, ICONS[amplifier], x, y, width, height);
         }
 
         @Override
-        public boolean renderInventoryIcon(MobEffectInstance effect, AbstractContainerScreen<?> gui, GuiGraphicsExtractor graphics, int x, int y, int z) {
-          renderIcon(effect, graphics, x, y + 7);
+        public boolean extractInventoryIcon(MobEffectInstance effect, AbstractContainerScreen<?> gui, GuiGraphicsExtractor graphics,
+                                            int x, int y, int width, int height, int color) {
+          renderIcon(effect, graphics, x, y, width, height);
           return true;
         }
 
         @Override
-        public boolean renderGuiIcon(MobEffectInstance effect, Gui gui, GuiGraphicsExtractor graphics, int x, int y, float z, float alpha) {
-          renderIcon(effect, graphics, x + 3, y + 3);
+        public boolean extractHudIcon(MobEffectInstance effect, Hud hud, GuiGraphicsExtractor graphics,
+                                      int x, int y, int width, int height, int color) {
+          renderIcon(effect, graphics, x, y, width, height);
           return true;
         }
       });

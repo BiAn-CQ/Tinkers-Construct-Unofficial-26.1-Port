@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.shared.command.subcommand;
 
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -49,38 +49,38 @@ public class MaterialsCommand {
    * @param subCommand  Command builder
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_GAME_COMMANDS))
+    subCommand.requires(MantleCommand.permission(MantleCommand.PERMISSION_GAME_COMMANDS))
       // materials set <target> <index> <material>
       .then(Commands.literal("set")
         .then(Commands.argument("targets", EntityArgument.entities())
-          .then(Commands.argument("index", IntegerArgumentType.integer(0))
-            .then(Commands.argument("material", MaterialVariantArgument.material())
+          .then(Commands.argument("index", IntegerArgument.integer(0))
+            .then(Commands.argument("material", MaterialVariantArgument.material().toBrigadier())
               .executes(MaterialsCommand::set)))))
       // materials stats <stat_type> [material] [scale]
       .then(Commands.literal("stats")
-        .then(Commands.argument("stat_type", MaterialStatsArgument.stats())
+        .then(Commands.argument("stat_type", MaterialStatsArgument.stats().toBrigadier())
           // default stats - scale 1
           .executes(context -> defaultStats(context, 1))
           // default stats - specified scale
-          .then(Commands.argument("scale", FloatArgumentType.floatArg(0))
-            .executes(context -> defaultStats(context, FloatArgumentType.getFloat(context, "scale"))))
-          .then(Commands.argument("material", MaterialArgument.material())
+          .then(Commands.argument("scale", FloatArgument.floatArg(0))
+            .executes(context -> defaultStats(context, FloatArgument.getFloat(context, "scale"))))
+          .then(Commands.argument("material", MaterialArgument.material().toBrigadier())
             // material stats - scale 1
             .executes(context -> stats(context, 1))
             // material stats - specified scale
-            .then(Commands.argument("scale", FloatArgumentType.floatArg(0))
-              .executes(context -> stats(context, FloatArgumentType.getFloat(context, "scale")))))))
+            .then(Commands.argument("scale", FloatArgument.floatArg(0))
+              .executes(context -> stats(context, FloatArgument.getFloat(context, "scale")))))))
       // materials traits <material> [stat_type]
       .then(Commands.literal("traits")
-        .then(Commands.argument("material", MaterialArgument.material())
+        .then(Commands.argument("material", MaterialArgument.material().toBrigadier())
           .executes(context -> traits(context, null))
-          .then(Commands.argument("stat_type", MaterialStatsArgument.stats())
+          .then(Commands.argument("stat_type", MaterialStatsArgument.stats().toBrigadier())
             .executes(MaterialsCommand::traits))));
   }
 
   /** Sets the material at the index */
   private static int set(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-    int index = IntegerArgumentType.getInteger(context, "index");
+    int index = IntegerArgument.getInteger(context, "index");
     MaterialVariantId material = MaterialVariantArgument.getMaterial(context, "material");
     List<LivingEntity> successes = HeldModifiableItemIterator.apply(context, (living, stack) -> {
       // add modifier

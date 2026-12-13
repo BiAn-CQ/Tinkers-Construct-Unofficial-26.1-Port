@@ -39,7 +39,7 @@ public interface FluidTooltipCallback extends IRecipeSlotRichTooltipCallback {
         break;
       }
       FormattedText formatted = text.get();
-      tooltip.add(formatted instanceof Component component ? component : Component.literal(formatted.getString()));
+      tooltip.add(formatted instanceof Component component ? component : Component.literal(formatted.getString(Integer.MAX_VALUE)));
     }
     ListIterator<Component> listIterator = tooltip.listIterator();
     while (listIterator.hasNext()) {

@@ -61,14 +61,14 @@ public class ChannelTank extends FluidTankBase<ChannelBlockEntity> {
   }
 
   @Override
-  public ChannelTank readFromNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+  public ChannelTank readFromNBT(net.minecraft.core.HolderGetter.Provider provider, CompoundTag nbt) {
     locked = nbt.getIntOr(TAG_LOCKED, 0);
     deserialize(TagValueInput.create(ProblemReporter.DISCARDING, provider, nbt));
     return this;
   }
 
   @Override
-  public CompoundTag writeToNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+  public CompoundTag writeToNBT(net.minecraft.core.HolderGetter.Provider provider, CompoundTag nbt) {
     TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
     serialize(output);
     nbt.merge(output.buildResult());

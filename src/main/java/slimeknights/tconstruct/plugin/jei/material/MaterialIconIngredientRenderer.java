@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.material;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Player;
 import com.mojang.blaze3d.systems.RenderSystem;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.ingredients.IIngredientRenderer;
@@ -39,7 +41,7 @@ public enum MaterialIconIngredientRenderer implements IIngredientRenderer<Materi
 
   @SuppressWarnings("removal")
   @Override
-  public List<Component> getTooltip(MaterialVariant material, TooltipFlag flag) {
+  public List<Component> getTooltip(MaterialVariant material, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag flag) {
     List<Component> list = new ArrayList<>();
     // not using the main method as that applies color
     list.add(Component.translatable(WRAPPER_KEY, MaterialTooltipCache.getDisplayName(material.getVariant())));
@@ -51,7 +53,7 @@ public enum MaterialIconIngredientRenderer implements IIngredientRenderer<Materi
 
   @SuppressWarnings("removal")
   @Override
-  public void getTooltip(ITooltipBuilder tooltip, MaterialVariant material, TooltipFlag flag) {
+  public void getTooltip(ITooltipBuilder tooltip, MaterialVariant material, Item.TooltipContext context, @org.jetbrains.annotations.Nullable Player player, TooltipFlag flag) {
     tooltip.add(Component.translatable(WRAPPER_KEY, MaterialTooltipCache.getDisplayName(material.getVariant())));
     if (flag.isAdvanced()) {
       tooltip.add((Component.literal(material.getId().toString())).withStyle(ChatFormatting.DARK_GRAY));

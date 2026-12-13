@@ -17,7 +17,7 @@ public class ModifiableCrossbowClientExtension extends ModifiableItemClientExten
 
   @Override
   public ArmPose getArmPose(LivingEntity living, InteractionHand hand, ItemStack stack) {
-    if (!living.swinging) {
+    if (!living.isSwinging()) {
       CompoundTag tag = ItemStackDataUtil.getTag(stack);
       if (tag != null && !tag.getCompoundOrEmpty(ToolStack.TAG_PERSISTENT_MOD_DATA)
                               .getCompoundOrEmpty(ModifiableCrossbowItem.KEY_CROSSBOW_AMMO.toString()).isEmpty()) {

@@ -641,7 +641,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
   @Override
-  protected void saveSynced(CompoundTag compound, net.minecraft.core.HolderLookup.Provider provider) {
+  protected void saveSynced(CompoundTag compound, net.minecraft.core.HolderGetter.Provider provider) {
     // Tag that writes to disk and syncs to client
     super.saveSynced(compound, provider);
     compound.put(TAG_TANK, tank.write(new CompoundTag(), provider));
@@ -652,7 +652,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
   @Override
-  public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider provider) {
+  public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider provider) {
     // Tag that just syncs to client
     CompoundTag nbt = super.getUpdateTag(provider);
     if (structure != null) {

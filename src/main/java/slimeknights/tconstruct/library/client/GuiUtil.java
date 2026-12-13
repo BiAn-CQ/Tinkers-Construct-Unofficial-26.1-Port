@@ -1,12 +1,13 @@
 package slimeknights.tconstruct.library.client;
 
+import slimeknights.mantle.fluid.FluidType;
+import net.minecraft.client.gui.GuiPipeline;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.block.FluidModel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.sprite.SpriteId;
@@ -45,7 +46,7 @@ public final class GuiUtil {
       width = multi.realWidth;
       height = multi.realHeight;
     }
-    graphics.blit(RenderPipelines.GUI_TEXTURED, background, left, top,
+    graphics.blit(GuiPipeline.TEXTURED, background, left, top,
       0, 0, width, height, 256, 256);
   }
 
@@ -92,10 +93,10 @@ public final class GuiUtil {
       TextureAtlasSprite fluidSprite = Minecraft.getInstance().getAtlasManager()
         .get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, fluidModel.stillMaterial().sprite().contents().name()));
       int color = fluidModel.fluidTintSource() == null
-                  ? FluidTextureManager.getColor(fluid.getFluidType())
+                  ? FluidTextureManager.getColor(fluid)
                   : fluidModel.fluidTintSource().colorAsStack(stack);
       renderTiledTextureAtlas(graphics, screen, fluidSprite, x, y, width, height,
-        color, fluid.getFluidType().isLighterThanAir());
+        color, FluidType.isLighterThanAir(fluid));
     }
   }
 
@@ -121,7 +122,7 @@ public final class GuiUtil {
         // A GUI sprite submission is clipped/scaled by the extractor. This is
         // deliberately used for the final partial tile as well; it avoids the
         // old PoseStack/BufferBuilder path that is invalid in 26.1.
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, startX + offsetX, startY + offsetY,
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, startX + offsetX, startY + offsetY,
           tileWidth, tileHeight, color);
       }
     }
@@ -139,7 +140,7 @@ public final class GuiUtil {
     }
     if (height > 0) {
       int deltaY = element.h - height;
-      graphics.blit(RenderPipelines.GUI_TEXTURED, element.texture, x, y + deltaY,
+      graphics.blit(GuiPipeline.TEXTURED, element.texture, x, y + deltaY,
         element.x, element.y + deltaY, element.w, height, element.texW, element.texH, -1);
     }
   }
@@ -155,6 +156,6 @@ public final class GuiUtil {
   public static void renderPattern(GuiGraphicsExtractor graphics, Pattern pattern, int x, int y) {
     TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager()
       .get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, pattern.getTexture()));
-    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16, -1);
+    graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 16, 16, -1);
   }
 }

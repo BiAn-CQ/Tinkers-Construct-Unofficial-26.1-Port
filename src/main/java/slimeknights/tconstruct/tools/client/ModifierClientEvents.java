@@ -1,12 +1,12 @@
 package slimeknights.tconstruct.tools.client;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.state.MapRenderState;
@@ -143,25 +143,25 @@ public class ModifierClientEvents {
     float zSwing = -0.4F * Mth.sin(attackValue * (float)Math.PI);
     poseStack.translate(invert * (xSwing + 0.64000005F), ySwing - 0.6F - inverseArmHeight * 0.6F,
       zSwing - 0.71999997F);
-    poseStack.mulPose(Axis.YP.rotationDegrees(invert * 45.0F));
+    poseStack.rotate(Axis.YP.rotationDegrees(invert * 45.0F));
     float zSwingRotation = Mth.sin(attackValue * attackValue * (float)Math.PI);
     float ySwingRotation = Mth.sin(sqrtAttack * (float)Math.PI);
-    poseStack.mulPose(Axis.YP.rotationDegrees(invert * ySwingRotation * 70.0F));
-    poseStack.mulPose(Axis.ZP.rotationDegrees(invert * zSwingRotation * -20.0F));
+    poseStack.rotate(Axis.YP.rotationDegrees(invert * ySwingRotation * 70.0F));
+    poseStack.rotate(Axis.ZP.rotationDegrees(invert * zSwingRotation * -20.0F));
     poseStack.translate(invert * -1.0F, 3.6F, 3.5F);
-    poseStack.mulPose(Axis.ZP.rotationDegrees(invert * 120.0F));
-    poseStack.mulPose(Axis.XP.rotationDegrees(200.0F));
-    poseStack.mulPose(Axis.YP.rotationDegrees(invert * -135.0F));
+    poseStack.rotate(Axis.ZP.rotationDegrees(invert * 120.0F));
+    poseStack.rotate(Axis.XP.rotationDegrees(200.0F));
+    poseStack.rotate(Axis.YP.rotationDegrees(invert * -135.0F));
     poseStack.translate(invert * 5.6F, 0.0F, 0.0F);
 
-    AvatarRenderer<AbstractClientPlayer> renderer = minecraft.getEntityRenderDispatcher().getPlayerRenderer(player);
+    AvatarRenderer<?> renderer = (AvatarRenderer<?>) minecraft.getEntityRenderDispatcher().getRenderer(player);
     Identifier skin = player.getSkin().body().texturePath();
     if (rightArm) {
-      renderer.renderRightHand(poseStack, submitNodeCollector, lightCoords, skin,
-        player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), player);
+      renderer.submitRightHand(poseStack, submitNodeCollector, lightCoords, skin,
+        player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
     } else {
-      renderer.renderLeftHand(poseStack, submitNodeCollector, lightCoords, skin,
-        player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE), player);
+      renderer.submitLeftHand(poseStack, submitNodeCollector, lightCoords, skin,
+        player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
     }
   }
 
@@ -294,7 +294,7 @@ public class ModifierClientEvents {
   public static void renderHotbar(RenderGuiLayerEvent.Post event) {
     Minecraft mc = Minecraft.getInstance();
     Player player = mc.player;
-    if (mc.options.hideGui || !event.getName().equals(VanillaGuiLayers.HOTBAR) || player == null || player != mc.getCameraEntity()) {
+    if (mc.gui.hud.isHidden() || !event.getName().equals(VanillaGuiLayers.HOTBAR) || player == null || player != mc.getCameraEntity()) {
       return;
     }
     boolean renderShield = Config.CLIENT.renderShieldSlotItem.get() && !nextOffhand.isEmpty();
@@ -324,7 +324,7 @@ public class ModifierClientEvents {
       if (renderShield) {
         int x = scaledWidth / 2 + (rightHanded ? -117 : 101);
         int y = scaledHeight - 38;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Icons.ICONS, x - 3, y - 3,
+        graphics.blit(GuiPipeline.TEXTURED, Icons.ICONS, x - 3, y - 3,
           emptyOffhand ? 211 : 189, 0, SLOT_BACKGROUND_SIZE, SLOT_BACKGROUND_SIZE, 256, 256);
         renderSlot(graphics, player, nextOffhand, x, y, 11);
       }
@@ -332,7 +332,7 @@ public class ModifierClientEvents {
       if (renderSleeves) {
         int x = scaledWidth / 2 + (rightHanded ? -136 : 120);
         int y = scaledHeight - 19;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Icons.ICONS, x - 3, y - 3,
+        graphics.blit(GuiPipeline.TEXTURED, Icons.ICONS, x - 3, y - 3,
           emptyOffhand ? 211 : rightHanded ? 145 : 123, 0, SLOT_BACKGROUND_SIZE, SLOT_BACKGROUND_SIZE, 256, 256);
         renderSlot(graphics, player, currentSleeve, x, y, 11);
       }
@@ -423,7 +423,7 @@ public class ModifierClientEvents {
         int lastRow = rows - 1;
         for (int r = 0; r < lastRow; r++) {
           for (int c = 0; c < columns; c++) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, Icons.ICONS,
+            graphics.blit(GuiPipeline.TEXTURED, Icons.ICONS,
               xStart + c * SLOT_BACKGROUND_SIZE, yStart + r * SLOT_BACKGROUND_SIZE,
               167, 0, SLOT_BACKGROUND_SIZE, SLOT_BACKGROUND_SIZE, 256, 256);
           }
@@ -431,7 +431,7 @@ public class ModifierClientEvents {
         // last row will be aligned in the direction of x orientation (center, left, or right)
         int lastRowOffset = xOrientation.align((columns - inLastRow) * 2) * SLOT_BACKGROUND_SIZE / 2;
         for (int c = 0; c < inLastRow; c++) {
-          graphics.blit(RenderPipelines.GUI_TEXTURED, Icons.ICONS,
+          graphics.blit(GuiPipeline.TEXTURED, Icons.ICONS,
             xStart + c * SLOT_BACKGROUND_SIZE + lastRowOffset, yStart + lastRow * SLOT_BACKGROUND_SIZE,
             167, 0, SLOT_BACKGROUND_SIZE, SLOT_BACKGROUND_SIZE, 256, 256);
         }

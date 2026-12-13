@@ -184,7 +184,7 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
   }
 
   @Override
-  protected void saveSynced(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+  protected void saveSynced(CompoundTag tag, net.minecraft.core.HolderGetter.Provider registries) {
     super.saveSynced(tag, registries);
     tag.put(NBTTags.TANK, tank.writeToNBT(registries, new CompoundTag()));
     tag.put(TAG_INVENTORY, meltingInventory.writeToTag(registries));

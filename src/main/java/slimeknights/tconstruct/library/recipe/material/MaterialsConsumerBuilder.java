@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.library.recipe.material;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.Registry;
+import java.util.stream.Stream;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.advancements.Advancement;
@@ -55,8 +59,13 @@ public class MaterialsConsumerBuilder {
       }
 
       @Override
-      public void includeRootAdvancement() {
-        output.includeRootAdvancement();
+      public <S> HolderGetter<S> lookup(ResourceKey<? extends Registry<? extends S>> key) {
+        return output.lookup(key);
+      }
+
+      @Override
+      public <S> Stream<Holder.Reference<S>> listContextElements(ResourceKey<? extends Registry<? extends S>> key) {
+        return output.listContextElements(key);
       }
 
       @Override

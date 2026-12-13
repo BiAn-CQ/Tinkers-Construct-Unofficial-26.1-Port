@@ -70,7 +70,7 @@ public class ModifierSetWorktableRecipeBuilder extends AbstractSizedIngredientRe
     if (tools == TinkerIngredients.EMPTY) {
       throw new IllegalStateException("Tools cannot be empty");
     }
-    var advancementId = buildOptionalAdvancement(id, "modifiers");
+    var advancementId = buildOptionalAdvancement(consumer, id, "modifiers");
     saveRecipe(consumer, id, new ModifierSetWorktableRecipe(id, dataKey, inputs, tools, modifierPredicate, addToSet, allowTraits), advancementId);
   }
 }

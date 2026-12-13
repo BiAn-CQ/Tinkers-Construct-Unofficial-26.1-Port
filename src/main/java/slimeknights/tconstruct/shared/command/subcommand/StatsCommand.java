@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.shared.command.subcommand;
 
-import com.mojang.brigadier.arguments.FloatArgumentType;
+import net.minecraft.commands.arguments.FloatArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -49,33 +49,33 @@ public class StatsCommand {
    * @param subCommand  Command builder
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_GAME_COMMANDS))
+    subCommand.requires(MantleCommand.permission(MantleCommand.PERMISSION_GAME_COMMANDS))
               .then(Commands.argument("targets", EntityArgument.entities())
                             // stats <target> bonus add|set <stat_type> <value>
                             .then(Commands.literal("bonus")
                                           .then(Commands.literal("add")
                                                         // TODO: is there a way we can use this to set max stats? would require a way to parse the stat (we have)
-                                                        .then(Commands.argument("stat_type", ToolStatArgument.stat(INumericToolStat.class))
-                                                                      .then(Commands.argument("value", FloatArgumentType.floatArg())
+                                                        .then(Commands.argument("stat_type", ToolStatArgument.stat(INumericToolStat.class).toBrigadier())
+                                                                      .then(Commands.argument("value", FloatArgument.floatArg())
                                                                                     .executes(context -> update(context, Type.BONUS, Operation.MODIFY)))))
                                           .then(Commands.literal("set")
-                                                        .then(Commands.argument("stat_type", ToolStatArgument.stat())
+                                                        .then(Commands.argument("stat_type", ToolStatArgument.stat().toBrigadier())
                                                                       .then(Commands.argument("value", NbtTagArgument.nbtTag())
                                                                                     .executes(context -> update(context, Type.BONUS, Operation.SET))))))
                             // stats <target> multiplier multiply|set <float_stat> <value>
                             .then(Commands.literal("multiplier")
                                           .then(Commands.literal("multiply")
-                                                        .then(Commands.argument("float_stat", ToolStatArgument.stat(INumericToolStat.class))
-                                                                      .then(Commands.argument("value", FloatArgumentType.floatArg(0))
+                                                        .then(Commands.argument("float_stat", ToolStatArgument.stat(INumericToolStat.class).toBrigadier())
+                                                                      .then(Commands.argument("value", FloatArgument.floatArg(0))
                                                                                     .executes(context -> update(context, Type.MULTIPLY, Operation.MODIFY)))))
                                           .then(Commands.literal("set")
-                                                        .then(Commands.argument("float_stat", ToolStatArgument.stat(INumericToolStat.class))
-                                                                      .then(Commands.argument("value", FloatArgumentType.floatArg(0))
+                                                        .then(Commands.argument("float_stat", ToolStatArgument.stat(INumericToolStat.class).toBrigadier())
+                                                                      .then(Commands.argument("value", FloatArgument.floatArg(0))
                                                                                     .executes(context -> update(context, Type.MULTIPLY, Operation.SET))))))
                             // stats <target> reset [<stat_type>]
                             .then(Commands.literal("reset")
                                           .executes(StatsCommand::resetAll)
-                                          .then(Commands.argument("stat_type", ToolStatArgument.stat())
+                                          .then(Commands.argument("stat_type", ToolStatArgument.stat().toBrigadier())
                                                         .executes(StatsCommand::resetStat))));
   }
 
@@ -131,7 +131,7 @@ public class StatsCommand {
       successes = setStat(context, stat, tag);
       display = tag;
     } else {
-      float value = FloatArgumentType.getFloat(context, "value");
+      float value = FloatArgument.getFloat(context, "value");
       if (op == Operation.MODIFY) {
         if (value == 0 && type == Type.BONUS) {
           throw INVALID_ADD.create();

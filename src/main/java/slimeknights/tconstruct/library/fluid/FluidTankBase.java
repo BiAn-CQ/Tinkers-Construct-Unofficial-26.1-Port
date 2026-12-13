@@ -26,13 +26,13 @@ public class FluidTankBase<T extends MantleBlockEntity> extends FluidStacksResou
   }
 
   /** Reads this tank from the block entity's nested tank tag. */
-  public FluidTankBase<T> readFromNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+  public FluidTankBase<T> readFromNBT(net.minecraft.core.HolderGetter.Provider provider, CompoundTag nbt) {
     deserialize(TagValueInput.create(ProblemReporter.DISCARDING, provider, nbt));
     return this;
   }
 
   /** Writes this tank to the block entity's nested tank tag. */
-  public CompoundTag writeToNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+  public CompoundTag writeToNBT(net.minecraft.core.HolderGetter.Provider provider, CompoundTag nbt) {
     TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
     serialize(output);
     nbt.merge(output.buildResult());

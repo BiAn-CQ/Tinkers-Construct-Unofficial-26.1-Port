@@ -1,9 +1,13 @@
 package slimeknights.tconstruct.tables.data;
 
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 import slimeknights.tconstruct.library.recipe.MaterialTinkerIngredients;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -13,7 +17,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -46,8 +49,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class TableRecipeProvider extends BaseRecipeProvider {
-  public TableRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-    super(registries, output);
+  public TableRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+    super(recipes, advancements);
   }
 
   @Override
@@ -205,10 +208,11 @@ public class TableRecipeProvider extends BaseRecipeProvider {
 
     // tool forge - just a humor recipe
     Component toolForgeName = Component.translatable("block.tconstruct.tool_forge");
-    ItemStack tinkersForgeStack = new ItemStack(TinkerTables.tinkersAnvil);
-    tinkersForgeStack.set(DataComponents.CUSTOM_NAME, toolForgeName);
+    DataComponentPatch forgeName = DataComponentPatch.builder().set(DataComponents.CUSTOM_NAME, toolForgeName).build();
+    ItemStackTemplate tinkersForge = new ItemStackTemplate(TinkerTables.tinkersAnvil.asItem(), forgeName);
+    ItemStackTemplate scorchedForge = new ItemStackTemplate(TinkerTables.scorchedAnvil.asItem(), forgeName);
     ShapedRetexturedRecipeBuilder.fromShaped(
-      shaped(RecipeCategory.DECORATIONS, ItemStackTemplate.fromNonEmptyStack(tinkersForgeStack))
+      shaped(RecipeCategory.DECORATIONS, tinkersForge)
         .define('m', ingredient(TinkerTags.Items.ANVIL_METAL))
         .define('s', ingredient(TinkerTags.Items.SEARED_BLOCKS))
         .define('t', TinkerTables.tinkerStation)
@@ -219,10 +223,8 @@ public class TableRecipeProvider extends BaseRecipeProvider {
       .setSource(TinkerIngredients.of(TinkerTags.Items.ANVIL_METAL))
       .setMatchAll()
       .build(consumer, recipeKey(location(folder + "tinkers_forge")));
-    ItemStack scorchedForgeStack = new ItemStack(TinkerTables.scorchedAnvil);
-    scorchedForgeStack.set(DataComponents.CUSTOM_NAME, toolForgeName);
     ShapedRetexturedRecipeBuilder.fromShaped(
-      shaped(RecipeCategory.DECORATIONS, ItemStackTemplate.fromNonEmptyStack(scorchedForgeStack))
+      shaped(RecipeCategory.DECORATIONS, scorchedForge)
         .define('m', ingredient(TinkerTags.Items.ANVIL_METAL))
         .define('s', ingredient(TinkerTags.Items.SCORCHED_BLOCKS))
         .define('t', TinkerTables.tinkerStation)
@@ -254,7 +256,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
       .unlockedBy("has_item", has(TinkerToolParts.fakeStorageBlock))
       .save(materialConsumer, recipeKey(wrap(TinkerTables.scorchedAnvil, folder, "_material")));
     materialConsumer = MaterialsConsumerBuilder.shaped("m").build(consumer);
-    shaped(RecipeCategory.DECORATIONS, ItemStackTemplate.fromNonEmptyStack(tinkersForgeStack))
+    shaped(RecipeCategory.DECORATIONS, tinkersForge)
       .define('m', fakeStorageBlock)
       .define('s', ingredient(TinkerTags.Items.SEARED_BLOCKS))
       .define('t', TinkerTables.tinkerStation)
@@ -263,7 +265,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
       .pattern("m m")
       .unlockedBy("has_item", has(TinkerToolParts.fakeStorageBlock))
       .save(materialConsumer, recipeKey(location(folder + "seared_forge_material")));
-    shaped(RecipeCategory.DECORATIONS, ItemStackTemplate.fromNonEmptyStack(scorchedForgeStack))
+    shaped(RecipeCategory.DECORATIONS, scorchedForge)
       .define('m', fakeStorageBlock)
       .define('s', ingredient(TinkerTags.Items.SCORCHED_BLOCKS))
       .define('t', TinkerTables.tinkerStation)

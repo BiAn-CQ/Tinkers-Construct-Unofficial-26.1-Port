@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.utils;
 
+import com.mojang.serialization.Lifecycle;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.crafting.Recipe;
@@ -31,7 +34,14 @@ public final class TinkerRecipeHelper {
    */
   private static volatile RecipeMap clientRecipeMap = RecipeMap.EMPTY;
 
+  private static final RecipeManager EMPTY_RECIPE_MANAGER = emptyRecipeManager();
+
   private TinkerRecipeHelper() {}
+
+  private static RecipeManager emptyRecipeManager() {
+    var recipes = new MappedRegistry<>(Registries.RECIPE, Lifecycle.stable()).freeze();
+    return new RecipeManager(new RegistryAccess.ImmutableRegistryAccess(List.of(recipes)));
+  }
 
   /** Stores the recipe subset received from the server on the client. */
   public static void setClientRecipeMap(RecipeMap recipeMap) {
@@ -59,7 +69,7 @@ public final class TinkerRecipeHelper {
     if (level.getServer() != null) {
       return level.getServer().getRecipeManager();
     }
-    return new RecipeManager(level.registryAccess());
+    return EMPTY_RECIPE_MANAGER;
   }
 
   @SuppressWarnings("unchecked")

@@ -34,7 +34,7 @@ public class TinkerStationDamagingRecipeBuilder extends AbstractRecipeBuilder<Ti
     if (ingredient == TinkerIngredients.EMPTY) {
       throw new IllegalStateException("Empty ingredient not allowed");
     }
-    var advancementId = buildOptionalAdvancement(id, "tinker_station");
+    var advancementId = buildOptionalAdvancement(consumer, id, "tinker_station");
     saveRecipe(consumer, id, new TinkerStationDamagingRecipe(id, ingredient, damageAmount), advancementId);
   }
 }

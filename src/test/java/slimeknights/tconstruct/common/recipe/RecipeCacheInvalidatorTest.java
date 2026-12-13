@@ -2,7 +2,7 @@ package slimeknights.tconstruct.common.recipe;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.ReloadableServerResources;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.server.ServerFunctionLibrary;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import org.junit.jupiter.api.Test;
 import slimeknights.tconstruct.TConstruct;
@@ -16,16 +16,16 @@ import static org.mockito.Mockito.when;
 
 class RecipeCacheInvalidatorTest {
   @Test
-  void cacheInvalidatorRunsBeforeRecipeLoading() {
-    RecipeManager recipeManager = new RecipeManager(RegistryAccess.EMPTY);
+  void cacheInvalidatorRunsBeforeFunctionReload() {
+    ServerFunctionLibrary functions = mock(ServerFunctionLibrary.class);
     ReloadableServerResources resources = mock(ReloadableServerResources.class);
-    when(resources.listeners()).thenReturn(List.of(recipeManager));
-    AddServerReloadListenersEvent event = new AddServerReloadListenersEvent(resources, RegistryAccess.EMPTY, new HashMap<>());
+    when(resources.listeners()).thenReturn(List.of(functions));
+    AddServerReloadListenersEvent event = new AddServerReloadListenersEvent(resources, new HashMap<>());
 
     RecipeCacheInvalidator.onReloadListenerReload(event);
 
     var invalidator = event.getRegistry().get(TConstruct.getResource("recipe_cache"));
     assertThat(invalidator).isNotNull();
-    assertThat(event.getGraph().hasEdgeConnecting(invalidator, recipeManager)).isTrue();
+    assertThat(event.getGraph().hasEdgeConnecting(invalidator, functions)).isTrue();
   }
 }

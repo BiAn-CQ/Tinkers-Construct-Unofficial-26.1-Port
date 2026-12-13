@@ -61,7 +61,7 @@ public class ModifierWorktableContainerMenu extends TabbedContainerMenu<Modifier
     for (ArmorSlotType slotType : slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial.ARMOR_TYPES) {
       this.addSlot(new ArmorSlot(inv, armorSlot(slotType), 152, 16 + slotType.ordinal() * 18));
     }
-    this.addSlot(new Slot(inv, 40, 132, 70));
+    this.addSlot(new Slot(inv, 40, 132, 70, Slot.Section.EQUIPMENT));
 
     // other inventories
     this.addChestSideInventory();
@@ -117,7 +117,7 @@ public class ModifierWorktableContainerMenu extends TabbedContainerMenu<Modifier
     private final TabbedContainerMenu<?> menu;
     private final ModifierWorktableBlockEntity tile;
     public WorktableSlot(TabbedContainerMenu<?> menu, ModifierWorktableBlockEntity tile, int index, int xPosition, int yPosition) {
-      super(tile, index, xPosition, yPosition);
+      super(tile, index, xPosition, yPosition, Section.INPUT);
       this.menu = menu;
       this.tile = tile;
     }

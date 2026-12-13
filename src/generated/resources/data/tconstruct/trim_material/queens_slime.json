@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_queens_slime",
   "description": {
     "color": "#236C45",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.queens_slime"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:queens_slime"
 }

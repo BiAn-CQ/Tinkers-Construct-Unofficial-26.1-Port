@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.item;
 
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
@@ -32,11 +33,9 @@ public class TinkersChestBlockItem extends BlockItem {
   }
 
   @Override
-  protected boolean updateCustomBlockEntityTag(BlockPos pos, Level world, @Nullable Player player, ItemStack stack, BlockState state) {
-    boolean result = super.updateCustomBlockEntityTag(pos, world, player, stack, state);
+  public void onBlockPlacedBy(BlockPlaceContext context, Level world, BlockPos pos, BlockState state, @Nullable Player player, ItemStack stack) {
     if (hasColor(stack) && world.getBlockEntity(pos) instanceof TinkersChestBlockEntity te) {
       te.setColor(getColor(stack));
     }
-    return result;
   }
 }

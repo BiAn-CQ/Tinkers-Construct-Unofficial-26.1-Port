@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.fluid.entity;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import lombok.Getter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -10,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.tconstruct.library.utils.SimulationMode;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
@@ -50,17 +50,11 @@ public enum EntityInteractFluidEffect implements FluidEffect<FluidEffectContext.
         // unfortunately, our projectiles always are considered hitting the entity's position making this 0
         Vec3 hit = context.getLocation().subtract(target.position());
 
-        // check if forge wants to override
-        InteractionResult result = CommonHooks.onInteractEntityAt(player, target, hit, hand);
-        // skipped: never spectator mode if we made it this far
-        if (result == null) {
-          // no forge override, so find first success from vanilla hooks
-          result = player.interactOn(target, hand, hit);
-        }
+        InteractionResult result = player.interactOn(target, hand, hit);
         // long range arm swinging
         if (result != InteractionResult.PASS) {
           if (result.consumesAction()) {
-            player.swing(hand, true);
+            player.swing(hand, SwingAnimation.DEFAULT, true);
             return 1;
           }
           return 0; // failure exits the loop

@@ -1,23 +1,27 @@
 package slimeknights.tconstruct.shared;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.BrewingRecipeBuilder;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -75,44 +79,51 @@ public class TinkerEffects extends TinkerModule {
   @SuppressWarnings("removal")
   public TinkerEffects() {
     POTIONS.register(net.neoforged.fml.ModLoadingContext.get().getActiveContainer().getEventBus());
-    NeoForge.EVENT_BUS.addListener(this::registerBrewingRecipes);
   }
 
-  private void registerBrewingRecipes(RegisterBrewingRecipesEvent event) {
-    PotionBrewing.Builder builder = event.getBuilder();
-    brewing(builder, experiencedPotion,  Potions.AWKWARD, TinkerWorld.congealedSlime.get(SlimeType.EARTH).asItem());
-    brewing(builder, ricochetPotion,     Potions.AWKWARD, TinkerWorld.congealedSlime.get(SlimeType.SKY).asItem());
-    brewing(builder, levitationPotion,   Potions.AWKWARD, TinkerWorld.congealedSlime.get(SlimeType.ICHOR).asItem());
-    brewing(builder, enderferencePotion, Potions.AWKWARD, TinkerWorld.congealedSlime.get(SlimeType.ENDER).asItem());
+  public static void registerBrewingRecipes(RecipeOutput output) {
+    brewing(output, experiencedPotion,  Potions.AWKWARD, TinkerWorld.congealedSlime.get(SlimeType.EARTH).asItem());
+    brewing(output, ricochetPotion,     Potions.AWKWARD, TinkerWorld.congealedSlime.get(SlimeType.SKY).asItem());
+    brewing(output, levitationPotion,   Potions.AWKWARD, TinkerWorld.congealedSlime.get(SlimeType.ICHOR).asItem());
+    brewing(output, enderferencePotion, Potions.AWKWARD, TinkerWorld.congealedSlime.get(SlimeType.ENDER).asItem());
   }
 
   /** Registers recipes for brewing, longer and stronger potions for the given object */
-  private static void brewing(PotionBrewing.Builder builder, EnumObject<PotionType,Potion> potion, net.minecraft.core.Holder<Potion> base, Item ingredient) {
+  private static void brewing(RecipeOutput output, EnumObject<PotionType,Potion> potion, net.minecraft.core.Holder<Potion> base, Item ingredient) {
     Potion normal = potion.get(PotionType.NORMAL);
     net.minecraft.core.Holder<Potion> normalHolder = BuiltInRegistries.POTION.wrapAsHolder(normal);
-    builder.addMix(base, ingredient, normalHolder);
+    brewingMix(output, base, ingredient, normalHolder);
     Potion longer = potion.getOrNull(PotionType.LONG);
     if (longer != null) {
-      builder.addMix(normalHolder, Items.REDSTONE, BuiltInRegistries.POTION.wrapAsHolder(longer));
+      brewingMix(output, normalHolder, Items.REDSTONE, BuiltInRegistries.POTION.wrapAsHolder(longer));
     }
     Potion strong = potion.getOrNull(PotionType.STRONG);
     if (strong != null) {
-      builder.addMix(normalHolder, Items.GLOWSTONE_DUST, BuiltInRegistries.POTION.wrapAsHolder(strong));
+      brewingMix(output, normalHolder, Items.GLOWSTONE_DUST, BuiltInRegistries.POTION.wrapAsHolder(strong));
+    }
+  }
+
+  private static void brewingMix(RecipeOutput output, Holder<Potion> input, Item reagent, Holder<Potion> result) {
+    Identifier potionId = result.unwrapKey().orElseThrow().identifier();
+    for (Item container : new Item[]{Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION}) {
+      String containerPath = BuiltInRegistries.ITEM.getKey(container).getPath();
+      BrewingRecipeBuilder.brewingMix(container, input, reagent, result)
+        .save(output, ResourceKey.create(Registries.RECIPE, TConstruct.getResource("brewing/" + containerPath + "/" + potionId.getPath())));
     }
   }
 
   /** Checks if the given entity can be hit considering enderman enderference */
   public static boolean canHitWithProjectile(@Nullable LivingEntity living) {
-    return living == null || living.getType() != EntityType.ENDERMAN || living.hasEffect(enderference);
+    return living == null || living.getType() != EntityTypes.ENDERMAN || living.hasEffect(enderference);
   }
 
   /** Checks if the given entity needs special casing for enderference */
   public static boolean needsEnderferenceOverride(@Nullable Entity entity) {
-    return entity != null && entity.getType() == EntityType.ENDERMAN && entity instanceof LivingEntity living && living.hasEffect(enderference);
+    return entity != null && entity.getType() == EntityTypes.ENDERMAN && entity instanceof LivingEntity living && living.hasEffect(enderference);
   }
 
   /** Checks if the given entity needs special casing for enderference */
   public static boolean needsEnderferenceOverride(@Nullable LivingEntity living) {
-    return living != null && living.getType() == EntityType.ENDERMAN && living.hasEffect(enderference);
+    return living != null && living.getType() == EntityTypes.ENDERMAN && living.hasEffect(enderference);
   }
 }

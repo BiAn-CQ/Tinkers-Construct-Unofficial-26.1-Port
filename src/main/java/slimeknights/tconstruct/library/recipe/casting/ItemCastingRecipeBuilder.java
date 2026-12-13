@@ -193,6 +193,15 @@ public class ItemCastingRecipeBuilder extends AbstractRecipeBuilder<ItemCastingR
     return this;
   }
 
+  /** Sets a fluid without additional components, and sets cooling time if unset. */
+  public ItemCastingRecipeBuilder setFluidAndTime(Fluid fluid, int amount) {
+    setFluid(FluidTinkerIngredients.of(fluid, amount));
+    if (coolingTime == -1) {
+      setCoolingTime(getTemperature(fluid), amount);
+    }
+    return this;
+  }
+
   /**
    * Sets the fluid for this recipe, and cooling time
    * @param fluid      Fluid object instance
@@ -265,7 +274,7 @@ public class ItemCastingRecipeBuilder extends AbstractRecipeBuilder<ItemCastingR
     if (this.coolingTime < 0) {
       throw new IllegalStateException("Cooling time is too low, must be at least 0");
     }
-    var advancementId = this.buildOptionalAdvancement(id, "casting");
+    var advancementId = this.buildOptionalAdvancement(consumer, id, "casting");
     // empty result is useless normally, so assume its the duplication recipe
     if (result == ItemOutput.EMPTY) {
       if (consumed) {

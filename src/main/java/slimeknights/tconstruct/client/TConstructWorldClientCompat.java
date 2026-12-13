@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.client;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.resources.LegacyStuffWrapper;
 import net.minecraft.core.BlockPos;
@@ -13,7 +16,6 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import slimeknights.tconstruct.TConstruct;
@@ -53,10 +55,13 @@ public final class TConstructWorldClientCompat {
   }
 
   @SubscribeEvent
-  static void registerParticleFactories(RegisterParticleProvidersEvent event) {
-    event.registerSpecial(TinkerWorld.skySlimeParticle.get(), new TinkerSlimeParticle.Factory(SlimeType.SKY));
-    event.registerSpecial(TinkerWorld.enderSlimeParticle.get(), new TinkerSlimeParticle.Factory(SlimeType.ENDER));
-    event.registerSpecial(TinkerWorld.terracubeParticle.get(), new TinkerSlimeParticle.Factory(Items.CLAY_BALL));
+  static void registerParticleFactories(RegisterEvent event) {
+    if (event.getRegistryKey() != ClientRegistries.PARTICLE_PROVIDER) {
+      return;
+    }
+    event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(TinkerWorld.skySlimeParticle.get()), () -> new TinkerSlimeParticle.Factory(SlimeType.SKY));
+    event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(TinkerWorld.enderSlimeParticle.get()), () -> new TinkerSlimeParticle.Factory(SlimeType.ENDER));
+    event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(TinkerWorld.terracubeParticle.get()), () -> new TinkerSlimeParticle.Factory(Items.CLAY_BALL));
   }
 
   @SubscribeEvent

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.client.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -177,35 +178,27 @@ public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureCo
     double mouseY = event.y();
     int button = event.button();
     assert minecraft != null && minecraft.player != null && minecraft.gameMode != null;
-    if (!minecraft.player.isSpectator()) {
+    if (!minecraft.player.isSpectator() && (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT)) {
       int checkX = (int)mouseX - cornerX;
       int checkY = (int)mouseY - cornerY;
       // clicking the bucket button toggles its mode
-      if (button == 0 && bucketButtonHovered(checkX, checkY) && this.menu.clickMenuButton(minecraft.player, 0)) {
+      if (button == InputConstants.MOUSE_BUTTON_LEFT && bucketButtonHovered(checkX, checkY) && this.menu.clickMenuButton(minecraft.player, 0)) {
         minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 0);
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         return true;
       }
 
       // then try fuel, uses index 1 to indicate fill item and index 2 to indicate drain item
-      if ((button == 0 || button == 1) && fuel != null && fuel.tryClick(checkX, checkY, button, 1)) {
+      if (fuel != null && fuel.tryClick(checkX, checkY, button, 1)) {
         return true;
       }
 
       // index 3 means empty spot on smeltery tank
       // index 4+ means smeltery fluids, change order or dump
-      if (tank != null && (button == 0 || button == 1)) {
-        int index;
-        if (button == 1 && tank.withinTank(checkX, checkY)) {
-          // right click always dumps
-          index = 3;
-        } else {
-          // index range goes from -1 to max fluid - 1
-          // however, indexes we will send to the server are 3+
-          index = tank.getFluidClicked(checkX, checkY) + 4;
-        }
-        // if the index is valid, use it
-        if (index > 2 && menu.clickMenuButton(minecraft.player, index)) {
+      if (tank != null && tank.withinTank(checkX, checkY)) {
+        // Right-click empties the held container. Left-click selects a layer or the empty space.
+        int index = button == InputConstants.MOUSE_BUTTON_RIGHT ? 3 : tank.getFluidClicked(checkX, checkY) + 4;
+        if (menu.clickMenuButton(minecraft.player, index)) {
           minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
           return true;
         }

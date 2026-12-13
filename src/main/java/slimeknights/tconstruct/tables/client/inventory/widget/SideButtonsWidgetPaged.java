@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tables.client.inventory.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 
 import net.minecraft.network.chat.Component;
 
@@ -52,7 +54,7 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
         this.columns = columns;
         this.buttonHeight = buttonHeight;
         this.buttonWidth = buttonWidth;
-        this.previousPageButton = new Button.Builder(
+        this.previousPageButton = Button.builder(
                 Component.translatableWithFallback("button.tconstruct.previous_page", "<"),
                 new Button.OnPress() {
                     @Override
@@ -63,7 +65,7 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
                         }
                     }
                 }).pos(leftPos, topPos).size(buttonWidth, buttonHeight).build();
-        this.nextPageButton = new Button.Builder(Component.translatableWithFallback("button.tconstruct.next_page", ">"),
+        this.nextPageButton = Button.builder(Component.translatableWithFallback("button.tconstruct.next_page", ">"),
                 new Button.OnPress() {
                     @Override
                     public void onPress(Button button) {
@@ -88,7 +90,7 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
 
     @Override
     public boolean handleMouseClicked(double mouseX, double mouseY, int mouseButton) {
-    if (mouseButton == 0) {
+    if (mouseButton == InputConstants.MOUSE_BUTTON_LEFT) {
             MouseButtonEvent event = new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, 0));
             int button_num = this.buttons.size();
             if (button_num > columns * MAX_ROWS) { // Page button shows
@@ -125,13 +127,13 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
     public void setButtonPositions() {
         int button_num = this.buttons.size();
         if (button_num <= columns * MAX_ROWS) { // Buttons are not too many to show in one page
-            this.previousPageButton.visible = false;
-            this.nextPageButton.visible = false;
+            this.previousPageButton.setVisible(false);
+            this.nextPageButton.setVisible(false);
         }
         int startIndex = page * columns * MAX_ROWS;
         int endIndex = Math.min(startIndex + (columns) * MAX_ROWS, button_num);
-        this.previousPageButton.visible = page > 0;
-        this.nextPageButton.visible = !isMaxPage(page);
+        this.previousPageButton.setVisible(page > 0);
+        this.nextPageButton.setVisible(!isMaxPage(page));
         this.previousPageButton.setX(leftPos);
         this.nextPageButton.setX(leftPos + (buttonWidth + SPACING) * (columns - 1));
         this.previousPageButton.setY(topPos-buttonHeight);
@@ -140,7 +142,7 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
             T button = this.buttons.get(i);
             button.setX(0);
             button.setY(0);
-            button.visible = false;
+            button.setVisible(false);
         }
         for (int i = startIndex; i < endIndex; i++) {
             T button = this.buttons.get(i);
@@ -148,28 +150,28 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
             int y = ((i - startIndex) / columns) * (buttonHeight + SPACING);
             button.setX(leftPos + x);
             button.setY(topPos + y);
-            button.visible = true;
+            button.setVisible(true);
         }
         for (int i = endIndex; i < button_num; i++) {
             T button = this.buttons.get(i);
             button.setX(0);
             button.setY(0);
-            button.visible = false;
+            button.setVisible(false);
         }
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int button_num = this.buttons.size();
         if (button_num > columns * MAX_ROWS) {
-            this.previousPageButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-            this.nextPageButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            this.previousPageButton.extractRenderState(graphics);
+            this.nextPageButton.extractRenderState(graphics);
         }
         int startIndex = page * columns * MAX_ROWS;
         int endIndex = Math.min(startIndex + columns * MAX_ROWS, button_num);
         for (int i = startIndex; i < endIndex; i++) { //only render buttons in the current page
             T button = this.buttons.get(i);
-            button.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            button.extractRenderState(graphics);
         }
     }
 }

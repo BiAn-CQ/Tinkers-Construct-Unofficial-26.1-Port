@@ -5,6 +5,7 @@ import com.google.gson.annotations.SerializedName;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -377,7 +378,7 @@ public abstract class AbstractMaterialContent extends PageContent {
     List<MaterialFluidRecipe> fluids = MaterialCastingLookup.getCastingFluids(materialId);
     if (!fluids.isEmpty()) {
       ItemElement elementItem = new TinkerItemElement(0, 0, 1, fluids.stream().flatMap(recipe -> recipe.getFluids().stream())
-                                                                     .map(fluid -> new ItemStack(fluid.getFluid().getBucket()))
+                                                                     .map(fluid -> fluid.getFluid().getBucket(fluid))
                                                                      .collect(Collectors.toList()));
       FluidStack firstFluid = fluids.stream()
                                     .flatMap(recipe -> recipe.getFluids().stream())
@@ -486,7 +487,7 @@ public abstract class AbstractMaterialContent extends PageContent {
   protected void addDescription(int x, int y, List<BookElement> list) {
     // inspirational quote, or boring description text
     String textKey = getTextKey(materialVariant.getId());
-    if (I18n.exists(textKey)) {
+    if (Language.getInstance().has(textKey)) {
       // using forge instead of I18n.format as that prevents % from being interpreted as a format key
       String translated = Language.getInstance().getOrDefault(textKey);
       if (!detailed ) {

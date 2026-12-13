@@ -53,7 +53,7 @@ public class MaterialMeltingRecipeBuilder extends AbstractRecipeBuilder<Material
 
   /** Creates a recipe using the fluids temperature */
   public static MaterialMeltingRecipeBuilder material(MaterialVariantId materialId, Fluid result, int amount) {
-    return material(materialId, new FluidStack(result, amount));
+    return material(materialId, getTemperature(result), FluidOutput.fromFluid(result, amount));
   }
 
   /**
@@ -82,7 +82,7 @@ public class MaterialMeltingRecipeBuilder extends AbstractRecipeBuilder<Material
 
   @Override
   public void save(RecipeOutput consumer, Identifier id) {
-    var advancementID = this.buildOptionalAdvancement(id, "melting");
+    var advancementID = this.buildOptionalAdvancement(consumer, id, "melting");
     saveRecipe(consumer, id, new MaterialMeltingRecipe(id, inputId, temperature, result, byproducts), advancementID);
   }
 }

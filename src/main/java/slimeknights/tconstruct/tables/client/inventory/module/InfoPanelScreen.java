@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tables.client.inventory.module;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import com.google.common.collect.Lists;
 import lombok.Setter;
 import net.minecraft.ChatFormatting;
@@ -302,7 +304,7 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
       return;
     }
 
-    int w = Mth.clamp(this.width - mouseX - 12, 0, 200);
+    int w = Math.clamp(this.width - mouseX - 12, 0, 200);
 
     if (w < 100) {
       mouseX -= 100 - w;
@@ -388,7 +390,7 @@ public class InfoPanelScreen<P extends MultiModuleScreen<?>, C extends AbstractC
       return false;
     }
 
-    if (mouseButton == 0) {
+    if (mouseButton == InputConstants.MOUSE_BUTTON_LEFT) {
       if (mouseX >= this.slider.xPos && mouseY >= this.slider.yPos && mouseX <= this.slider.xPos + this.slider.width && mouseY <= this.slider.yPos + this.slider.height) {
         this.slider.handleMouseClicked((int) mouseX, (int) mouseY, mouseButton);
         return true;

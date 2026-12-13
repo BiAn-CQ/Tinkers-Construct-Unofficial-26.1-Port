@@ -7,6 +7,7 @@ import net.minecraft.util.Util;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -24,27 +25,27 @@ import java.util.Map;
 
 public class SheepShearingRecipe extends SeveringRecipe {
   public static final Map<DyeColor,ItemLike> WOOL_BY_COLOR = Util.make(Maps.newEnumMap(DyeColor.class), map -> {
-    map.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
-    map.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
-    map.put(DyeColor.MAGENTA, Blocks.MAGENTA_WOOL);
-    map.put(DyeColor.LIGHT_BLUE, Blocks.LIGHT_BLUE_WOOL);
-    map.put(DyeColor.YELLOW, Blocks.YELLOW_WOOL);
-    map.put(DyeColor.LIME, Blocks.LIME_WOOL);
-    map.put(DyeColor.PINK, Blocks.PINK_WOOL);
-    map.put(DyeColor.GRAY, Blocks.GRAY_WOOL);
-    map.put(DyeColor.LIGHT_GRAY, Blocks.LIGHT_GRAY_WOOL);
-    map.put(DyeColor.CYAN, Blocks.CYAN_WOOL);
-    map.put(DyeColor.PURPLE, Blocks.PURPLE_WOOL);
-    map.put(DyeColor.BLUE, Blocks.BLUE_WOOL);
-    map.put(DyeColor.BROWN, Blocks.BROWN_WOOL);
-    map.put(DyeColor.GREEN, Blocks.GREEN_WOOL);
-    map.put(DyeColor.RED, Blocks.RED_WOOL);
-    map.put(DyeColor.BLACK, Blocks.BLACK_WOOL);
+    map.put(DyeColor.WHITE, Blocks.WOOL.pick(DyeColor.WHITE));
+    map.put(DyeColor.ORANGE, Blocks.WOOL.pick(DyeColor.ORANGE));
+    map.put(DyeColor.MAGENTA, Blocks.WOOL.pick(DyeColor.MAGENTA));
+    map.put(DyeColor.LIGHT_BLUE, Blocks.WOOL.pick(DyeColor.LIGHT_BLUE));
+    map.put(DyeColor.YELLOW, Blocks.WOOL.pick(DyeColor.YELLOW));
+    map.put(DyeColor.LIME, Blocks.WOOL.pick(DyeColor.LIME));
+    map.put(DyeColor.PINK, Blocks.WOOL.pick(DyeColor.PINK));
+    map.put(DyeColor.GRAY, Blocks.WOOL.pick(DyeColor.GRAY));
+    map.put(DyeColor.LIGHT_GRAY, Blocks.WOOL.pick(DyeColor.LIGHT_GRAY));
+    map.put(DyeColor.CYAN, Blocks.WOOL.pick(DyeColor.CYAN));
+    map.put(DyeColor.PURPLE, Blocks.WOOL.pick(DyeColor.PURPLE));
+    map.put(DyeColor.BLUE, Blocks.WOOL.pick(DyeColor.BLUE));
+    map.put(DyeColor.BROWN, Blocks.WOOL.pick(DyeColor.BROWN));
+    map.put(DyeColor.GREEN, Blocks.WOOL.pick(DyeColor.GREEN));
+    map.put(DyeColor.RED, Blocks.WOOL.pick(DyeColor.RED));
+    map.put(DyeColor.BLACK, Blocks.WOOL.pick(DyeColor.BLACK));
   });
   public static final RecordLoadable<SheepShearingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD, SheepShearingRecipe::new);
 
   public SheepShearingRecipe(Identifier id, float baseChance, float lootingBonus) {
-    super(id, EntityIngredient.of(EntityType.SHEEP), ItemOutput.fromItem(Blocks.WHITE_WOOL, 2), baseChance, lootingBonus);
+    super(id, EntityIngredient.of(EntityTypes.SHEEP), ItemOutput.fromItem(Blocks.WOOL.pick(DyeColor.WHITE), 2), baseChance, lootingBonus);
   }
 
   @Override

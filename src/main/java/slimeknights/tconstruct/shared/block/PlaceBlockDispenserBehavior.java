@@ -1,28 +1,36 @@
 package slimeknights.tconstruct.shared.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 /**
  * Dispenser behavior that places a block
  */
-public class PlaceBlockDispenserBehavior extends OptionalDispenseItemBehavior {
-  public static PlaceBlockDispenserBehavior INSTANCE = new PlaceBlockDispenserBehavior();
+public class PlaceBlockDispenserBehavior implements DispenseBehavior {
+  public static final PlaceBlockDispenserBehavior INSTANCE = new PlaceBlockDispenserBehavior();
+
+  public static final MapCodec<PlaceBlockDispenserBehavior> CODEC = MapCodec.unit(INSTANCE);
+
+  @Override
+  public MapCodec<PlaceBlockDispenserBehavior> codec() {
+    return CODEC;
+  }
 
   private PlaceBlockDispenserBehavior() {}
 
   @Override
-  protected ItemStack execute(BlockSource source, ItemStack stack) {
+  public DispenseResult execute(BlockSource source, ItemStack stack) {
     Level level = source.level();
     BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
     if (level.isEmptyBlock(target) && stack.getItem() instanceof BlockItem blockItem) {
@@ -36,12 +44,13 @@ public class PlaceBlockDispenserBehavior extends OptionalDispenseItemBehavior {
           block.setPlacedBy(level, target, state, null, stack);
         }
         level.gameEvent(null, GameEvent.BLOCK_PLACE, target);
-        SoundType sound = state.getSoundType(level, target, null);
-        level.playSound(null, target, state.getSoundType(level, target, null).getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+        BlockSoundSet sound = state.getSounds(level, target, null);
+        sound.placeSound().ifPresent(event -> level.playSound(null, target, event.value(), SoundSource.BLOCKS,
+          (sound.volume() + 1.0F) / 2.0F, sound.pitch() * 0.8F));
       }
       stack.shrink(1);
-      this.setSuccess(true);
+      return DispenseResult.success(stack);
     }
-    return stack;
+    return DispenseResult.stoppingFailure();
   }
 }

@@ -74,8 +74,8 @@ public class CombatFishingHookRendererCompat extends EntityRenderer<CombatFishin
   }
 
   @Override
-  public boolean shouldRender(CombatFishingHook entity, Frustum culler, double camX, double camY, double camZ) {
-    return super.shouldRender(entity, culler, camX, camY, camZ) && entity.getPlayerOwner() != null;
+  public boolean shouldRender(CombatFishingHook entity, Frustum culler, double camX, double camY, double camZ, float partialTick) {
+    return super.shouldRender(entity, culler, camX, camY, camZ, partialTick) && entity.getPlayerOwner() != null;
   }
 
   @Override
@@ -95,7 +95,7 @@ public class CombatFishingHookRendererCompat extends EntityRenderer<CombatFishin
     if (owner == null) {
       state.lineOriginOffset = Vec3.ZERO;
     } else {
-      float swing = Mth.sin(Mth.sqrt(owner.getAttackAnim(partialTicks)) * (float)Math.PI);
+      float swing = Mth.sin(Mth.sqrt(owner.getSwingAnimation(partialTicks)) * (float)Math.PI);
       Vec3 handPos = getPlayerHandPos(owner, swing, partialTicks);
       state.lineOriginOffset = handPos.subtract(entity.getPosition(partialTicks).add(0, 0.25, 0));
     }
@@ -131,7 +131,7 @@ public class CombatFishingHookRendererCompat extends EntityRenderer<CombatFishin
     poseStack.pushPose();
     poseStack.pushPose();
     poseStack.scale(0.5f, 0.5f, 0.5f);
-    poseStack.mulPose(camera.orientation);
+    poseStack.rotate(camera.orientation);
     int bobberLight = applyLuminosity(state.lightCoords, material.luminosity);
     collector.submitCustomGeometry(poseStack, material.renderType, (pose, buffer) -> {
       vertex(buffer, pose, bobberLight, material.color, 0, 0, 0, 1);
@@ -144,7 +144,7 @@ public class CombatFishingHookRendererCompat extends EntityRenderer<CombatFishin
     float x = (float)state.lineOriginOffset.x;
     float y = (float)state.lineOriginOffset.y;
     float z = (float)state.lineOriginOffset.z;
-    float width = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
+    float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
     collector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
       for (int index = 0; index < 16; index++) {
         float start = index / 16.0f;

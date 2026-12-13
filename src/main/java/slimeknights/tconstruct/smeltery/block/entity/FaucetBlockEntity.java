@@ -455,7 +455,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
   }
 
   @Override
-  protected void saveSynced(CompoundTag compound, HolderLookup.Provider provider) {
+  protected void saveSynced(CompoundTag compound, net.minecraft.core.HolderGetter.Provider provider) {
     super.saveSynced(compound, provider);
     compound.putByte(TAG_STATE, (byte)faucetState.ordinal());
     if (!renderFluid.isEmpty()) {

@@ -40,29 +40,12 @@ public class CongealedSlimeBlock extends Block {
   @Nullable
   @Override
   public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
-    return PathType.STICKY_HONEY;
+    return PathType.STICKY;
   }
 
   @Override
-  public void updateEntityMovementAfterFallOn(BlockGetter worldIn, Entity entity) {
-    if (entity.isSuppressingBounce() || !(entity instanceof LivingEntity) && !(entity instanceof ItemEntity)) {
-      super.updateEntityMovementAfterFallOn(worldIn, entity);
-      // this is mostly needed to prevent XP orbs from bouncing. which completely breaks the game.
-      return;
-    }
-
-    Vec3 vec3d = entity.getDeltaMovement();
-
-    if (vec3d.y < 0) {
-      double speed = entity instanceof LivingEntity ? 1.0D : 0.8D;
-      entity.setDeltaMovement(vec3d.x, -vec3d.y * speed, vec3d.z);
-      entity.fallDistance = 0;
-      if (entity instanceof ItemEntity) {
-        entity.setOnGround(false);
-      }
-    } else {
-      super.updateEntityMovementAfterFallOn(worldIn, entity);
-    }
+  public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
+    return entity instanceof LivingEntity || entity instanceof ItemEntity ? 1.0f : 0.0f;
   }
 
   @Override
@@ -88,17 +71,17 @@ public class CongealedSlimeBlock extends Block {
           // but don't bounce past the halfway point in the block, to avoid bouncing twice
           if (absZ < 0.495) {
             entityIn.setDeltaMovement(new Vec3(velocity * Math.signum(direction.x()), motion.y(), motion.z()));
-            entityIn.hurtMarked = true;
+            entityIn.needsSync = true;
             if (velocity > 0.1) {
-              worldIn.playSound(null, pos, getSoundType(state, worldIn, pos, entityIn).getStepSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+              state.getSounds(worldIn, pos, entityIn).stepSound().ifPresent(sound -> worldIn.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 1, 1));
             }
           }
         } else {
           if (absX < 0.495) {
             entityIn.setDeltaMovement(new Vec3(motion.x(), motion.y(), velocity * Math.signum(direction.z())));
-            entityIn.hurtMarked = true;
+            entityIn.needsSync = true;
             if (velocity > 0.1) {
-              worldIn.playSound(null, pos, getSoundType(state, worldIn, pos, entityIn).getStepSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+              state.getSounds(worldIn, pos, entityIn).stepSound().ifPresent(sound -> worldIn.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 1, 1));
             }
           }
         }

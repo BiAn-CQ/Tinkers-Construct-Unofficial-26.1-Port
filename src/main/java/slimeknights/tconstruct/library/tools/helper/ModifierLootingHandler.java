@@ -67,7 +67,7 @@ public class ModifierLootingHandler {
 
   /** Gets the effective vanilla looting level represented by an entity loot context. */
   public static int getLootingLevel(LootContext context) {
-    Entity attacker = context.getOptionalParameter(LootContextParams.ATTACKING_ENTITY);
+    Entity attacker = context.getOptional(LootContextParams.ATTACKING_ENTITY);
     if (attacker instanceof LivingEntity living) {
       return EnchantmentHelper.getEnchantmentLevel(RegistryHelper.getHolder(living.registryAccess(), Enchantments.LOOTING), living);
     }

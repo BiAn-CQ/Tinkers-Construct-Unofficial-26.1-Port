@@ -1,5 +1,12 @@
 package slimeknights.tconstruct.library.modifiers.modules.behavior;
 
+import net.minecraft.core.component.BlockTransformer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.component.BlockTransformers;
+import net.neoforged.neoforge.common.DataMapHooks;
+import javax.annotation.Nullable;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -56,7 +63,7 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
 
   @Override
   public boolean shouldHighlight(IToolStackView tool, ModifierEntry modifier, UseOnContext context, BlockPos offset, BlockState state) {
-    return condition.matches(tool, modifier) && state.getToolModifiedState(Util.offset(context, offset), action, true) != null;
+    return condition.matches(tool, modifier) && transformedState(state, Util.offset(context, offset), action, sound, true) != null;
   }
 
   @Override
@@ -76,7 +83,7 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
 
     // normal action transform
     Player player = context.getPlayer();
-    BlockState transformed = original.getToolModifiedState(context, action, false);
+    BlockState transformed = transformedState(original, context, action, sound, false);
     if (transformed != null) {
       if (playSound) {
         level.playSound(player, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -94,6 +101,40 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
       return true;
     }
     return false;
+  }
+
+  /** Resolves legacy mod hooks and native data-driven tool transformations. */
+  @Nullable
+  public static BlockState transformedState(BlockState original, UseOnContext context, ItemAbility action, SoundEvent sound, boolean simulate) {
+    BlockState custom = original.getToolModifiedState(context, action, simulate);
+    if (custom != null) {
+      return custom;
+    }
+    ResourceKey<BlockTransformer> key = switch (action.name()) {
+      case "axe_strip", "axe_scrape", "axe_wax_off" -> BlockTransformers.AXE;
+      case "shovel_flatten" -> BlockTransformers.SHOVEL;
+      case "hoe_till" -> BlockTransformers.HOE;
+      default -> null;
+    };
+    if (key == null) {
+      return null;
+    }
+    Level level = context.getLevel();
+    var transformer = level.registryAccess().lookup(Registries.BLOCK_TRANSFORMER)
+      .flatMap(registry -> registry.get(key)).orElse(null);
+    if (transformer == null) {
+      return null;
+    }
+    var random = simulate ? RandomSource.create(context.getClickedPos().asLong()) : level.getRandom();
+    for (var entry : DataMapHooks.appendDatamapTransformers(transformer, transformer.value().transforms())) {
+      if (entry.sound().map(net.minecraft.core.Holder::value).orElse(null) == sound && !entry.disallowedFaces().contains(context.getClickedFace())) {
+        BlockState transformed = entry.blockStateProvider().value().getOptionalState(level, random, context.getClickedPos());
+        if (transformed != null) {
+          return transformed;
+        }
+      }
+    }
+    return null;
   }
 
   @Override

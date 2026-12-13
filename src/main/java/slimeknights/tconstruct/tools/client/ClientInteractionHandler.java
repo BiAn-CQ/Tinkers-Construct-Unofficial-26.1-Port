@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.client;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -43,9 +44,9 @@ public class ClientInteractionHandler {
       InteractionResult result = InteractionHandler.onChestplateUse(player, chestplate, hand);
       if (result.consumesAction()) {
         if (result == InteractionResult.SUCCESS) {
-          player.swing(hand);
+          player.swing(hand, SwingAnimation.DEFAULT, false);
         }
-        Minecraft.getInstance().gameRenderer.itemInHandRenderer.itemUsed(hand);
+        Minecraft.getInstance().player.itemUsed(hand);
         if (hand == InteractionHand.MAIN_HAND) {
           cancelNextOffhand = true;
         }
@@ -78,9 +79,9 @@ public class ClientInteractionHandler {
       InteractionResult result = InteractionHandler.onLeftClickInteraction(player, tool, hand);
       if (result.consumesAction()) {
         if (result == InteractionResult.SUCCESS) {
-          player.swing(hand);
+          player.swing(hand, SwingAnimation.DEFAULT, false);
         }
-        Minecraft.getInstance().gameRenderer.itemInHandRenderer.itemUsed(hand);
+        Minecraft.getInstance().player.itemUsed(hand);
       }
     }
   }
