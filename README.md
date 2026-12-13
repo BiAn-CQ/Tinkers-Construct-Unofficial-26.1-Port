@@ -8,14 +8,14 @@ Tinkers' Construct 的 Minecraft 26.1 / NeoForge 非官方移植版，依赖
 - Minecraft `26.1.2`
 - NeoForge `26.1.2.95` 或更高的 26.1.2 兼容版本
 - Java `25`
-- Mantle `1.12.19` 或更高版本
+- Mantle `1.12.20` 或更高版本
 - JEI `29.43.0.107` 或更高版本（可选）
 
 安装上述 JEI 时，NeoForge 至少需要 `26.1.2.99`。
 
 ## 构建与测试
 
-构建前将`Mantle-26.1.2-1.12.19.jar`和`JsonThings-26.1.2-0.18.5.jar`放入 `libs/`。
+构建前将`Mantle-26.1.2-1.12.20.jar`和`JsonThings-26.1.2-0.18.5.jar`放入 `libs/`。
 
 Windows：
 
