@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.inventory;
 
+import net.minecraft.util.Prediction;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import net.minecraft.world.entity.player.Player;
@@ -64,7 +65,7 @@ public class ModifierWorktableContainerWrapper implements ITinkerableContainer.M
   @Override
   public void giveItem(ItemStack stack) {
     if (player != null) {
-      player.getInventory().placeItemBackInInventory(stack);
+      player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }
   }
 }

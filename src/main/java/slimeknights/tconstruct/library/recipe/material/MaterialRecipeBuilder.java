@@ -80,7 +80,7 @@ public class MaterialRecipeBuilder extends AbstractRecipeBuilder<MaterialRecipeB
     if (this.needed <= 0) {
       throw new IllegalStateException("recipe " + id + " has no needed associated with it");
     }
-    var advancementId = this.buildOptionalAdvancement(id, "materials");
+    var advancementId = this.buildOptionalAdvancement(consumerIn, id, "materials");
     saveRecipe(consumerIn, id, new MaterialRecipe(id, group, ingredient, value, needed, material, leftover), advancementId);
   }
 }

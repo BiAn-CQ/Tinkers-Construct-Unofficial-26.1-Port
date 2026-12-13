@@ -6,7 +6,7 @@ import net.minecraft.data.tags.FluidTagsProvider;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.FluidIds;
 import net.neoforged.neoforge.common.Tags;
 import slimeknights.mantle.datagen.MantleTags;
 import slimeknights.mantle.registration.object.FlowingFluidObject;
@@ -125,8 +125,8 @@ public class FluidTagProvider extends FluidTagsProvider {
 
     // drowned want fluids that work nice in water, while wither skeletons want to complement the withering
     // both need to act as a swasher tutorial though
-    tag(TinkerTags.Fluids.DROWNED_SWASHER).add(Fluids.LAVA, TinkerFluids.powderedSnow.get(), TinkerFluids.moltenGlass.get(), TinkerFluids.moltenObsidian.get());
-    tag(TinkerTags.Fluids.WITHER_SKELETON_SWASHER).add(Fluids.LAVA, TinkerFluids.blazingBlood.get(), TinkerFluids.liquidSoul.get(), TinkerFluids.magma.get());
+    tag(TinkerTags.Fluids.DROWNED_SWASHER).add(FluidIds.LAVA, TinkerFluids.powderedSnow.get().builtInRegistryHolder().key(), TinkerFluids.moltenGlass.get().builtInRegistryHolder().key(), TinkerFluids.moltenObsidian.get().builtInRegistryHolder().key());
+    tag(TinkerTags.Fluids.WITHER_SKELETON_SWASHER).add(FluidIds.LAVA, TinkerFluids.blazingBlood.get().builtInRegistryHolder().key(), TinkerFluids.liquidSoul.get().builtInRegistryHolder().key(), TinkerFluids.magma.get().builtInRegistryHolder().key());
 
     // tag local tags with the chemthrower, do not include forge tags as its on other mods to choose how they want to support IE
     // block effects - mostly mining
@@ -141,7 +141,7 @@ public class FluidTagProvider extends FluidTagsProvider {
       );
     // entity effects - most of these have block effects, but we don't want the clouds triggering mostly
     this.tag(TinkerTags.Fluids.CHEMTHROWER_ENTITY_EFFECTS)
-      .add(TinkerFluids.powderedSnow.get())
+      .add(TinkerFluids.powderedSnow.get().builtInRegistryHolder().key())
       .addTags(
         // common
         Tags.Fluids.MILK, TinkerFluids.blazingBlood.getLocalTag(),
@@ -229,9 +229,9 @@ public class FluidTagProvider extends FluidTagsProvider {
     this.tag(MantleTags.Fluids.SOUP).addTag(TinkerFluids.meatSoup.getTag()).add(TagEntry.optionalTag(TinkerTags.Fluids.SOUP_TOOLTIPS.location()));
 
     // hide upcoming fluids
-    tag(TinkerTags.Fluids.HIDDEN_IN_RECIPE_VIEWERS).add(TinkerFluids.moltenSoulsteel.get());
+    tag(TinkerTags.Fluids.HIDDEN_IN_RECIPE_VIEWERS).add(TinkerFluids.moltenSoulsteel.get().builtInRegistryHolder().key());
     // hide upcoming fluids that require NBT. Can expand this list if other mods report problems
-    tag(TinkerTags.Fluids.HIDE_IN_CREATIVE_TANKS).add(TinkerFluids.potion.get()).addTag(TinkerTags.Fluids.HIDDEN_IN_RECIPE_VIEWERS);
+    tag(TinkerTags.Fluids.HIDE_IN_CREATIVE_TANKS).add(TinkerFluids.potion.get().builtInRegistryHolder().key()).addTag(TinkerTags.Fluids.HIDDEN_IN_RECIPE_VIEWERS);
   }
 
   @Override
@@ -241,12 +241,12 @@ public class FluidTagProvider extends FluidTagsProvider {
 
   /** Adds tags for an unplacable fluid */
   private void fluidTag(FluidObject<?> fluid) {
-    tag(Objects.requireNonNull(fluid.getCommonTag())).add(fluid.get());
+    tag(Objects.requireNonNull(fluid.getCommonTag())).add(fluid.get().builtInRegistryHolder().key());
   }
 
   /** Adds tags for a placable fluid */
   private void fluidTag(FlowingFluidObject<?> fluid) {
-    tag(fluid.getLocalTag()).add(fluid.getStill(), fluid.getFlowing());
+    tag(fluid.getLocalTag()).add(fluid.getStill().builtInRegistryHolder().key(), fluid.getFlowing().builtInRegistryHolder().key());
     TagKey<Fluid> tag = fluid.getCommonTag();
     if (tag != null) {
       tag(tag).addTag(fluid.getLocalTag());

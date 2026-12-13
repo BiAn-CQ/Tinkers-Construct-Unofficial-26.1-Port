@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_manyullyn",
   "description": {
     "color": "#9261CC",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.manyullyn"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:manyullyn"
 }

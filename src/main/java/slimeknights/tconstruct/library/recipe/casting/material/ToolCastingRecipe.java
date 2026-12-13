@@ -1,4 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
+
+import slimeknights.tconstruct.common.recipe.IIndexedRecipe;
 import slimeknights.tconstruct.library.recipe.casting.DisplayCastingRecipe;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -49,7 +51,7 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 /** Recipe for casting a tool using molten metal on either a tool part or a non-tool part (2 materials or 1) */
-public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRecipe<IDisplayableCastingRecipe> {
+public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRecipe<IDisplayableCastingRecipe>, IIndexedRecipe {
   public static final RecordLoadable<ToolCastingRecipe> LOADER = RecordLoadable.create(
     LoadableRecipeSerializer.TYPE.requiredField(), LoadableRecipeSerializer.SERIALIZER.requiredField(),
     ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, CAST_FIELD, ITEM_COST_FIELD,
@@ -62,6 +64,11 @@ public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRe
 
   private final IModifiable result;
   private final CastPurpose castPurpose;
+
+  @Override
+  public void addToRecipeIndex() {
+    CastingRecipeLookup.registerCastable(result);
+  }
   /** List of materials to add after the cast and fluid */
   private final List<MaterialVariantId> extraMaterials;
   /** If true, this recipe's information will be used to also add a fluid part swapping recipe. Mainly useful to disable if there are multiple copies of this recipe (like slimeskulls) */
@@ -76,7 +83,6 @@ public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRe
     super(type, serializer, id, group, cast, itemCost, castPurpose.fluidIndex, allowedMaterials);
     this.result = result;
     this.extraMaterials = extraMaterials;
-    CastingRecipeLookup.registerCastable(result);
     if (castPurpose == CastPurpose.CONSUMED_OFFSET && extraMaterials.isEmpty()) {
       TConstruct.LOG.error("Error creating recipe {}: Cannot use cast purpose of consume offset for a tool casting recipe with no extra materials, subbing in consumed.", id);
       this.castPurpose = CastPurpose.CONSUMED;

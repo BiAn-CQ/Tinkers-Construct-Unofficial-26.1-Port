@@ -48,7 +48,7 @@ public enum SeveringModule implements ModifierModule, ProcessLootModifierHook {
     }
 
     // must have an entity
-    Entity entity = context.getOptionalParameter(LootContextParams.THIS_ENTITY);
+    Entity entity = context.getOptional(LootContextParams.THIS_ENTITY);
     if (entity != null) {
       // ensure no head so far
       if (generatedLoot.stream().noneMatch(stack -> stack.is(ItemTags.SKULLS))) {

@@ -152,10 +152,10 @@ class ToolDefinitionDataTest extends BaseMcTest {
   @Test
   void actions_canPerform() {
     IToolStackView context = mock(IToolStackView.class);
-    assertThat(ToolDefinitionData.EMPTY.getHook(ToolHooks.TOOL_ACTION).canPerformAction(context, ItemAbilities.SHOVEL_FLATTEN)).isFalse();
+    assertThat(ToolDefinitionData.EMPTY.getHook(ToolHooks.TOOL_ACTION).canPerformAction(context, net.neoforged.neoforge.common.ItemAbility.get("shovel_flatten"))).isFalse();
     assertThat(ToolDefinitionData.EMPTY.getHook(ToolHooks.TOOL_ACTION).canPerformAction(context, TinkerToolActions.SWORD_DIG)).isFalse();
-    ToolDefinitionData newData = ToolDefinitionDataBuilder.builder().module(ToolActionsModule.of(ItemAbilities.SHOVEL_FLATTEN)).build();
-    assertThat(newData.getHook(ToolHooks.TOOL_ACTION).canPerformAction(context, ItemAbilities.SHOVEL_FLATTEN)).isTrue();
+    ToolDefinitionData newData = ToolDefinitionDataBuilder.builder().module(ToolActionsModule.of(net.neoforged.neoforge.common.ItemAbility.get("shovel_flatten"))).build();
+    assertThat(newData.getHook(ToolHooks.TOOL_ACTION).canPerformAction(context, net.neoforged.neoforge.common.ItemAbility.get("shovel_flatten"))).isTrue();
     assertThat(newData.getHook(ToolHooks.TOOL_ACTION).canPerformAction(context, TinkerToolActions.SWORD_DIG)).isFalse();
   }
 }

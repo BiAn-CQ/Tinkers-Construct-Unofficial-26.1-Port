@@ -20,7 +20,7 @@ public class ChrysophiliteLootCondition implements LootItemCondition {
   private ChrysophiliteLootCondition() {}
 
   public boolean test(LootContext context) {
-    return context.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof LivingEntity living
+    return context.getOptional(LootContextParams.THIS_ENTITY) instanceof LivingEntity living
            && living.getAttributeValue(TinkerAttributes.CHRYSOPHILITE) >= 1;
   }
 

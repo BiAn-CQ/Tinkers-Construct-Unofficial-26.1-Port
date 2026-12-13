@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.library.tools.helper;
 
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -161,7 +161,7 @@ public class ToolDamageUtil {
   public static boolean damageAnimated(IToolStackView tool, int amount, LivingEntity entity, EquipmentSlot slot, ModifierId cause) {
     ItemStack stack = entity.getItemBySlot(slot);
     if (damage(tool, amount, entity, stack, cause)) {
-      entity.onEquippedItemBroken(stack.getItem(), slot);
+      entity.onEquippedItemBroken(stack, slot);
       return true;
     }
     return false;
@@ -191,7 +191,7 @@ public class ToolDamageUtil {
    */
   public static boolean damageAnimated(IToolStackView tool, int amount, LivingEntity entity, InteractionHand hand, ModifierId cause) {
     if (damage(tool, amount, entity, entity.getItemInHand(hand), cause)) {
-      entity.onEquippedItemBroken(entity.getItemInHand(hand).getItem(), entity.getEquipmentSlotForItem(entity.getItemInHand(hand)));
+      entity.onEquippedItemBroken(entity.getItemInHand(hand), entity.getEquipmentSlotForItem(entity.getItemInHand(hand)));
       // TODO: why don't we fire EventHooks.onPlayerDestroyItem here?
       return true;
     }
@@ -225,7 +225,7 @@ public class ToolDamageUtil {
         ItemStack stack = entity.getItemBySlot(slot);
         if (!stack.isEmpty() && tool.isSameStack(stack)) {
           if (damage(tool, amount, entity, stack, cause)) {
-            entity.onEquippedItemBroken(stack.getItem(), slot);
+            entity.onEquippedItemBroken(stack, slot);
             return true;
           }
           return false;
@@ -265,11 +265,11 @@ public class ToolDamageUtil {
   }
 
   /** Implements {@link net.minecraft.world.item.Item#damageItem(ItemStack, int, LivingEntity, Consumer)} for a modifiable item */
-  public static <T extends LivingEntity> void handleDamageItem(ItemStack stack, int amount, T damager, Consumer<Item> onBroken) {
+  public static <T extends LivingEntity> void handleDamageItem(ItemStack stack, int amount, T damager, Consumer<ItemStack> onBroken) {
     // We basically emulate Itemstack.damageItem here. We always return 0 to skip the handling in ItemStack.
     // If we don't tools ignore our damage logic
     if (stack.isDamageableItem() && ToolDamageUtil.damage(ToolStack.from(stack), amount, damager, stack)) {
-      onBroken.accept(stack.getItem());
+      onBroken.accept(stack);
     }
   }
 

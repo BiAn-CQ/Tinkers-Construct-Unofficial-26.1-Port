@@ -1,7 +1,9 @@
 package slimeknights.tconstruct.common.data.loot;
 
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.EntityTypePredicate;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.predicates.entity.EntityTypePredicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -17,7 +19,6 @@ import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFu
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
 import net.neoforged.neoforge.common.loot.LootTableIdCondition;
 import slimeknights.mantle.loot.AddEntryLootModifier;
@@ -73,9 +74,9 @@ public class GlobalLootModifiersProvider extends GlobalLootModifierProvider {
         EntityTypePredicate.of(registries.lookupOrThrow(Registries.ENTITY_TYPE), TinkerTags.EntityTypes.BACON_PRODUCER))).build())
       .addCondition(new HasModifierLootCondition(ModifierIds.tasty))
       // 25% chance to drop
-      .addFunction(SetItemCountFunction.setCount(UniformGenerator.between(-2, 1)).build())
+      .addFunction(SetItemCountFunction.setCount(ContextIntProviders.between(-2, 1)).build())
       // each looting adds a chance of +1
-      .addFunction(EnchantedCountIncreaseFunction.lootingMultiplier(registries, UniformGenerator.between(0, 1)).build())
+      .addFunction(EnchantedCountIncreaseFunction.lootingMultiplier(registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT), ContextFloatProviders.between(0, 1)).build())
       .build());
 
     // chrysophilite modifier hook
@@ -83,7 +84,7 @@ public class GlobalLootModifiersProvider extends GlobalLootModifierProvider {
       .addCondition(new BlockTagLootCondition(TinkerTags.Blocks.CHRYSOPHILITE_ORES))
       .addCondition(new ContainsItemModifierLootCondition(TinkerIngredients.of(TinkerTags.Items.CHRYSOPHILITE_ORES)).inverted())
       .addCondition(ChrysophiliteLootCondition.INSTANCE)
-      .addFunction(SetItemCountFunction.setCount(UniformGenerator.between(2, 6)).build())
+      .addFunction(SetItemCountFunction.setCount(ContextIntProviders.between(2, 6)).build())
       .addFunction(ChrysophiliteBonusFunction.oreDrops(false).build())
       .addFunction(ApplyExplosionDecay.explosionDecay().build())
       .build());
@@ -112,7 +113,7 @@ public class GlobalLootModifiersProvider extends GlobalLootModifierProvider {
       builder.addCondition(new TagFilledCondition<>(nuggets));
     }
     add("lustrous/" + name, builder.addCondition(new HasModifierLootCondition(ModifierIds.lustrous))
-      .addFunction(SetItemCountFunction.setCount(UniformGenerator.between(2, 4)).build())
+      .addFunction(SetItemCountFunction.setCount(ContextIntProviders.between(2, 4)).build())
       .addFunction(ModifierBonusLootFunction.oreDrops(ModifierIds.lustrous, false).build())
       .addFunction(ApplyExplosionDecay.explosionDecay().build())
       .build());

@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_cinderslime",
   "description": {
     "color": "#B80000",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.cinderslime"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:cinderslime"
 }

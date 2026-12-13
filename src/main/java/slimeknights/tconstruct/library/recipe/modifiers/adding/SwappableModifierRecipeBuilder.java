@@ -52,7 +52,7 @@ public class SwappableModifierRecipeBuilder extends ModifierRecipeBuilder {
     if (inputs.isEmpty()) {
       throw new IllegalStateException("Must have at least 1 input");
     }
-    var advancementId = buildOptionalAdvancement(id, "modifiers");
+    var advancementId = buildOptionalAdvancement(consumer, id, "modifiers");
     saveRecipe(consumer, id, new SwappableModifierRecipe(id, inputs, tools, maxToolSize, result, value, variantFormatter, slots, allowCrystal), advancementId);
   }
 }

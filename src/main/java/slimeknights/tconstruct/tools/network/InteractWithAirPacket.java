@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.network;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,7 +48,7 @@ public enum InteractWithAirPacket implements IThreadsafePacket {
         if (held.is(TinkerTags.Items.INTERACTABLE_LEFT)) {
           InteractionResult result = InteractionHandler.onLeftClickInteraction(player, held, hand);
           if (result.consumesAction()) {
-            player.swing(hand, true);
+            player.swing(hand, SwingAnimation.DEFAULT, true);
           }
         }
       } else {
@@ -55,7 +56,7 @@ public enum InteractWithAirPacket implements IThreadsafePacket {
         if (chestplate.is(TinkerTags.Items.INTERACTABLE_ARMOR) && player.getItemInHand(hand).isEmpty()) {
           InteractionResult result = InteractionHandler.onChestplateUse(player, chestplate, hand);
           if (result.consumesAction()) {
-            player.swing(hand, true);
+            player.swing(hand, SwingAnimation.DEFAULT, true);
           }
         }
       }

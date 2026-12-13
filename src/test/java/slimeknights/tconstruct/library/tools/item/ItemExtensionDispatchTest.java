@@ -3,7 +3,7 @@ package slimeknights.tconstruct.library.tools.item;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ class ItemExtensionDispatchTest extends BaseMcTest {
   @Test
   void enderMaskUsesCurrentGazeHookOnlyForHelmetAndEndermen() {
     Player player = mock(Player.class);
-    EnderMan enderman = mock(EnderMan.class);
+    Enderman enderman = mock(Enderman.class);
     ItemStack helmet = new ItemStack(TinkerTools.travelersGear.get(ArmorSlotType.HELMET));
     assertThat(helmet.isGazeDisguise(player, enderman)).isFalse();
     ItemStackDataUtil.updateTagElement(helmet, ToolStack.TAG_VOLATILE_MOD_DATA,

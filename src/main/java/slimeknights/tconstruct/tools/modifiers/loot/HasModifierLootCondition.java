@@ -23,7 +23,7 @@ public class HasModifierLootCondition implements LootItemCondition {
 
   @Override
   public boolean test(LootContext context) {
-    ItemInstance tool = context.getOptionalParameter(LootContextParams.TOOL);
+    ItemInstance tool = context.getOptional(LootContextParams.TOOL);
     return tool instanceof ItemStack stack && stack.is(TinkerTags.Items.MODIFIABLE) && ModifierUtil.getModifierLevel(stack, modifier) > 0;
   }
 

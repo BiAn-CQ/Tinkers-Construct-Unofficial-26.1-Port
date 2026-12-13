@@ -1,0 +1,221 @@
+{
+  "values": {
+    "tconstruct:greenheart_log": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:stripped_greenheart_log"
+          }
+        },
+        "sound": "minecraft:item.axe.strip",
+        "consume_on_use": false,
+        "item_damage_per_use": 1
+      }
+    },
+    "tconstruct:greenheart_wood": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:stripped_greenheart_wood"
+          }
+        },
+        "sound": "minecraft:item.axe.strip",
+        "consume_on_use": false,
+        "item_damage_per_use": 1
+      }
+    },
+    "tconstruct:skyroot_log": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:stripped_skyroot_log"
+          }
+        },
+        "sound": "minecraft:item.axe.strip",
+        "consume_on_use": false,
+        "item_damage_per_use": 1
+      }
+    },
+    "tconstruct:skyroot_wood": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:stripped_skyroot_wood"
+          }
+        },
+        "sound": "minecraft:item.axe.strip",
+        "consume_on_use": false,
+        "item_damage_per_use": 1
+      }
+    },
+    "tconstruct:bloodshroom_log": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:stripped_bloodshroom_log"
+          }
+        },
+        "sound": "minecraft:item.axe.strip",
+        "consume_on_use": false,
+        "item_damage_per_use": 1
+      }
+    },
+    "tconstruct:bloodshroom_wood": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:stripped_bloodshroom_wood"
+          }
+        },
+        "sound": "minecraft:item.axe.strip",
+        "consume_on_use": false,
+        "item_damage_per_use": 1
+      }
+    },
+    "tconstruct:enderbark_log": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:stripped_enderbark_log"
+          }
+        },
+        "sound": "minecraft:item.axe.strip",
+        "consume_on_use": false,
+        "item_damage_per_use": 1
+      }
+    },
+    "tconstruct:enderbark_wood": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:stripped_enderbark_wood"
+          }
+        },
+        "sound": "minecraft:item.axe.strip",
+        "consume_on_use": false,
+        "item_damage_per_use": 1
+      }
+    },
+    "tconstruct:waxed_copper_platform": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:copper_platform"
+          }
+        },
+        "sound": "minecraft:item.axe.wax_off",
+        "consume_on_use": false,
+        "item_damage_per_use": 1,
+        "particle": "wax_off"
+      }
+    },
+    "tconstruct:waxed_exposed_copper_platform": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:exposed_copper_platform"
+          }
+        },
+        "sound": "minecraft:item.axe.wax_off",
+        "consume_on_use": false,
+        "item_damage_per_use": 1,
+        "particle": "wax_off"
+      }
+    },
+    "tconstruct:exposed_copper_platform": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:copper_platform"
+          }
+        },
+        "sound": "minecraft:item.axe.scrape",
+        "consume_on_use": false,
+        "item_damage_per_use": 1,
+        "particle": "scrape"
+      }
+    },
+    "tconstruct:waxed_weathered_copper_platform": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:weathered_copper_platform"
+          }
+        },
+        "sound": "minecraft:item.axe.wax_off",
+        "consume_on_use": false,
+        "item_damage_per_use": 1,
+        "particle": "wax_off"
+      }
+    },
+    "tconstruct:weathered_copper_platform": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:exposed_copper_platform"
+          }
+        },
+        "sound": "minecraft:item.axe.scrape",
+        "consume_on_use": false,
+        "item_damage_per_use": 1,
+        "particle": "scrape"
+      }
+    },
+    "tconstruct:waxed_oxidized_copper_platform": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:oxidized_copper_platform"
+          }
+        },
+        "sound": "minecraft:item.axe.wax_off",
+        "consume_on_use": false,
+        "item_damage_per_use": 1,
+        "particle": "wax_off"
+      }
+    },
+    "tconstruct:oxidized_copper_platform": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:copy_properties",
+          "source": {
+            "id": "tconstruct:weathered_copper_platform"
+          }
+        },
+        "sound": "minecraft:item.axe.scrape",
+        "consume_on_use": false,
+        "item_damage_per_use": 1,
+        "particle": "scrape"
+      }
+    }
+  }
+}

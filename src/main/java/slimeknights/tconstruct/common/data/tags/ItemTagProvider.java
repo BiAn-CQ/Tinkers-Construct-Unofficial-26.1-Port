@@ -3,13 +3,11 @@ package slimeknights.tconstruct.common.data.tags;
 import slimeknights.tconstruct.library.tools.definition.ArmorSlotType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
-import net.minecraft.data.tags.TagAppender;
 import net.minecraft.data.tags.TagsProvider.TagLookup;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagBuilder;
@@ -22,6 +20,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
+import slimeknights.mantle.data.ItemTagProviderExtension;
 import slimeknights.mantle.datagen.MantleTags;
 import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.mantle.registration.object.FluidObject;
@@ -130,17 +129,16 @@ import static slimeknights.tconstruct.common.TinkerTags.Items.UNSWAPPABLE_TOOLS;
 import static slimeknights.tconstruct.common.TinkerTags.Items.WORN_ARMOR;
 
 @SuppressWarnings({"unchecked", "removal"})
-public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
+public class ItemTagProvider extends ItemTagProviderExtension {
   /** Twlight forest uncrafting table blacklist */
   private static final TagKey<Item> BANNED_UNCRAFTABLE = ItemTags.create(Identifier.fromNamespaceAndPath("twilightforest", "banned_uncraftables"));
   /** Legacy common spear tag, no longer exposed as a NeoForge constant. */
   private static final TagKey<Item> TOOLS_SPEAR = ItemTags.create(commonResource("tools/spear"));
-  private final Function<Identifier,TagAppender<Item,Item>> MAKE_TAG = id -> tag(ItemTags.create(id));
+  private final Function<Identifier,BlockItemTagAppender> MAKE_TAG = id -> tag(ItemTags.create(id));
   private final CompletableFuture<TagLookup<Block>> blockTags;
 
   public ItemTagProvider(PackOutput output, CompletableFuture<Provider> lookupProvider, CompletableFuture<TagLookup<Block>> blockTags) {
-    super(output, Registries.ITEM, lookupProvider,
-      item -> BuiltInRegistries.ITEM.getResourceKey(item).orElseThrow(), TConstruct.MOD_ID);
+    super(output, lookupProvider, blockTags, TConstruct.MOD_ID);
     this.blockTags = blockTags;
   }
 
@@ -187,8 +185,8 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
       Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE,
       Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE);
 
-    TagAppender<Item,Item> slimeballs = this.tag(Tags.Items.SLIME_BALLS);
-    TagAppender<Item,Item> slimeballAmmo = this.tag(TinkerTags.Items.SLIMEBALL_AMMO);
+    BlockItemTagAppender slimeballs = this.tag(Tags.Items.SLIME_BALLS);
+    BlockItemTagAppender slimeballAmmo = this.tag(TinkerTags.Items.SLIMEBALL_AMMO);
     for (SlimeType type : SlimeType.values()) {
       slimeballs.addTag(type.getSlimeballTag());
       slimeballAmmo.addTag(type.getSlimeballTag());
@@ -281,7 +279,7 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
     );
 
     // items to fully hide from JEI
-    TagAppender<Item,Item> hidden = tag(HIDDEN_IN_RECIPE_VIEWERS);
+    BlockItemTagAppender hidden = tag(HIDDEN_IN_RECIPE_VIEWERS);
     hidden.add(
       // internal item for modifiers
       TinkerTools.crystalshotItem.asItem(),
@@ -304,7 +302,7 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
   }
 
   private void addWorld() {
-    TagAppender<Item,Item> heads = this.tag(ItemTags.SKULLS);
+    BlockItemTagAppender heads = this.tag(ItemTags.SKULLS);
     heads.add(Items.PIGLIN_HEAD);
     TinkerWorld.heads.forEach(head -> heads.add(head.asItem()));
 
@@ -317,7 +315,7 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
     this.copy(TinkerTags.Blocks.SLIMY_SAPLINGS, TinkerTags.Items.SLIMY_SAPLINGS);
     this.copy(TinkerTags.Blocks.ENDERBARK_ROOTS, TinkerTags.Items.ENDERBARK_ROOTS);
     this.copy(BlockTags.LEAVES, ItemTags.LEAVES);
-    this.copy(BlockTags.SAPLINGS, ItemTags.SAPLINGS);
+    this.copy(BlockItemTags.SAPLINGS.block(), ItemTags.SAPLINGS);
 
     this.copy(Tags.Blocks.ORES, Tags.Items.ORES);
     this.copy(Tags.Blocks.ORE_RATES_SINGULAR, Tags.Items.ORE_RATES_SINGULAR);
@@ -343,7 +341,7 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
     this.copy(TinkerWorld.enderbark.getLogBlockTag(), TinkerWorld.enderbark.getLogItemTag());
     this.copy(BlockTags.LOGS, ItemTags.LOGS);
     // no burnable woods presently
-    //this.copy(BlockTags.LOGS_THAT_BURN, ItemTags.LOGS_THAT_BURN);
+    //this.copy(BlockItemTags.LOGS_THAT_BURN.block(), ItemTags.LOGS_THAT_BURN);
     // doors
     this.copy(BlockTags.WOODEN_FENCES, ItemTags.WOODEN_FENCES);
     this.copy(BlockTags.FENCE_GATES, ItemTags.FENCE_GATES);
@@ -417,7 +415,7 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
 
     // care about order for armor in the book
     tag(BASIC_ARMOR);
-    TagAppender<Item,Item> bookArmor = tag(PUNY_ARMOR);
+    BlockItemTagAppender bookArmor = tag(PUNY_ARMOR);
     for (ArmorSlotType slotType : slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial.ARMOR_TYPES) {
       bookArmor.add(TinkerTools.travelersGear.get(slotType));
     }
@@ -522,7 +520,7 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
     // tag for the part chest items
     this.tag(TinkerTags.Items.CHEST_PARTS).addTag(TinkerTags.Items.TOOL_PARTS).add(TinkerSmeltery.dummyPlating.values().toArray(new Item[0]));
 
-    TagAppender<Item,Item> slimySeeds = this.tag(TinkerTags.Items.SLIMY_SEEDS);
+    BlockItemTagAppender slimySeeds = this.tag(TinkerTags.Items.SLIMY_SEEDS);
     TinkerWorld.slimeGrassSeeds.values().forEach(slimySeeds::add);
 
     // contains any ground stones
@@ -536,10 +534,10 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
     this.tag(TinkerTags.Items.FIREBALLS).add(Items.FIRE_CHARGE);
     this.tag(TinkerTags.Items.TOOL_INVENTORY_BLACKLIST)
         .add(Items.BUNDLE, Items.SHULKER_BOX,
-             Items.WHITE_SHULKER_BOX, Items.ORANGE_SHULKER_BOX, Items.MAGENTA_SHULKER_BOX, Items.LIGHT_BLUE_SHULKER_BOX,
-             Items.YELLOW_SHULKER_BOX, Items.LIME_SHULKER_BOX, Items.PINK_SHULKER_BOX, Items.GRAY_SHULKER_BOX,
-             Items.LIGHT_GRAY_SHULKER_BOX, Items.CYAN_SHULKER_BOX, Items.PURPLE_SHULKER_BOX, Items.BLUE_SHULKER_BOX,
-             Items.BROWN_SHULKER_BOX, Items.GREEN_SHULKER_BOX, Items.RED_SHULKER_BOX, Items.BLACK_SHULKER_BOX);
+             Items.DYED_SHULKER_BOX.pick(DyeColor.WHITE), Items.DYED_SHULKER_BOX.pick(DyeColor.ORANGE), Items.DYED_SHULKER_BOX.pick(DyeColor.MAGENTA), Items.DYED_SHULKER_BOX.pick(DyeColor.LIGHT_BLUE),
+             Items.DYED_SHULKER_BOX.pick(DyeColor.YELLOW), Items.DYED_SHULKER_BOX.pick(DyeColor.LIME), Items.DYED_SHULKER_BOX.pick(DyeColor.PINK), Items.DYED_SHULKER_BOX.pick(DyeColor.GRAY),
+             Items.DYED_SHULKER_BOX.pick(DyeColor.LIGHT_GRAY), Items.DYED_SHULKER_BOX.pick(DyeColor.CYAN), Items.DYED_SHULKER_BOX.pick(DyeColor.PURPLE), Items.DYED_SHULKER_BOX.pick(DyeColor.BLUE),
+             Items.DYED_SHULKER_BOX.pick(DyeColor.BROWN), Items.DYED_SHULKER_BOX.pick(DyeColor.GREEN), Items.DYED_SHULKER_BOX.pick(DyeColor.RED), Items.DYED_SHULKER_BOX.pick(DyeColor.BLACK));
     this.tag(TinkerTags.Items.THROWABLE)
       .add(Items.SNOWBALL, Items.EGG, Items.ENDER_PEARL, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.EXPERIENCE_BOTTLE, Items.ENDER_EYE, Items.FIREWORK_ROCKET)
       .add(TinkerGadgets.efln.get(), TinkerGadgets.flintShuriken.get(), TinkerGadgets.quartzShuriken.get(), TinkerGadgets.glowBall.get())
@@ -625,11 +623,11 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
     this.tag(TinkerTags.Items.FOUNDRY_DEBUG).addTag(TinkerTags.Items.GENERAL_STRUCTURE_DEBUG).addTag(TinkerTags.Items.FOUNDRY);
 
     // tag each type of cast
-    TagAppender<Item,Item> goldCasts = this.tag(TinkerTags.Items.GOLD_CASTS);
-    TagAppender<Item,Item> sandCasts = this.tag(TinkerTags.Items.SAND_CASTS);
-    TagAppender<Item,Item> redSandCasts = this.tag(TinkerTags.Items.RED_SAND_CASTS);
-    TagAppender<Item,Item> singleUseCasts = this.tag(TinkerTags.Items.SINGLE_USE_CASTS);
-    TagAppender<Item,Item> multiUseCasts = this.tag(TinkerTags.Items.MULTI_USE_CASTS);
+    BlockItemTagAppender goldCasts = this.tag(TinkerTags.Items.GOLD_CASTS);
+    BlockItemTagAppender sandCasts = this.tag(TinkerTags.Items.SAND_CASTS);
+    BlockItemTagAppender redSandCasts = this.tag(TinkerTags.Items.RED_SAND_CASTS);
+    BlockItemTagAppender singleUseCasts = this.tag(TinkerTags.Items.SINGLE_USE_CASTS);
+    BlockItemTagAppender multiUseCasts = this.tag(TinkerTags.Items.MULTI_USE_CASTS);
     Consumer<CastItemObject> addCast = cast -> {
       // tag based on material
       goldCasts.add(cast.get());
@@ -775,6 +773,7 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
   }
 
   /** Copies block tag entries to the item registry, replacing the removed ItemTagsProvider helper. */
+  @Override
   protected void copy(TagKey<Block> blockTag, TagKey<Item> itemTag) {
     TagBuilder source = blockTags.join().apply(blockTag)
       .orElseThrow(() -> new IllegalStateException("Missing block tag " + blockTag.location()));

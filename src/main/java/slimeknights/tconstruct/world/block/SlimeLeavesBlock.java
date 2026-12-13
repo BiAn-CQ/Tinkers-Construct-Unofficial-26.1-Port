@@ -1,32 +1,23 @@
 package slimeknights.tconstruct.world.block;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.common.TinkerTags;
 
 public class SlimeLeavesBlock extends LeavesBlock {
-  public static final MapCodec<SlimeLeavesBlock> CODEC = BlockBehaviour.simpleCodec(properties -> new SlimeLeavesBlock(properties, FoliageType.EARTH));
-
   @Getter
   private final FoliageType foliageType;
   public SlimeLeavesBlock(Properties properties, FoliageType foliageType) {
-    super(0.05f, properties);
+    super(AmbientLeavesBlockSoundPlayer.noAmbientSound(), properties);
     this.foliageType = foliageType;
-  }
-
-  @Override
-  public MapCodec<? extends LeavesBlock> codec() {
-    return CODEC;
   }
 
   @Override
@@ -60,11 +51,6 @@ public class SlimeLeavesBlock extends LeavesBlock {
   @Override
   public BlockState getStateForPlacement(BlockPlaceContext context) {
     return updateDistance(this.defaultBlockState().setValue(PERSISTENT, Boolean.TRUE), context.getLevel(), context.getClickedPos());
-  }
-
-  @Override
-  protected void spawnFallingLeavesParticle(Level level, BlockPos pos, RandomSource random) {
-    // Slime foliage intentionally has no vanilla falling-leaf particle.
   }
 
 // TODO: needed?

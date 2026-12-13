@@ -51,7 +51,7 @@ public class EntityMeltingRecipeBuilder extends AbstractRecipeBuilder<EntityMelt
 
   @Override
   public void save(RecipeOutput consumer, Identifier id) {
-    var advancementId = this.buildOptionalAdvancement(id, "entity_melting");
+    var advancementId = this.buildOptionalAdvancement(consumer, id, "entity_melting");
     saveRecipe(consumer, id, new EntityMeltingRecipe(id, ingredient, output, damage), advancementId);
   }
 }

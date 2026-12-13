@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_cobalt",
   "description": {
     "color": "#2376DD",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.cobalt"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:cobalt"
 }

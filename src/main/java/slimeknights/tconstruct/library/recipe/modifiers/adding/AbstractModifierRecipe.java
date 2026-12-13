@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import slimeknights.tconstruct.common.recipe.IIndexedRecipe;
+
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -49,7 +51,7 @@ import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayMo
 import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayModifierRecipe.withModifiers;
 
 /** Shared logic between modifier and incremental modifier recipes */
-public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, IDisplayModifierRecipe {
+public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, IDisplayModifierRecipe, IIndexedRecipe {
   /** Error for when the tool has does not have enough existing levels of this modifier, has a single parameter, modifier with level */
   protected static final String KEY_MIN_LEVEL = TConstruct.makeTranslationKey("recipe", "modifier.min_level");
   protected static final String KEY_MIN_LEVEL_TRAITS = KEY_MIN_LEVEL + ".traits";
@@ -115,6 +117,10 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     this.slots = slots;
     this.allowCrystal = allowCrystal;
     this.checkTraitLevel = checkTraitLevel;
+  }
+
+  @Override
+  public void addToRecipeIndex() {
     ModifierRecipeLookup.addRecipeModifier(SlotCount.type(slots), this.result);
   }
 

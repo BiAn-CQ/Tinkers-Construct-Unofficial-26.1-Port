@@ -46,7 +46,7 @@ public class OverslimeModifierRecipeBuilder extends AbstractRecipeBuilder<Oversl
     if (ingredient == TinkerIngredients.EMPTY) {
       throw new IllegalStateException("Empty ingredient not allowed");
     }
-    var advancementId = buildOptionalAdvancement(id, "modifiers");
+    var advancementId = buildOptionalAdvancement(consumer, id, "modifiers");
     saveRecipe(consumer, id, new OverslimeModifierRecipe(id, tools, ingredient, restoreAmount), advancementId);
   }
 
@@ -55,7 +55,7 @@ public class OverslimeModifierRecipeBuilder extends AbstractRecipeBuilder<Oversl
     if (ingredient == TinkerIngredients.EMPTY) {
       throw new IllegalStateException("Empty ingredient not allowed");
     }
-    var advancementId = buildOptionalAdvancement(id, "modifiers");
+    var advancementId = buildOptionalAdvancement(consumer, id, "modifiers");
     saveRecipe(consumer, id, new OverslimeCraftingTableRecipe(id, tools, ingredient, restoreAmount), advancementId);
     return this;
   }

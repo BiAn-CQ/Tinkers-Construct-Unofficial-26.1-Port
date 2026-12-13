@@ -85,7 +85,7 @@ public class MaterialFluidRecipeBuilder extends AbstractRecipeBuilder<MaterialFl
     if (this.temperature < 0) {
       throw new IllegalStateException("Temperature is too low, must be at least 0");
     }
-    var advancementId = this.buildOptionalAdvancement(id, "materials");
+    var advancementId = this.buildOptionalAdvancement(consumer, id, "materials");
     saveRecipe(consumer, id, new MaterialFluidRecipe(id, fluid, temperature, inputId, outputId), advancementId);
   }
 }

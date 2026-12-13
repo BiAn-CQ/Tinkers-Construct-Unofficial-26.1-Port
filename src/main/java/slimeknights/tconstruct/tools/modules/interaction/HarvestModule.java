@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -267,10 +268,10 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
         // animations
         if (player != null) {
           if (didHarvest) {
-            player.swing(context.getHand());
+            player.swing(context.getHand(), SwingAnimation.DEFAULT, false);
           }
           if (broken) {
-            player.onEquippedItemBroken(context.getItemInHand().getItem(), player.getEquipmentSlotForItem(context.getItemInHand()));
+            player.onEquippedItemBroken(context.getItemInHand(), player.getEquipmentSlotForItem(context.getItemInHand()));
           }
         }
       }

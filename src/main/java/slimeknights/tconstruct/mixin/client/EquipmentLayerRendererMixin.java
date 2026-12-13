@@ -92,8 +92,7 @@ public abstract class EquipmentLayerRendererMixin {
         OverlayTexture.NO_OVERLAY,
         color,
         null,
-        outlineColor,
-        null
+        outlineColor
       );
     }
 

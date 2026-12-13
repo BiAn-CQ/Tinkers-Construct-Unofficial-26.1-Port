@@ -1,10 +1,10 @@
 package slimeknights.tconstruct.common.data;
 
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.data.DataProvider;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.resources.Identifier;
@@ -15,15 +15,13 @@ import slimeknights.mantle.recipe.data.IRecipeHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.utils.ResourceId;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.function.BiFunction;
 
 /**
  * Shared logic for each module's recipe provider
  */
 public abstract class BaseRecipeProvider extends RecipeProvider implements IRecipeHelper {
-  public BaseRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-    super(registries, output);
+  public BaseRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+    super(recipes, advancements, TConstruct.MOD_ID);
     TConstruct.sealTinkersClass(this, "BaseRecipeProvider", "BaseRecipeProvider is trivial to recreate and directly extending can lead to addon recipes polluting our namespace.");
   }
 
@@ -34,27 +32,6 @@ public abstract class BaseRecipeProvider extends RecipeProvider implements IReci
 
   /** Builds recipes through the native 1.21 recipe sink. */
   protected abstract void buildTinkersRecipes(RecipeOutput output);
-
-  /** Registry context supplied by the native 1.21 recipe provider. */
-  protected final HolderLookup.Provider registries() {
-    return registries;
-  }
-
-  /** Creates the 26.1 data-provider runner used to supply the registry and recipe sinks. */
-  public static DataProvider runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries,
-                                    String name, BiFunction<HolderLookup.Provider,RecipeOutput,? extends BaseRecipeProvider> factory) {
-    return new RecipeProvider.Runner(output, registries) {
-      @Override
-      protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput recipeOutput) {
-        return factory.apply(registries, recipeOutput);
-      }
-
-      @Override
-      public String getName() {
-        return "Tinkers' Construct " + name;
-      }
-    };
-  }
 
   /** Resolves the visibility conflict between the native provider and Mantle's recipe helper. */
   @Override

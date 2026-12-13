@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.material;
 
+import slimeknights.tconstruct.common.recipe.IIndexedRecipe;
+
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
 import lombok.Getter;
@@ -29,7 +31,7 @@ import java.util.List;
 /**
  * Recipe to get the material from an ingredient
  */
-public class MaterialRecipe implements ICustomOutputRecipe<ISingleStackContainer>, IMaterialValue, IDisplayMaterialRecipe {
+public class MaterialRecipe implements ICustomOutputRecipe<ISingleStackContainer>, IMaterialValue, IDisplayMaterialRecipe, IIndexedRecipe {
   /** Empty material instance for the cache */
   @SuppressWarnings("removal")
   public static final MaterialRecipe EMPTY = new MaterialRecipe(Identifier.parse("missingno"), "", TinkerIngredients.EMPTY, 0, 0, IMaterial.UNKNOWN_ID, ItemOutput.EMPTY);
@@ -80,8 +82,10 @@ public class MaterialRecipe implements ICustomOutputRecipe<ISingleStackContainer
     this.material = MaterialVariant.of(materialId);
     // ignore leftover if the value is 1, its useless to us
     this.leftover = value > 1 ? leftover : ItemOutput.EMPTY;
+  }
 
-    // save recipe into the cache
+  @Override
+  public void addToRecipeIndex() {
     MaterialRecipeCache.registerRecipe(this);
   }
 

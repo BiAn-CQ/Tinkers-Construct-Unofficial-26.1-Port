@@ -106,7 +106,7 @@ public class MultilevelIncrementalModifierRecipeBuilder extends AbstractMultilev
     if (levels.isEmpty()) {
       throw new IllegalStateException("Must have at least 1 level");
     }
-    var advancementId = buildOptionalAdvancement(id, "modifiers");
+    var advancementId = buildOptionalAdvancement(consumer, id, "modifiers");
     saveRecipe(consumer, id, new MultilevelIncrementalModifierRecipe(id, input, amountPerItem, neededPerLevel, tools, maxToolSize, result, leftover, allowCrystal, levels, checkTraitLevel), advancementId);
   }
 }

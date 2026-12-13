@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tools.modifiers.loot;
 
+import net.minecraft.core.Holder;
+import java.util.Optional;
+import slimeknights.mantle.data.MantleCodecs;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 
 import com.google.common.collect.ImmutableSet;
@@ -20,7 +23,7 @@ import java.util.Set;
 
 /** Loot modifier to boost drops based on teh chrysophilite amount */
 public class ChrysophiliteBonusFunction extends LootItemConditionalFunction {
-  public static final MapCodec<ChrysophiliteBonusFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> commonFields(instance).and(instance.group(
+  public static final MapCodec<ChrysophiliteBonusFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(MantleCodecs.LOOT_CONDITION.forGetter(function -> function.condition)).and(instance.group(
     BonusFormula.CODEC.forGetter(function -> function.formula),
     com.mojang.serialization.Codec.BOOL.optionalFieldOf("include_base", true).forGetter(function -> function.includeBase)
   )).apply(instance, ChrysophiliteBonusFunction::new));
@@ -29,7 +32,7 @@ public class ChrysophiliteBonusFunction extends LootItemConditionalFunction {
   private final BonusFormula formula;
   /** If true, the includes the helmet in the level, if false level is just gold pieces */
   private final boolean includeBase;
-  protected ChrysophiliteBonusFunction(List<LootItemCondition> conditions, BonusFormula formula, boolean includeBase) {
+  protected ChrysophiliteBonusFunction(Optional<Holder<LootItemCondition>> conditions, BonusFormula formula, boolean includeBase) {
     super(conditions);
     this.formula = formula;
     this.includeBase = includeBase;
@@ -56,7 +59,7 @@ public class ChrysophiliteBonusFunction extends LootItemConditionalFunction {
   }
 
   protected ItemStack run(ItemStack stack, LootContext context) {
-    if (context.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof LivingEntity entity) {
+    if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof LivingEntity entity) {
       int level = (int) entity.getAttributeValue(TinkerAttributes.CHRYSOPHILITE);
       if (!includeBase) {
         level--;

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "tconstruct:gadgets/armor_stands/bloodshroom"
+        "recipes": "tconstruct:gadgets/armor_stands/bloodshroom"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

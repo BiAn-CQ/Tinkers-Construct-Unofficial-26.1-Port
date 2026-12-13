@@ -103,8 +103,8 @@ public class FancyItemFrameRendererCompat extends ItemFrameRenderer<FancyItemFra
     poseStack.translate(direction.getStepX() * 0.46875, direction.getStepY() * 0.46875, direction.getStepZ() * 0.46875);
     float xRot = direction.getAxis().isHorizontal() ? 0 : -90 * direction.getAxisDirection().getStep();
     float yRot = direction.getAxis().isHorizontal() ? 180 - direction.toYRot() : 180;
-    poseStack.mulPose(Axis.XP.rotationDegrees(xRot));
-    poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
+    poseStack.rotate(Axis.XP.rotationDegrees(xRot));
+    poseStack.rotate(Axis.YP.rotationDegrees(yRot));
 
     if (!state.frameModel.isEmpty()) {
       poseStack.pushPose();
@@ -119,15 +119,15 @@ public class FancyItemFrameRendererCompat extends ItemFrameRenderer<FancyItemFra
       boolean fullBright = fancyState.frameType == FrameType.MANYULLYN;
       if (state.mapId != null) {
         int rotation = fancyState.frameType.hasMoreRotations() ? state.rotation % 4 * 4 : state.rotation % 4 * 2;
-        poseStack.mulPose(Axis.ZP.rotationDegrees(rotation * 360.0f / (fancyState.frameType.hasMoreRotations() ? 16 : 8)));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180));
+        poseStack.rotate(Axis.ZP.rotationDegrees(rotation * 360.0f / (fancyState.frameType.hasMoreRotations() ? 16 : 8)));
+        poseStack.rotate(Axis.ZP.rotationDegrees(180));
         poseStack.scale(0.0078125f, 0.0078125f, 0.0078125f);
         poseStack.translate(-64, -64, -1);
         int light = fullBright ? 15728850 : state.lightCoords;
         Minecraft.getInstance().getMapRenderer().render(state.mapRenderState, poseStack, submitNodeCollector, true, light);
       } else if (!state.item.isEmpty()) {
         float divisor = fancyState.frameType.hasMoreRotations() ? 16 : 8;
-        poseStack.mulPose(Axis.ZP.rotationDegrees(state.rotation * 360.0f / divisor));
+        poseStack.rotate(Axis.ZP.rotationDegrees(state.rotation * 360.0f / divisor));
         float scale = fancyState.frameType == FrameType.CLEAR ? 0.75f : 0.5f;
         poseStack.scale(scale, scale, scale);
         state.item.submit(poseStack, submitNodeCollector, fullBright ? 15728880 : state.lightCoords,

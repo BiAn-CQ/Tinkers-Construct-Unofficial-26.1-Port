@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_enderslime",
   "description": {
     "color": "#AF4CF6",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.enderslime"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:enderslime"
 }

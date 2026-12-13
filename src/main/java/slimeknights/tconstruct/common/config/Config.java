@@ -423,7 +423,7 @@ public class Config {
 
   /** Registers any relevant listeners for config */
   public static void init(ModContainer container) {
-    container.registerConfig(ModConfig.Type.COMMON, Config.commonSpec);
+    container.registerConfig(ModConfig.Type.LOCAL, Config.commonSpec, "tconstruct-common.toml");
     container.registerConfig(ModConfig.Type.CLIENT, Config.clientSpec);
     NeoForge.EVENT_BUS.addListener(Config::addShieldProtectionAttributes);
   }

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import slimeknights.tconstruct.common.recipe.IIndexedRecipe;
+
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
 import lombok.Getter;
@@ -38,7 +40,7 @@ import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayMo
 /**
  * Recipe to add overslime to a tool
  */
-public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayModifierRecipe {
+public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayModifierRecipe, IIndexedRecipe {
   private static final RecipeResult<LazyToolStack> AT_CAPACITY = RecipeResult.failure(TConstruct.makeTranslationKey("recipe", "overslime.at_capacity"));
   private static final String KEY_AMOUNT = TConstruct.makeTranslationKey("recipe", "modifier.amount");
   public static final RecordLoadable<OverslimeModifierRecipe> LOADER = RecordLoadable.create(
@@ -64,6 +66,10 @@ public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayMo
     this.tools = tools;
     this.ingredient = ingredient;
     this.restoreAmount = restoreAmount;
+  }
+
+  @Override
+  public void addToRecipeIndex() {
     ModifierRecipeLookup.addRecipeModifier(null, TinkerModifiers.overslime);
   }
 

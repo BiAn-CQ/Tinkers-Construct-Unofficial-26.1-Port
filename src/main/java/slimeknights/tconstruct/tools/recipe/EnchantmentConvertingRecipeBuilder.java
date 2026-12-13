@@ -50,7 +50,7 @@ public class EnchantmentConvertingRecipeBuilder extends AbstractSizedIngredientR
     if (inputs.isEmpty()) {
       throw new IllegalStateException("Must have at least one input");
     }
-    var advancementId = buildOptionalAdvancement(id, "modifiers");
+    var advancementId = buildOptionalAdvancement(consumer, id, "modifiers");
     saveRecipe(consumer, id, new EnchantmentConvertingRecipe(id, name, inputs, matchBook, returnInput, modifierPredicate), advancementId);
   }
 }

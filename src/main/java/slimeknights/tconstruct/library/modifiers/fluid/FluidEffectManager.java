@@ -56,8 +56,8 @@ public class FluidEffectManager extends TinkerJsonResourceReloadListener {
 
   /** Condition context for recipe loading */
   private IContext conditionContext = IContext.EMPTY;
-  private RegistryAccess registryAccess;
   private RegistryOps.RegistryInfoLookup registryLookup;
+  private RegistryAccess registryAccess;
 
   private FluidEffectManager() {
     super(JsonHelper.DEFAULT_GSON, FOLDER);
@@ -73,8 +73,8 @@ public class FluidEffectManager extends TinkerJsonResourceReloadListener {
   private void addDataPackListeners(final AddServerReloadListenersEvent event) {
     event.addListener(TConstruct.getResource("fluid_effects"), this);
     conditionContext = event.getConditionContext();
-    registryAccess = event.getRegistryAccess();
     registryLookup = RegistryOps.create(JsonOps.INSTANCE, event.getServerResources().getRegistryLookup()).lookupProvider;
+    registryAccess = event.getServerResources().fullRegistries().lookup() instanceof RegistryAccess access ? access : null;
   }
 
   /** Creates context for modifier parsing */
@@ -98,11 +98,11 @@ public class FluidEffectManager extends TinkerJsonResourceReloadListener {
           continue;
         }
         TypedMapBuilder context = contextBuilder(key).put(ContextKey.CONDITION_CONTEXT, conditionContext);
-        if (registryAccess != null) {
-          context.put(TinkerContextKeys.REGISTRY_ACCESS, registryAccess);
-        }
         if (registryLookup != null) {
           context.put(ContextKey.REGISTRY_LOOKUP, registryLookup);
+        }
+        if (registryAccess != null) {
+          context.put(TinkerContextKeys.REGISTRY_ACCESS, registryAccess);
         }
         fluids.add(new FluidEffects.Entry(key, FluidEffects.LOADABLE.deserialize(json, context.build())));
       } catch (JsonSyntaxException e) {

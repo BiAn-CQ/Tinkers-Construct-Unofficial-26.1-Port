@@ -188,7 +188,7 @@ public class PotionCastingRecipeBuilder extends AbstractRecipeBuilder<PotionCast
     if (this.coolingTime < 0) {
       throw new IllegalStateException("Cooling time is too low, must be at least 0");
     }
-    var advancementId = this.buildOptionalAdvancement(id, "casting");
+    var advancementId = this.buildOptionalAdvancement(consumer, id, "casting");
     if (modifier != null) {
       PotionCastingRecipe recipe = clearing
         ? new TipClearingCastingRecipe(recipeType, recipeSerializer, id, group, bottle, fluid, coolingTime, modifier)

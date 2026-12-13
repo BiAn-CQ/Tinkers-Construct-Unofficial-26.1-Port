@@ -324,7 +324,7 @@ public final class NativeTinkerBlockStateModel {
         Map<Direction,CuboidFace> faces = new EnumMap<>(Direction.class);
         element.faces().forEach((direction, face) -> faces.put(direction, faceMapper.apply(face)));
         result.add(new CuboidModelElement(
-          element.from(), element.to(), faces, element.rotation(), element.shade(), element.lightEmission(), element.faceData()
+          element.from(), element.to(), faces, element.rotation(), element.shadeDirectionOverride(), element.lightEmission(), element.faceData()
         ));
       }
       return result;
@@ -481,7 +481,7 @@ public final class NativeTinkerBlockStateModel {
       fluidUvs(from, to, direction, face.rotation(), face.flowing() ? 0.5f : 1f),
       quadrant(face.rotation()), data, new MutableObject<>()
     )));
-    return new CuboidModelElement(from, to, bakedFaces, null, false, 0, data);
+    return new CuboidModelElement(from, to, bakedFaces, null, null, 0, data);
   }
 
   private static CuboidFace.UVs fluidUvs(Vector3fc from, Vector3fc to, Direction side, int rotation, float scale) {
@@ -624,7 +624,7 @@ public final class NativeTinkerBlockStateModel {
         }
         ExtraFaceData elementData = fluidElement ? fluidData : colorData.applyTo(element.faceData());
         elements.add(new CuboidModelElement(
-          element.from(), element.to(), faces, element.rotation(), element.shade(), element.lightEmission(), elementData
+          element.from(), element.to(), faces, element.rotation(), element.shadeDirectionOverride(), element.lightEmission(), elementData
         ));
       }
       return bake(elements, replacements);

@@ -22,7 +22,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -166,7 +166,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
     if (!level.isClientSide() && size > 1 && this.isDeadOrDying()) {
       Component name = this.getCustomName();
       boolean noAi = this.isNoAi();
-      boolean invulnerable = this.isInvulnerable();
+      boolean invulnerable = this.isPermanentlyInvulnerable();
       float offset = size / 4.0F;
       int newSize = size / 2;
       int count = 2 + this.getRandom().nextInt(3);
@@ -190,7 +190,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
         }
         slime.setCustomName(name);
         slime.setNoAi(noAi);
-        slime.setInvulnerable(invulnerable);
+        slime.setPermanentlyInvulnerable(invulnerable);
         slime.setSize(newSize, true);
         if (metal) {
           slime.setMetal(metal);

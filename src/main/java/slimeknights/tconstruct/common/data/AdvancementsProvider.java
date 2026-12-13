@@ -4,18 +4,18 @@ import com.google.common.collect.Sets;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.AdvancementRequirements.Strategy;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger;
-import net.minecraft.advancements.criterion.LocationPredicate;
-import net.minecraft.advancements.criterion.MinMaxBounds;
-import net.minecraft.advancements.criterion.PlayerInteractTrigger;
-import net.minecraft.advancements.criterion.PlayerTrigger;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.triggers.ItemUsedOnLocationTrigger;
+import net.minecraft.advancements.predicates.LocationPredicate;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.triggers.PlayerInteractTrigger;
+import net.minecraft.advancements.triggers.PlayerTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Holder;
@@ -33,6 +33,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import slimeknights.tconstruct.library.tools.definition.ArmorSlotType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -219,7 +220,7 @@ public class AdvancementsProvider extends GenericDataProvider {
     AdvancementHolder punySmelting = builder(TinkerCommons.punySmelting, resource("smeltery/puny_smelting"), materialsAndYou, AdvancementType.TASK, builder ->
       builder.addCriterion("crafted_book", hasItem(TinkerCommons.punySmelting)));
     AdvancementHolder melter = builder(TinkerSmeltery.searedMelter, resource("smeltery/melter"), punySmelting, AdvancementType.TASK, builder -> {
-      Consumer<Block> with = block -> builder.addCriterion(BuiltInRegistries.BLOCK.getKey(block).getPath(), ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(block));
+      Consumer<Block> with = block -> builder.addCriterion(BuiltInRegistries.BLOCK.getKey(block).getPath(), ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(registries.lookupOrThrow(Registries.BLOCK), block));
       with.accept(TinkerSmeltery.searedMelter.get());
       with.accept(TinkerSmeltery.searedTable.get());
       with.accept(TinkerSmeltery.searedBasin.get());
@@ -371,7 +372,7 @@ public class AdvancementsProvider extends GenericDataProvider {
     builder(TinkerCommons.encyclopedia, resource("foundry/encyclopedia"), fantasticFoundry, AdvancementType.GOAL, builder ->
       builder.addCriterion("crafted_book", hasItem(TinkerCommons.encyclopedia)));
     AdvancementHolder alloyer = builder(TinkerSmeltery.scorchedAlloyer, resource("foundry/alloyer"), fantasticFoundry, AdvancementType.TASK, builder -> {
-      Consumer<Block> with = block -> builder.addCriterion(BuiltInRegistries.BLOCK.getKey(block).getPath(), ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(block));
+      Consumer<Block> with = block -> builder.addCriterion(BuiltInRegistries.BLOCK.getKey(block).getPath(), ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(registries.lookupOrThrow(Registries.BLOCK), block));
       with.accept(TinkerSmeltery.scorchedAlloyer.get());
       with.accept(TinkerSmeltery.scorchedFaucet.get());
       with.accept(TinkerSmeltery.scorchedTable.get());
@@ -429,7 +430,7 @@ public class AdvancementsProvider extends GenericDataProvider {
       builder.addCriterion("used_pack", PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
         ItemPredicate.Builder.item().of(registries.lookupOrThrow(Registries.ITEM), TinkerGadgets.piggyBackpack),
         Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(
-          registries.lookupOrThrow(Registries.ENTITY_TYPE), EntityType.PIG))))));
+          registries.lookupOrThrow(Registries.ENTITY_TYPE), EntityTypes.PIG))))));
     AdvancementHolder slimesuit = builder(new MaterialIdNBT(List.of(MaterialIds.bone, MaterialIds.skyslime)).updateStack(new ItemStack(TinkerTools.slimesuit.get(ArmorSlotType.CHESTPLATE))), resource("world/slimesuit"), skyslimeIsland, AdvancementType.GOAL, builder ->
       TinkerTools.slimesuit.forEach((type, armor) -> builder.addCriterion("crafted_" + type.getName(), hasItem(armor))));
     builder(new MaterialIdNBT(List.of(MaterialIds.glass, MaterialIds.enderslime)).updateStack(new ItemStack(TinkerTools.slimesuit.get(ArmorSlotType.HELMET))),
@@ -474,7 +475,7 @@ public class AdvancementsProvider extends GenericDataProvider {
     // internal advancements
     hiddenBuilder(resource("internal/starting_book"), ConfigEnabledCondition.SPAWN_WITH_BOOK, builder -> {
       builder.addCriterion("tick", PlayerTrigger.TriggerInstance.tick());
-      builder.rewards(AdvancementRewards.Builder.loot(ResourceKey.create(Registries.LOOT_TABLE, TConstruct.getResource("gameplay/starting_book"))));
+      builder.rewards(AdvancementRewards.Builder.loot(registries.lookupOrThrow(Registries.LOOT_TABLE).getOrThrow(ResourceKey.create(Registries.LOOT_TABLE, TConstruct.getResource("gameplay/starting_book")))));
     });
   }
 
@@ -488,19 +489,7 @@ public class AdvancementsProvider extends GenericDataProvider {
 
   /** Creates a criterion requiring the player to be inside the given structure. */
   private Criterion<?> locatedInStructure(ResourceKey<Structure> structure) {
-    // The RegistrySetBuilder lookup uses a patched owner during server
-    // datagen. Advancement serialization asks the combined lookup for another
-    // owner instance, so a normal reference fails HolderSet's identity check
-    // even though the generated structure exists. This reference carries only
-    // the registry key; the saved advancement is resolved against the real
-    // structure registry when the data pack loads.
-    HolderOwner<Structure> serializationOwner = new HolderOwner<>() {
-      @Override
-      public boolean canSerializeIn(HolderOwner<Structure> owner) {
-        return true;
-      }
-    };
-    Holder<Structure> holder = Holder.Reference.createStandAlone(serializationOwner, structure);
+    Holder<Structure> holder = registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(structure);
     return PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(holder));
   }
 
@@ -731,13 +720,18 @@ public class AdvancementsProvider extends GenericDataProvider {
 
   /** Final advancement builder accepting the native 26.1 display template type. */
   protected AdvancementHolder builder(ItemStackTemplate display, Identifier name, @Nullable Identifier background, AdvancementType frame, Consumer<Advancement.Builder> consumer) {
-    Advancement.Builder builder = Advancement.Builder
-      .advancement().display(display,
-                             Component.translatable(makeTranslationKey(name) + ".title"),
-                             Component.translatable(makeTranslationKey(name) + ".description"),
-                             background, frame, true, frame != AdvancementType.TASK, false);
+    Advancement.Builder builder = Advancement.Builder.advancement();
+    Component title = Component.translatable(makeTranslationKey(name) + ".title");
+    Component description = Component.translatable(makeTranslationKey(name) + ".description");
+    if (background == null) {
+      builder.display(display, title, description, frame, true, frame != AdvancementType.TASK, false);
+    } else {
+      builder.rootDisplay(display, title, description, background, frame, true, frame != AdvancementType.TASK, false);
+    }
     consumer.accept(builder);
-    return builder.save(advancementConsumer, name.toString());
+    AdvancementHolder result = builder.build(name);
+    advancementConsumer.accept(result);
+    return result;
   }
 
   /**

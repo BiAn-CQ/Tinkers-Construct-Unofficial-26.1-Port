@@ -34,7 +34,7 @@ class ClientMaterialQueryTest extends BaseMcTest {
     when(recipe.getType()).thenReturn(TinkerRecipeTypes.MATERIAL.get());
     when(recipe.matches(any(), eq(client))).thenReturn(true);
     var holder = new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, Identifier.parse("test:material")), recipe);
-    TinkerRecipeHelper.setClientRecipeMap(RecipeMap.create(List.of(holder)));
+    TinkerRecipeHelper.setClientRecipeMap(RecipeMap.createClient(List.of(holder)));
     try {
       ItemStack input = new ItemStack(Items.IRON_INGOT);
       PartBuilderBlockEntity builder = mock(PartBuilderBlockEntity.class);

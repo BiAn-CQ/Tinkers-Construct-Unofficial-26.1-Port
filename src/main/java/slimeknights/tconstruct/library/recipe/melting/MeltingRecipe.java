@@ -1,4 +1,5 @@
 package slimeknights.tconstruct.library.recipe.melting;
+import slimeknights.tconstruct.common.recipe.IIndexedRecipe;
 import net.minecraft.world.item.ItemStack;
 
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
@@ -30,7 +31,7 @@ import java.util.stream.Stream;
 /**
  * Recipe to melt an ingredient into a specific fuel
  */
-public class MeltingRecipe implements IDisplayableMeltingRecipe, IMeltingRecipe {
+public class MeltingRecipe implements IDisplayableMeltingRecipe, IMeltingRecipe, IIndexedRecipe {
   /* Reusable fields */
   protected static final LoadableField<Ingredient, MeltingRecipe> INPUT = IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", MeltingRecipe::getInput);
   protected static final LoadableField<FluidOutput, MeltingRecipe> OUTPUT = FluidOutput.Loadable.REQUIRED.requiredField("result", r -> r.output);
@@ -53,6 +54,7 @@ public class MeltingRecipe implements IDisplayableMeltingRecipe, IMeltingRecipe 
   @Getter
   protected final int time;
   protected final List<FluidOutput> byproducts;
+  private final boolean addLookup;
 
   public int getTemperature() {
     return temperature;
@@ -76,6 +78,11 @@ public class MeltingRecipe implements IDisplayableMeltingRecipe, IMeltingRecipe 
     this.temperature = temperature;
     this.time = time;
     this.byproducts = byproducts;
+    this.addLookup = addLookup;
+  }
+
+  @Override
+  public void addToRecipeIndex() {
     if (addLookup) {
       MeltingRecipeLookup.addMeltingFluid(input, output, temperature);
     }

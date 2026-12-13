@@ -1,6 +1,8 @@
 package slimeknights.tconstruct.world.worldgen.trees.feature;
 
-import com.mojang.serialization.Codec;
+import net.minecraft.world.level.block.GrowingPlantHeadBlock;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -10,53 +12,51 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.HugeFungusConfiguration;
-import net.minecraft.world.level.levelgen.feature.HugeFungusFeature;
-import net.minecraft.world.level.levelgen.feature.WeepingVinesFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import slimeknights.tconstruct.world.worldgen.trees.config.SlimeFungusConfig;
 
-public class SlimeFungusFeature extends HugeFungusFeature {
-  public SlimeFungusFeature(Codec<HugeFungusConfiguration> codec) {
-    super(codec);
+public class SlimeFungusFeature implements Feature {
+  public static final MapCodec<SlimeFungusFeature> CODEC = SlimeFungusConfig.CODEC.xmap(SlimeFungusFeature::new, feature -> feature.config);
+  private final SlimeFungusConfig config;
+
+  public SlimeFungusFeature(SlimeFungusConfig config) {
+    this.config = config;
   }
 
   @Override
-  public boolean place(FeaturePlaceContext<HugeFungusConfiguration> context) {
-    if (!(context.config() instanceof SlimeFungusConfig config)) {
-      return super.place(context);
-    }
-    // must be on the right ground
-    WorldGenLevel level = context.level();
-    BlockPos pos = context.origin();
-    if (!level.getBlockState(pos.below()).is(config.getGroundTag())) {
+  public MapCodec<SlimeFungusFeature> codec() {
+    return CODEC;
+  }
+
+  @Override
+  public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos pos) {
+    if (!level.getBlockState(pos.below()).is(config.groundTag())) {
       return false;
     }
     // ensure not too tall
-    RandomSource random = context.random();
     int height = Mth.nextInt(random, 4, 13);
     if (random.nextInt(12) == 0) {
       height *= 2;
     }
-    if (!config.planted && pos.getY() + height + 1 >= context.chunkGenerator().getGenDepth()) {
+    if (!config.planted() && pos.getY() + height + 1 >= chunkGenerator.getGenDepth()) {
       return false;
     }
     // actual generation
-    boolean flag = !config.planted && random.nextFloat() < 0.06F;
+    boolean flag = !config.planted() && random.nextFloat() < 0.06F;
     level.setBlock(pos, Blocks.AIR.defaultBlockState(), 4);
     this.placeStem(level, random, config, pos, height, flag);
     this.placeHat(level, random, config, pos, height, flag);
     return true;
   }
 
-  private static boolean isReplaceable(WorldGenLevel level, BlockPos pos, HugeFungusConfiguration config, boolean checkConfig) {
+  private static boolean isReplaceable(WorldGenLevel level, BlockPos pos, SlimeFungusConfig config, boolean checkConfig) {
     return level.isStateAtPosition(pos, BlockBehaviour.BlockStateBase::canBeReplaced)
-      || checkConfig && config.replaceableBlocks.test(level, pos);
+      || checkConfig && config.replaceableBlocks().test(level, pos);
   }
 
-  private void placeStem(WorldGenLevel level, RandomSource random, HugeFungusConfiguration config, BlockPos pos, int height, boolean huge) {
+  private void placeStem(WorldGenLevel level, RandomSource random, SlimeFungusConfig config, BlockPos pos, int height, boolean huge) {
     BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
-    BlockState stem = config.stemState;
+    BlockState stem = config.stemState();
     int radius = huge ? 1 : 0;
     for (int x = -radius; x <= radius; x++) {
       for (int z = -radius; z <= radius; z++) {
@@ -64,7 +64,7 @@ public class SlimeFungusFeature extends HugeFungusFeature {
         for (int y = 0; y < height; y++) {
           mutable.setWithOffset(pos, x, y, z);
           if (isReplaceable(level, mutable, config, true)) {
-            if (config.planted) {
+            if (config.planted()) {
               if (!level.getBlockState(mutable.below()).isAir()) {
                 level.destroyBlock(mutable, true);
               }
@@ -78,9 +78,9 @@ public class SlimeFungusFeature extends HugeFungusFeature {
     }
   }
 
-  private void placeHat(WorldGenLevel level, RandomSource random, HugeFungusConfiguration config, BlockPos pos, int height, boolean huge) {
+  private void placeHat(WorldGenLevel level, RandomSource random, SlimeFungusConfig config, BlockPos pos, int height, boolean huge) {
     BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
-    boolean weepingVines = config.hatState.is(Blocks.NETHER_WART_BLOCK);
+    boolean weepingVines = config.hatState().is(Blocks.NETHER_WART_BLOCK);
     int hatHeight = Math.min(random.nextInt(1 + height / 3) + 5, height);
     int bottom = height - hatHeight;
     for (int y = bottom; y <= height; y++) {
@@ -100,12 +100,12 @@ public class SlimeFungusFeature extends HugeFungusFeature {
           boolean lowerHat = y < bottom + 3;
           mutable.setWithOffset(pos, x, y, z);
           if (isReplaceable(level, mutable, config, false)) {
-            if (config.planted && !level.getBlockState(mutable.below()).isAir()) {
+            if (config.planted() && !level.getBlockState(mutable.below()).isAir()) {
               level.destroyBlock(mutable, true);
             }
             if (lowerHat) {
               if (!inside) {
-                placeHatDropBlock(level, random, mutable, config.hatState, weepingVines);
+                placeHatDropBlock(level, random, mutable, config.hatState(), weepingVines);
               }
             } else if (inside) {
               placeHatBlock(level, random, config, mutable, 0.1F, 0.2F, weepingVines ? 0.1F : 0.0F);
@@ -120,12 +120,12 @@ public class SlimeFungusFeature extends HugeFungusFeature {
     }
   }
 
-  private void placeHatBlock(LevelAccessor level, RandomSource random, HugeFungusConfiguration config, BlockPos.MutableBlockPos pos,
+  private void placeHatBlock(LevelAccessor level, RandomSource random, SlimeFungusConfig config, BlockPos.MutableBlockPos pos,
                              float decorationChance, float hatChance, float vineChance) {
     if (random.nextFloat() < decorationChance) {
-      setBlock(level, pos, config.decorState);
+      setBlock(level, pos, config.decorState());
     } else if (random.nextFloat() < hatChance) {
-      setBlock(level, pos, config.hatState);
+      setBlock(level, pos, config.hatState());
       if (random.nextFloat() < vineChance) {
         tryPlaceWeepingVines(pos, level, random);
       }
@@ -150,7 +150,15 @@ public class SlimeFungusFeature extends HugeFungusFeature {
       if (random.nextInt(7) == 0) {
         length *= 2;
       }
-      WeepingVinesFeature.placeWeepingVinesColumn(level, random, mutable, length, 23, 25);
+      for (int height = 0; height <= length; height++, mutable.move(Direction.DOWN)) {
+        if (level.isEmptyBlock(mutable)) {
+          if (height == length || !level.isEmptyBlock(mutable.below())) {
+            level.setBlock(mutable, Blocks.WEEPING_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, Mth.nextInt(random, 23, 25)), 2);
+            break;
+          }
+          level.setBlock(mutable, Blocks.WEEPING_VINES_PLANT.defaultBlockState(), 2);
+        }
+      }
     }
   }
 }

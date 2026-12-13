@@ -54,7 +54,7 @@ public class SeveringRecipeBuilder extends AbstractRecipeBuilder<SeveringRecipeB
 
   @Override
   public void save(RecipeOutput consumer, Identifier id) {
-    var advancementId = this.buildOptionalAdvancement(id, "severing");
+    var advancementId = this.buildOptionalAdvancement(consumer, id, "severing");
     if (childOutput != null) {
       saveRecipe(consumer, id, new AgeableSeveringRecipe(id, ingredient, output, childOutput, baseChance, lootingBonus), advancementId);
     } else {

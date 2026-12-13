@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.client.model;
 
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import com.mojang.math.Axis;
 import com.mojang.math.Transformation;
 import com.mojang.serialization.Codec;
@@ -97,6 +98,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * the resource boundary, but bakes into the new item render state API.
  */
 public final class NativeTinkerItemModel implements ItemModel {
+  private static final Identifier INVISIBLE_MODIFIERS = TConstruct.getResource("invisible_modifiers");
   private static final Identifier DEFAULT_PARENT = Identifier.withDefaultNamespace("item/generated");
   private static final Set<ItemDisplayContext> SMALL_MODEL_CONTEXTS = ConcurrentHashMap.newKeySet();
 
@@ -238,7 +240,7 @@ public final class NativeTinkerItemModel implements ItemModel {
     }
     Set<Identifier> first = new HashSet<>(data.firstModifiers());
     Set<ModifierId> hidden = ModifierSetWorktableRecipe.getModifierSet(
-      data.tool().getPersistentData(), TConstruct.getResource("invisible_modifiers"));
+      data.tool().getPersistentData(), INVISIBLE_MODIFIERS);
 
     // Generate from visually highest to lowest, then reverse the finished collection once.
     for (int index = activeList.size() - 1; index >= 0; index--) {
@@ -595,7 +597,7 @@ public final class NativeTinkerItemModel implements ItemModel {
     if (material == null) {
       return;
     }
-    Identifier materialTexture = root.withSuffix("_" + material.assets().base().suffix());
+    Identifier materialTexture = root.withSuffix("_" + legacyTrimSuffix(material.paletteId()));
     Material.Baked baked = baker.materials().get(new Material(materialTexture), parent);
     int color = -1;
     if (isMissing(baked)) {
@@ -608,6 +610,12 @@ public final class NativeTinkerItemModel implements ItemModel {
     if (!isMissing(baked)) {
       addModifierBakedTexture(baker, reversedLayers, usedPixels, baked, color, 0);
     }
+  }
+
+  private static String legacyTrimSuffix(Identifier paletteId) {
+    String material = paletteId.getPath();
+    material = material.substring(material.lastIndexOf('/') + 1);
+    return paletteId.getNamespace().equals("minecraft") ? material : paletteId.getNamespace() + "_" + material;
   }
 
   private static boolean isMissing(Material.Baked material) {
@@ -767,7 +775,7 @@ public final class NativeTinkerItemModel implements ItemModel {
         faces.put(direction, copyMaterialBlockFace(face, tint));
       });
       result.add(new CuboidModelElement(
-        element.from(), element.to(), faces, element.rotation(), element.shade(), element.lightEmission(), element.faceData()));
+        element.from(), element.to(), faces, element.rotation(), element.shadeDirectionOverride(), element.lightEmission(), element.faceData()));
     }
     return result;
   }
@@ -1226,7 +1234,7 @@ public final class NativeTinkerItemModel implements ItemModel {
         data, new MutableObject<>()
       ));
     }
-    return new CuboidModelElement(from, to, faces, null, false, 0, data);
+    return new CuboidModelElement(from, to, faces, null, null, 0, data);
   }
 
   private static CuboidFace.UVs fluidUvs(Vector3fc from, Vector3fc to, Direction side) {
@@ -1334,16 +1342,16 @@ public final class NativeTinkerItemModel implements ItemModel {
       Matrix4fc localTransform = Transformation.compose(transformation, Optional.of(ammoTransform));
 
       for (ItemStackRenderState.LayerRenderState source : captured.capturedLayers) {
-        List<net.minecraft.client.resources.model.geometry.BakedQuad> quads = source.prepareQuadList();
+        ItemQuads quads = source.quads;
         if (quads.isEmpty()) {
           continue;
         }
         ItemStackRenderState.LayerRenderState layer = output.newLayer();
-        layer.prepareQuadList().addAll(quads);
+        layer.setQuads(quads);
         layer.tintLayers().addAll(source.tintLayers());
         parentProperties.applyToLayer(layer, displayContext);
         layer.setLocalTransform(localTransform);
-        layer.setExtents(() -> CuboidItemModelWrapper.computeExtents(quads));
+        layer.setExtents(() -> CuboidItemModelWrapper.computeExtents(quads.all()));
       }
     }
 

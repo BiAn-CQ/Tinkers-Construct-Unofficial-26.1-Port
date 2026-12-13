@@ -19,9 +19,11 @@ import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
+import slimeknights.tconstruct.library.modifiers.hook.build.ModifierRemovalHook;
 import slimeknights.tconstruct.library.modifiers.hook.display.DisplayNameModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.display.TooltipModifierHook;
 import slimeknights.tconstruct.library.modifiers.modules.ModifierModule;
@@ -36,10 +38,10 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /** Module for banner pattern tooltips */
-public enum BannerModule implements ModifierModule, DisplayNameModifierHook, TooltipModifierHook {
+public enum BannerModule implements ModifierModule, DisplayNameModifierHook, TooltipModifierHook, ModifierRemovalHook {
   INSTANCE;
 
-  private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<BannerModule>defaultHooks(ModifierHooks.DISPLAY_NAME, ModifierHooks.TOOLTIP);
+  private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<BannerModule>defaultHooks(ModifierHooks.DISPLAY_NAME, ModifierHooks.TOOLTIP, ModifierHooks.REMOVE);
   public static final RecordLoadable<BannerModule> LOADER = new SingletonLoader<>(INSTANCE);
   /** Key for a dye color, stored as its ID */
   public static final String KEY_DYE = "dye";
@@ -155,5 +157,14 @@ public enum BannerModule implements ModifierModule, DisplayNameModifierHook, Too
     Identifier target = assetId;
     return access.lookupOrThrow(Registries.BANNER_PATTERN).listElements()
       .filter(holder -> holder.value().assetId().equals(target)).findFirst().orElse(null);
+  }
+
+  @Nullable
+  @Override
+  public Component onRemoved(IToolStackView tool, Modifier modifier) {
+    ModDataNBT data = tool.getPersistentData();
+    data.remove(patternKey(modifier.getId()));
+    data.remove(cacheKey(modifier.getId()));
+    return null;
   }
 }

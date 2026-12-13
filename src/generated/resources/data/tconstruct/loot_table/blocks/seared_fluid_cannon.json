@@ -2,32 +2,25 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "name": "tconstruct:seared_fluid_cannon",
+          "modifier": [
             {
-              "function": "minecraft:copy_name",
-              "source": "block_entity"
-            },
-            {
-              "function": "minecraft:copy_components",
               "source": "block_entity",
               "include": [
                 "tconstruct:fluid_stack"
-              ]
+              ],
+              "type": "minecraft:copy_components"
             }
-          ],
-          "name": "tconstruct:seared_fluid_cannon"
+          ]
         }
       ],
-      "rolls": 1.0
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "tconstruct:blocks/seared_fluid_cannon"

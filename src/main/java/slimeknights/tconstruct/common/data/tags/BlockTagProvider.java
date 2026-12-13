@@ -4,16 +4,17 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.TagAppender;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import slimeknights.mantle.data.BlockTagProviderExtension;
 import slimeknights.mantle.datagen.MantleTags;
 import slimeknights.mantle.registration.object.BuildingBlockObject;
 import slimeknights.mantle.registration.object.EnumObject;
@@ -60,7 +61,7 @@ import static slimeknights.tconstruct.common.TinkerTags.Blocks.MINEABLE_MELTING_
 import static slimeknights.tconstruct.common.TinkerTags.Blocks.UNREPLACABLE_BY_LIQUID;
 
 @SuppressWarnings({"unchecked", "SameParameterValue", "removal"})
-public class BlockTagProvider extends BlockTagsProvider {
+public class BlockTagProvider extends BlockTagProviderExtension {
 
   public BlockTagProvider(PackOutput output, CompletableFuture<Provider> lookupProvider) {
     super(output, lookupProvider, TConstruct.MOD_ID);
@@ -99,13 +100,13 @@ public class BlockTagProvider extends BlockTagsProvider {
     addMetalTags(TinkerMaterials.knightslime, true);
 
     // glass
-    TagAppender<Block,Block> silicaPanes = tag(TinkerTags.Blocks.GLASS_PANES_SILICA);
+    BlockItemTagAppender silicaPanes = tag(TinkerTags.Blocks.GLASS_PANES_SILICA);
     silicaPanes.add(
       Blocks.GLASS_PANE, TinkerCommons.clearGlassPane.get(),
-      Blocks.BLACK_STAINED_GLASS_PANE, Blocks.BLUE_STAINED_GLASS_PANE, Blocks.BROWN_STAINED_GLASS_PANE, Blocks.CYAN_STAINED_GLASS_PANE,
-      Blocks.GRAY_STAINED_GLASS_PANE, Blocks.GREEN_STAINED_GLASS_PANE, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE, Blocks.LIGHT_GRAY_STAINED_GLASS_PANE,
-      Blocks.LIME_STAINED_GLASS_PANE, Blocks.MAGENTA_STAINED_GLASS_PANE, Blocks.ORANGE_STAINED_GLASS_PANE, Blocks.PINK_STAINED_GLASS_PANE,
-      Blocks.PURPLE_STAINED_GLASS_PANE, Blocks.RED_STAINED_GLASS_PANE, Blocks.WHITE_STAINED_GLASS_PANE, Blocks.YELLOW_STAINED_GLASS_PANE);
+      Blocks.STAINED_GLASS_PANE.pick(DyeColor.BLACK), Blocks.STAINED_GLASS_PANE.pick(DyeColor.BLUE), Blocks.STAINED_GLASS_PANE.pick(DyeColor.BROWN), Blocks.STAINED_GLASS_PANE.pick(DyeColor.CYAN),
+      Blocks.STAINED_GLASS_PANE.pick(DyeColor.GRAY), Blocks.STAINED_GLASS_PANE.pick(DyeColor.GREEN), Blocks.STAINED_GLASS_PANE.pick(DyeColor.LIGHT_BLUE), Blocks.STAINED_GLASS_PANE.pick(DyeColor.LIGHT_GRAY),
+      Blocks.STAINED_GLASS_PANE.pick(DyeColor.LIME), Blocks.STAINED_GLASS_PANE.pick(DyeColor.MAGENTA), Blocks.STAINED_GLASS_PANE.pick(DyeColor.ORANGE), Blocks.STAINED_GLASS_PANE.pick(DyeColor.PINK),
+      Blocks.STAINED_GLASS_PANE.pick(DyeColor.PURPLE), Blocks.STAINED_GLASS_PANE.pick(DyeColor.RED), Blocks.STAINED_GLASS_PANE.pick(DyeColor.WHITE), Blocks.STAINED_GLASS_PANE.pick(DyeColor.YELLOW));
     this.tag(Tags.Blocks.GLASS_BLOCKS_COLORLESS).add(TinkerCommons.clearGlass.get());
     this.tag(Tags.Blocks.GLASS_PANES_COLORLESS).add(TinkerCommons.clearGlassPane.get());
     addGlass(TinkerCommons.clearStainedGlass, tag(Tags.Blocks.GLASS_BLOCKS));
@@ -113,8 +114,8 @@ public class BlockTagProvider extends BlockTagsProvider {
     TinkerCommons.clearStainedGlassPane.forEach(pane -> silicaPanes.add(pane));
 
     // impermeable for all glass
-    TagAppender<Block,Block> impermeable = tag(BlockTags.IMPERMEABLE);
-    TagAppender<Block,Block> silicaGlass = tag(TinkerTags.Blocks.GLASS_BLOCKS_SILICA);
+    BlockItemTagAppender impermeable = tag(BlockTags.IMPERMEABLE);
+    BlockItemTagAppender silicaGlass = tag(TinkerTags.Blocks.GLASS_BLOCKS_SILICA);
     impermeable.add(TinkerCommons.clearGlass.get(), TinkerCommons.soulGlass.get(), TinkerCommons.clearTintedGlass.get(),
                     TinkerSmeltery.searedGlass.get(), TinkerSmeltery.searedSoulGlass.get(), TinkerSmeltery.searedTintedGlass.get(),
                     TinkerSmeltery.scorchedGlass.get(), TinkerSmeltery.scorchedSoulGlass.get(), TinkerSmeltery.scorchedTintedGlass.get());
@@ -143,7 +144,7 @@ public class BlockTagProvider extends BlockTagsProvider {
       .add(TagEntry.optionalElement(quarkId.apply("jasper"))).add(TagEntry.optionalElement(quarkId.apply("limestone"))).add(TagEntry.optionalElement(quarkId.apply("permafrost")))
       .add(TagEntry.optionalElement(quarkId.apply("shale"))).add(TagEntry.optionalElement(quarkId.apply("myalite")));
 
-    TagAppender<Block,Block> builder = this.tag(TinkerTags.Blocks.ANVIL_METAL)
+    BlockItemTagAppender builder = this.tag(TinkerTags.Blocks.ANVIL_METAL)
         // tier 3
         .addTag(TinkerMaterials.slimesteel.getBlockTag())
         .addTag(TinkerMaterials.amethystBronze.getBlockTag())
@@ -174,7 +175,7 @@ public class BlockTagProvider extends BlockTagsProvider {
       .add(TagEntry.optionalTag(Identifier.parse("architects_palette:nubs")));
 
     // copper platforms
-    TagAppender<Block,Block> copperPlatforms = this.tag(TinkerTags.Blocks.COPPER_PLATFORMS);
+    BlockItemTagAppender copperPlatforms = this.tag(TinkerTags.Blocks.COPPER_PLATFORMS);
     TinkerCommons.copperPlatform.forEach(block -> copperPlatforms.add(block));
     TinkerCommons.waxedCopperPlatform.forEach(block -> copperPlatforms.add(block));
   }
@@ -218,7 +219,7 @@ public class BlockTagProvider extends BlockTagsProvider {
     this.tag(Tags.Blocks.STORAGE_BLOCKS).addTag(TinkerTags.Blocks.RAW_BLOCK_COBALT).add(TinkerToolParts.fakeStorageBlock.get());
 
     // allow the enderman to hold more blocks
-    TagAppender<Block,Block> endermanHoldable = this.tag(BlockTags.ENDERMAN_HOLDABLE);
+    BlockItemTagAppender endermanHoldable = this.tag(BlockTags.ENDERMAN_HOLDABLE);
     endermanHoldable.addTag(TinkerTags.Blocks.CONGEALED_SLIME).add(TinkerSmeltery.grout.get(), TinkerSmeltery.netherGrout.get());
 
     // wood
@@ -233,8 +234,8 @@ public class BlockTagProvider extends BlockTagsProvider {
     this.addWoodTags(TinkerWorld.enderbark, false);
 
     // slime blocks
-    TagAppender<Block,Block> slimeBlockTagAppender = this.tag(TinkerTags.Blocks.SLIME_BLOCK);
-    TagAppender<Block,Block> congealedTagAppender = this.tag(TinkerTags.Blocks.CONGEALED_SLIME);
+    BlockItemTagAppender slimeBlockTagAppender = this.tag(TinkerTags.Blocks.SLIME_BLOCK);
+    BlockItemTagAppender congealedTagAppender = this.tag(TinkerTags.Blocks.CONGEALED_SLIME);
     for (SlimeType type : SlimeType.values()) {
       slimeBlockTagAppender.add(TinkerWorld.slime.get(type));
       congealedTagAppender.add(TinkerWorld.congealedSlime.get(type));
@@ -242,9 +243,9 @@ public class BlockTagProvider extends BlockTagsProvider {
 
     // foliage
     this.tag(TinkerTags.Blocks.SLIMY_VINES).add(TinkerWorld.skySlimeVine.get(), TinkerWorld.enderSlimeVine.get());
-    TagAppender<Block,Block> leavesTagAppender = this.tag(TinkerTags.Blocks.SLIMY_LEAVES);
-    TagAppender<Block,Block> wartTagAppender = this.tag(BlockTags.WART_BLOCKS);
-    TagAppender<Block,Block> saplingTagAppender = this.tag(TinkerTags.Blocks.SLIMY_SAPLINGS);
+    BlockItemTagAppender leavesTagAppender = this.tag(TinkerTags.Blocks.SLIMY_LEAVES);
+    BlockItemTagAppender wartTagAppender = this.tag(BlockTags.WART_BLOCKS);
+    BlockItemTagAppender saplingTagAppender = this.tag(TinkerTags.Blocks.SLIMY_SAPLINGS);
     for (FoliageType type : FoliageType.values()) {
       if (type.isNether()) {
         wartTagAppender.add(TinkerWorld.slimeLeaves.get(type));
@@ -255,11 +256,11 @@ public class BlockTagProvider extends BlockTagsProvider {
       }
     }
     this.tag(BlockTags.LEAVES).addTag(TinkerTags.Blocks.SLIMY_LEAVES);
-    this.tag(BlockTags.SAPLINGS).addTag(TinkerTags.Blocks.SLIMY_SAPLINGS);
+    this.tag(BlockItemTags.SAPLINGS.block()).addTag(TinkerTags.Blocks.SLIMY_SAPLINGS);
 
-    TagAppender<Block,Block> slimyGrass = this.tag(TinkerTags.Blocks.SLIMY_GRASS);
-    TagAppender<Block,Block> slimyNylium = this.tag(TinkerTags.Blocks.SLIMY_NYLIUM);
-    TagAppender<Block,Block> slimySoil = this.tag(TinkerTags.Blocks.SLIMY_SOIL);
+    BlockItemTagAppender slimyGrass = this.tag(TinkerTags.Blocks.SLIMY_GRASS);
+    BlockItemTagAppender slimyNylium = this.tag(TinkerTags.Blocks.SLIMY_NYLIUM);
+    BlockItemTagAppender slimySoil = this.tag(TinkerTags.Blocks.SLIMY_SOIL);
     for (FoliageType type : FoliageType.values()) {
       (type.isNether() ? slimyNylium : slimyGrass).addTag(type.getGrassBlockTag());
     }
@@ -271,7 +272,7 @@ public class BlockTagProvider extends BlockTagsProvider {
       this.tag(dirtType.getBlockTag()).add(block);
     }));
     TinkerWorld.slimeDirt.forEach((type, block) -> this.tag(type.getBlockTag()).add(block));
-    TagAppender<Block,Block> enderBarkRoots = this.tag(TinkerTags.Blocks.ENDERBARK_ROOTS).add(TinkerWorld.enderbarkRoots.get());
+    BlockItemTagAppender enderBarkRoots = this.tag(TinkerTags.Blocks.ENDERBARK_ROOTS).add(TinkerWorld.enderbarkRoots.get());
     TinkerWorld.slimyEnderbarkRoots.forEach((type, block) -> {
       this.tag(type.asDirt().getBlockTag()).add(block);
       enderBarkRoots.add(block);
@@ -294,7 +295,7 @@ public class BlockTagProvider extends BlockTagsProvider {
     // copy of the list of blocks used in vanilla fungus, which really should have been a tag in the first place
     // we use tags so it works with our slimy foliage too
     this.tag(TinkerTags.Blocks.SLIMY_FUNGUS_CAN_GROW_THROUGH)
-      .addTags(BlockTags.SAPLINGS, BlockTags.FLOWERS, BlockTags.CROPS, BlockTags.CAVE_VINES)
+      .addTags(BlockItemTags.SAPLINGS.block(), BlockTags.FLOWERS, BlockTags.CROPS, BlockTags.CAVE_VINES)
         .add(Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Blocks.SUGAR_CANE, Blocks.LILY_PAD, Blocks.NETHER_WART, Blocks.COCOA, Blocks.CHORUS_PLANT, Blocks.CHORUS_FLOWER,
              Blocks.SWEET_BERRY_BUSH, Blocks.WARPED_FUNGUS, Blocks.CRIMSON_FUNGUS, Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT, Blocks.TWISTING_VINES, Blocks.TWISTING_VINES_PLANT,
              Blocks.SPORE_BLOSSOM, Blocks.MOSS_CARPET, Blocks.BIG_DRIPLEAF, Blocks.BIG_DRIPLEAF_STEM, Blocks.SMALL_DRIPLEAF,
@@ -353,9 +354,9 @@ public class BlockTagProvider extends BlockTagsProvider {
         .add(TinkerSmeltery.searedFaucet.get(), TinkerSmeltery.scorchedFaucet.get());
 
     // tanks
-    TagAppender<Block,Block> searedTankTagAppender = this.tag(TinkerTags.Blocks.SEARED_TANKS);
+    BlockItemTagAppender searedTankTagAppender = this.tag(TinkerTags.Blocks.SEARED_TANKS);
     TinkerSmeltery.searedTank.values().forEach(searedTankTagAppender::add);
-    TagAppender<Block,Block> scorchedTankTagAppender = this.tag(TinkerTags.Blocks.SCORCHED_TANKS);
+    BlockItemTagAppender scorchedTankTagAppender = this.tag(TinkerTags.Blocks.SCORCHED_TANKS);
     TinkerSmeltery.scorchedTank.values().forEach(scorchedTankTagAppender::add);
 
     // gauges
@@ -511,7 +512,7 @@ public class BlockTagProvider extends BlockTagsProvider {
     tag(TinkerTags.Blocks.MINABLE_WITH_SHEARS)
       .add(Blocks.AZALEA, Blocks.COBWEB, Blocks.DRIED_KELP_BLOCK, Blocks.GLOW_LICHEN, Blocks.LILY_PAD, Blocks.REDSTONE_WIRE, Blocks.HANGING_ROOTS,
            Blocks.TRIPWIRE, Blocks.TWISTING_VINES_PLANT, Blocks.TWISTING_VINES, Blocks.VINE, Blocks.WEEPING_VINES_PLANT, Blocks.WEEPING_VINES)
-      .addTags(BlockTags.CAVE_VINES, BlockTags.LEAVES, BlockTags.WOOL, BlockTags.SAPLINGS, BlockTags.FLOWERS, BlockTags.CORAL_PLANTS);
+      .addTags(BlockTags.CAVE_VINES, BlockTags.LEAVES, BlockTags.WOOL, BlockItemTags.SAPLINGS.block(), BlockTags.FLOWERS, BlockTags.CORAL_PLANTS);
     // scythe/kama does hoe or shear blocks
     tag(TinkerTags.Blocks.MINABLE_WITH_SCYTHE)
       .add(Blocks.KELP, Blocks.KELP_PLANT, Blocks.NETHER_WART, Blocks.SMALL_DRIPLEAF, Blocks.SUGAR_CANE)
@@ -541,7 +542,7 @@ public class BlockTagProvider extends BlockTagsProvider {
   /** Applies a tag to a set of suppliers */
   @SafeVarargs
   private void tagBlocks(TagKey<Block> tag, Supplier<? extends Block>... blocks) {
-    TagAppender<Block,Block> appender = this.tag(tag);
+    BlockItemTagAppender appender = this.tag(tag);
     for (Supplier<? extends Block> block : blocks) {
       appender.add(block.get());
     }
@@ -549,7 +550,7 @@ public class BlockTagProvider extends BlockTagsProvider {
 
   /** Applies a tag to a set of suppliers */
   private void tagBlocks(TagKey<Block> tag, GeodeItemObject... blocks) {
-    TagAppender<Block,Block> appender = this.tag(tag);
+    BlockItemTagAppender appender = this.tag(tag);
     for (GeodeItemObject geode : blocks) {
       appender.add(geode.getBlock());
       appender.add(geode.getBudding());
@@ -569,7 +570,7 @@ public class BlockTagProvider extends BlockTagsProvider {
   /** Applies a tag to a set of blocks */
   @SafeVarargs
   private void tagBlocks(TagKey<Block> tag, EnumObject<?,? extends Block>... blocks) {
-    TagAppender<Block,Block> appender = this.tag(tag);
+    BlockItemTagAppender appender = this.tag(tag);
     for (EnumObject<?,? extends Block> block : blocks) {
       block.forEach(b -> appender.add(b));
     }
@@ -584,7 +585,7 @@ public class BlockTagProvider extends BlockTagsProvider {
 
   /** Applies a set of tags to a block */
   private void tagBlocks(TagKey<Block> tag, BuildingBlockObject... blocks) {
-    TagAppender<Block,Block> appender = this.tag(tag);
+    BlockItemTagAppender appender = this.tag(tag);
     for (BuildingBlockObject block : blocks) {
       block.values().forEach(appender::add);
     }
@@ -643,7 +644,7 @@ public class BlockTagProvider extends BlockTagsProvider {
   }
 
   /** Adds tags for a glass item object */
-  private void addGlass(EnumObject<GlassColor,? extends Block> blockObj, TagAppender<Block,Block> blockTag) {
+  private void addGlass(EnumObject<GlassColor,? extends Block> blockObj, BlockItemTagAppender blockTag) {
     blockObj.forEach((color, block) -> {
       blockTag.add(block);
       this.tag(BlockTags.create(commonResource("dyed/" + color.getSerializedName()))).add(block);
@@ -672,7 +673,7 @@ public class BlockTagProvider extends BlockTagsProvider {
 
     if (doesBurn) {
       // regular logs is handled by slimy logs tag
-      this.tag(BlockTags.LOGS_THAT_BURN).addTag(object.getLogBlockTag());
+      this.tag(BlockItemTags.LOGS_THAT_BURN.block()).addTag(object.getLogBlockTag());
     }
 
     // signs

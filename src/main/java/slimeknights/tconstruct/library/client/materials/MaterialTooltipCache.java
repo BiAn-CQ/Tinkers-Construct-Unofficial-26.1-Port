@@ -10,20 +10,20 @@ import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.utils.Util;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
-/** Client cache for material translation keys, names, and colors. */
+/** Material translation keys, names, and colors, also used by parallel recipe decoders. */
 public final class MaterialTooltipCache {
   /** Map of the key for each material variant */
-  private static final Map<MaterialVariantId,String> KEY_CACHE = new HashMap<>();
+  private static final Map<MaterialVariantId,String> KEY_CACHE = new ConcurrentHashMap<>();
   /** Map of the color for each material variant */
-  private static final Map<MaterialVariantId,TextColor> COLOR_CACHE = new HashMap<>();
+  private static final Map<MaterialVariantId,TextColor> COLOR_CACHE = new ConcurrentHashMap<>();
   /** Map of the display name for each material variant */
-  private static final Map<MaterialVariantId,Component> DISPLAY_NAME_CACHE = new HashMap<>();
+  private static final Map<MaterialVariantId,Component> DISPLAY_NAME_CACHE = new ConcurrentHashMap<>();
   /** Map of the colored display name for each material variant */
-  private static final Map<MaterialVariantId,Component> COLORED_DISPLAY_NAME_CACHE = new HashMap<>();
+  private static final Map<MaterialVariantId,Component> COLORED_DISPLAY_NAME_CACHE = new ConcurrentHashMap<>();
 
   /** Clears all resource-pack-driven caches. */
   private static final ISafeManagerReloadListener RELOAD_LISTENER = manager -> {

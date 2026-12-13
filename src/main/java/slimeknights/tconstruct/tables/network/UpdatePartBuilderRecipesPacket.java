@@ -124,7 +124,7 @@ public final class UpdatePartBuilderRecipesPacket implements IThreadsafePacket {
         BlockEntityHelper.get(PartBuilderBlockEntity.class, world, packet.pos)
           .ifPresent(te -> {
             te.updateRecipes(packet.recipes, packet.material);
-            Screen screen = Minecraft.getInstance().screen;
+            Screen screen = Minecraft.getInstance().gui.screen();
             if (screen instanceof BaseTabbedScreen<?,?> tabbedScreen) {
               tabbedScreen.updateDisplay();
             }

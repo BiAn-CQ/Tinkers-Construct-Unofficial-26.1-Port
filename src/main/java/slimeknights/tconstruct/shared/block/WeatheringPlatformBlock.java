@@ -1,7 +1,9 @@
 package slimeknights.tconstruct.shared.block;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import lombok.Getter;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -79,7 +81,7 @@ public class WeatheringPlatformBlock extends PlatformBlock implements Weathering
   @Nullable
   @Override
   public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility toolAction, boolean simulate) {
-    if (ItemAbilities.AXE_SCRAPE.equals(toolAction)) {
+    if (ItemAbility.get("axe_scrape").equals(toolAction)) {
       WeatherState prev = getPrevious(age);
       if (prev != null) {
         return TinkerCommons.copperPlatform.get(prev).withPropertiesOf(state);
@@ -98,7 +100,8 @@ public class WeatheringPlatformBlock extends PlatformBlock implements Weathering
         stack.shrink(1);
       }
       level.setBlock(pos, TinkerCommons.waxedCopperPlatform.get(age).withPropertiesOf(state), 11);
-      level.levelEvent(player, LevelEvent.PARTICLES_AND_SOUND_WAX_ON, pos, 0);
+      level.levelEvent(player, LevelEvent.PARTICLES_WAX_ON, pos, 0);
+      level.playSound(player, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0F, 1.0F);
       return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
     return InteractionResult.PASS;

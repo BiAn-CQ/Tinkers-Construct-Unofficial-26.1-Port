@@ -1,5 +1,13 @@
 package slimeknights.tconstruct.fluids;
 
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
 import net.minecraft.core.BlockPos;
@@ -21,6 +29,7 @@ import net.minecraft.world.item.CreativeModeTab.Output;
 import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
@@ -37,9 +46,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.common.brewing.BrewingRecipe;
-import net.neoforged.neoforge.common.brewing.BrewingRecipeRegistry;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -105,7 +111,6 @@ public final class TinkerFluids extends TinkerModule {
     slimeknights.mantle.fluid.MantleFluids.registerStew(bus);
     bus.addListener(TinkerFluids::registerFluidAliases);
     NeoForgeMod.enableMilkFluid();
-    NeoForge.EVENT_BUS.addListener(this::registerBrewingRecipes);
     NeoForge.EVENT_BUS.addListener(this::registerCauldronInteractions);
   }
 
@@ -196,7 +201,10 @@ public final class TinkerFluids extends TinkerModule {
   // fancy molten fluids
   public static final FlowingFluidObject<BaseFlowingFluid> moltenObsidian = FLUIDS.registerStone("molten_obsidian").type(hot("molten_obsidian").temperature(1300).lightLevel(3)).block(createBurning(MapColor.COLOR_BLACK, 3, 12, 4f)).bucket().flowing();
   public static final FlowingFluidObject<BaseFlowingFluid> moltenEnder    = FLUIDS.registerStone("molten_ender").type(hot("molten_ender").temperature(777).lightLevel(5)).block(createEffect(MapColor.PLANT, 5, () -> new MobEffectInstance(TinkerEffects.enderference, 5 * 20))).bucket().commonTag("ender").flowing();
-  public static final FlowingFluidObject<BaseFlowingFluid> blazingBlood   = FLUIDS.register("blazing_blood").type(hot("blazing_blood").temperature(1800).lightLevel(15).density(3500)).block(createBurning(MapColor.COLOR_ORANGE, 15, 15, 5f)).bucket().flowing();
+  public static final FlowingFluidObject<BaseFlowingFluid> blazingBlood   = FLUIDS.register("blazing_blood").type(hot("blazing_blood").temperature(1800).lightLevel(15).density(3500)).block(createBurning(MapColor.COLOR_ORANGE, 15, 15, 5f))
+    .bucket(fluid -> new BucketItem(fluid.get(), itemProperties(new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+      .component(DataComponents.COOKING_FUEL, new CookingFuel(new ResolvableInt.Constant(30000), new ResolvableFloat.Constant(1))))))
+    .flowing();
 
   // ores
   public static final FlowingFluidObject<BaseFlowingFluid> moltenEmerald  = FLUIDS.registerGem("molten_emerald").type(hot("molten_emerald").temperature(1234).lightLevel(9)).block(createBurning(MapColor.EMERALD, 9, 10, 6f)).bucket().flowing();
@@ -309,14 +317,18 @@ public final class TinkerFluids extends TinkerModule {
       .pathType(PathType.LAVA).adjacentPathType(null);
   }
 
-  void registerBrewingRecipes(RegisterBrewingRecipesEvent event) {
-    var builder = event.getBuilder();
-    builder.addRecipe(new BottleBrewingRecipe(TinkerIngredients.of(Items.GLASS_BOTTLE), TinkerIngredients.of(Items.GUNPOWDER), new ItemStack(splashBottle)));
-    builder.addRecipe(new BottleBrewingRecipe(TinkerIngredients.of(MantleTags.Items.SPLASH_BOTTLE), TinkerIngredients.of(Items.DRAGON_BREATH), new ItemStack(lingeringBottle)));
+  public static void registerBrewingRecipes(RecipeOutput output) {
+    bottle(output, "splash_bottle", TinkerIngredients.of(Items.GLASS_BOTTLE), Items.GUNPOWDER, splashBottle.asItem());
+    bottle(output, "lingering_bottle", TinkerIngredients.of(MantleTags.Items.SPLASH_BOTTLE), Items.DRAGON_BREATH, lingeringBottle.asItem());
     for (SlimeType slime : SlimeType.values()) {
-      builder.addRecipe(new BrewingRecipe(TinkerIngredients.of(Items.GLASS_BOTTLE), TinkerIngredients.of(TinkerWorld.congealedSlime.get(slime)), new ItemStack(TinkerFluids.slimeBottle.get(slime))));
+      bottle(output, slime.getSerializedName() + "_slime_bottle", TinkerIngredients.of(Items.GLASS_BOTTLE), TinkerWorld.congealedSlime.get(slime).asItem(), slimeBottle.get(slime));
     }
-    builder.addRecipe(new BrewingRecipe(TinkerIngredients.of(Items.GLASS_BOTTLE), TinkerIngredients.of(Blocks.MAGMA_BLOCK), new ItemStack(TinkerFluids.magmaBottle)));
+    bottle(output, "magma_bottle", TinkerIngredients.of(Items.GLASS_BOTTLE), Blocks.MAGMA_BLOCK.asItem(), magmaBottle.asItem());
+  }
+
+  private static void bottle(RecipeOutput output, String name, Ingredient input, Item reagent, Item result) {
+    var recipe = new BottleBrewingRecipe(input, TinkerIngredients.of(reagent), new ItemStackTemplate(result));
+    output.accept(ResourceKey.create(Registries.RECIPE, TConstruct.getResource("brewing/" + name)), recipe, null);
   }
 
   @SubscribeEvent

@@ -1,19 +1,5 @@
 {
   "type": "mantle:add_entry",
-  "conditions": [
-    {
-      "condition": "mantle:block_tag",
-      "tag": "c:ores/silver"
-    },
-    {
-      "condition": "mantle:tag_filled",
-      "tag": "c:nuggets/silver"
-    },
-    {
-      "condition": "tconstruct:has_modifier",
-      "modifier": "tconstruct:lustrous"
-    }
-  ],
   "entry": {
     "type": "mantle:tag_preference",
     "tag": "c:nuggets/silver"
@@ -23,19 +9,19 @@
       "add": false,
       "count": {
         "type": "minecraft:uniform",
-        "max": 4.0,
-        "min": 2.0
+        "max": 4,
+        "min": 2
       },
-      "function": "minecraft:set_count"
+      "type": "minecraft:set_count"
     },
     {
       "formula": "minecraft:ore_drops",
-      "function": "tconstruct:modifier_bonus",
       "include_base": false,
-      "modifier": "tconstruct:lustrous"
+      "modifier": "tconstruct:lustrous",
+      "type": "tconstruct:modifier_bonus"
     },
     {
-      "function": "minecraft:explosion_decay"
+      "type": "minecraft:explosion_decay"
     }
   ],
   "post_conditions": [
@@ -49,5 +35,22 @@
         }
       }
     }
-  ]
+  ],
+  "condition": {
+    "type": "minecraft:all_of",
+    "terms": [
+      {
+        "tag": "c:ores/silver",
+        "type": "mantle:block_tag"
+      },
+      {
+        "tag": "c:nuggets/silver",
+        "type": "mantle:tag_filled"
+      },
+      {
+        "modifier": "tconstruct:lustrous",
+        "type": "tconstruct:has_modifier"
+      }
+    ]
+  }
 }

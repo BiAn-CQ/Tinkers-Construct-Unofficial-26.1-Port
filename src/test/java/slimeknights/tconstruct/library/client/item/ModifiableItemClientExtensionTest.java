@@ -1,7 +1,8 @@
 package slimeknights.tconstruct.library.client.item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
@@ -18,7 +19,7 @@ class ModifiableItemClientExtensionTest {
   @Test
   void blockUsesOnlyTheBaseItemArmTransform() {
     PoseStack poseStack = mock(PoseStack.class);
-    LocalPlayer player = activeMainHandPlayer();
+    PlayerRenderState player = activeMainHandPlayer();
     ItemStack stack = mock(ItemStack.class);
     when(stack.getUseAnimation()).thenReturn(ItemUseAnimation.BLOCK);
 
@@ -30,7 +31,7 @@ class ModifiableItemClientExtensionTest {
   @Test
   void otherAnimationsRemainHandledByMinecraft() {
     PoseStack poseStack = mock(PoseStack.class);
-    LocalPlayer player = activeMainHandPlayer();
+    PlayerRenderState player = activeMainHandPlayer();
     ItemStack stack = mock(ItemStack.class);
     when(stack.getUseAnimation()).thenReturn(ItemUseAnimation.BOW);
 
@@ -39,12 +40,14 @@ class ModifiableItemClientExtensionTest {
     verifyNoInteractions(poseStack);
   }
 
-  private static LocalPlayer activeMainHandPlayer() {
-    LocalPlayer player = mock(LocalPlayer.class);
-    when(player.getMainArm()).thenReturn(HumanoidArm.RIGHT);
-    when(player.isUsingItem()).thenReturn(true);
-    when(player.getUseItemRemainingTicks()).thenReturn(20);
-    when(player.getUsedItemHand()).thenReturn(InteractionHand.MAIN_HAND);
+  private static PlayerRenderState activeMainHandPlayer() {
+    var player = new PlayerRenderState();
+    var avatar = new AvatarRenderState();
+    avatar.mainArm = HumanoidArm.RIGHT;
+    avatar.isUsingItem = true;
+    avatar.useItemHand = InteractionHand.MAIN_HAND;
+    player.avatarRenderState = avatar;
+    player.firstPersonHandsAndItems.useItemRemainingTicks = 20;
     return player;
   }
 }

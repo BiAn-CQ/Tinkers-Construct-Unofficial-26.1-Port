@@ -122,7 +122,7 @@ public class DamageTypeTagProvider extends DamageTypeTagsProvider {
 
   /** Adds the given IDs from the given domain to the tag as optional entries. */
   private void addOptional(TagKey<DamageType> tag, String domain, String... names) {
-    TagAppender<ResourceKey<DamageType>,DamageType> appender = tag(tag);
+    TagAppender<DamageType> appender = tag(tag);
     for (String name : names) {
       appender.add(TagEntry.optionalElement(Identifier.fromNamespaceAndPath(domain, name)));
     }

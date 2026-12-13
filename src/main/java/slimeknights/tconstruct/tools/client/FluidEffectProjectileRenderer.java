@@ -46,8 +46,8 @@ public class FluidEffectProjectileRenderer extends EntityRenderer<FluidEffectPro
     if (!state.fluid.isEmpty()) {
       poseStack.pushPose();
       poseStack.translate(0.0D, 0.15F, 0.0D);
-      poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot));
-      poseStack.mulPose(Axis.ZP.rotationDegrees(state.xRot));
+      poseStack.rotate(Axis.YP.rotationDegrees(state.yRot));
+      poseStack.rotate(Axis.ZP.rotationDegrees(state.xRot));
       submitNodeCollector.submitCustomGeometry(poseStack, FluidRenderer.getRenderType(state.fluid.getFluid()),
         (pose, buffer) -> FluidRenderer.renderCuboids(pose, buffer, fluids, state.fluid, state.lightCoords));
       poseStack.popPose();

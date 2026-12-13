@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.shared.data;
 
+import slimeknights.tconstruct.shared.TinkerEffects;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
 import net.minecraft.data.PackOutput;
@@ -36,12 +40,14 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonRecipeHelper {
-  public CommonRecipeProvider(net.minecraft.core.HolderLookup.Provider registries, RecipeOutput output) {
-    super(registries, output);
+  public CommonRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+    super(recipes, advancements);
   }
 
   @Override
   protected void buildTinkersRecipes(RecipeOutput consumer) {
+    TinkerEffects.registerBrewingRecipes(output);
+    TinkerFluids.registerBrewingRecipes(output);
     this.addCommonRecipes(consumer);
     this.addMaterialRecipes(consumer);
   }

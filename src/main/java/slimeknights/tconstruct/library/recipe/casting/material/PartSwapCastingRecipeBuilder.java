@@ -60,6 +60,6 @@ public class PartSwapCastingRecipeBuilder extends AbstractRecipeBuilder<PartSwap
 
   @Override
   public void save(RecipeOutput consumer, Identifier id) {
-    saveRecipe(consumer, id, new PartSwapCastingRecipe(recipeType, recipeSerializer, id, group, tools, itemCost, index, allowedMaterials), this.buildOptionalAdvancement(id, "materials"));
+    saveRecipe(consumer, id, new PartSwapCastingRecipe(recipeType, recipeSerializer, id, group, tools, itemCost, index, allowedMaterials), this.buildOptionalAdvancement(consumer, id, "materials"));
   }
 }

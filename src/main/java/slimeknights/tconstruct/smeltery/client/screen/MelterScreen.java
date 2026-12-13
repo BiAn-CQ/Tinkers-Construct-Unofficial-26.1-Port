@@ -100,11 +100,11 @@ public class MelterScreen extends AbstractContainerScreen<MelterContainerMenu> i
     double mouseY = event.y();
     int button = event.button();
     assert minecraft != null && minecraft.player != null && minecraft.gameMode != null;
-    if (!minecraft.player.isSpectator() && (button == 0 || button == 1) && !menu.getCarried().isEmpty()) {
+    if (!minecraft.player.isSpectator() && !menu.getCarried().isEmpty()) {
       int checkX = (int)mouseX - leftPos;
       int checkY = (int)mouseY - topPos;
       // left-clicking the fluid puts it in the held item (button 0/2)
-      // right-clicking or left clicking the empty spot dumps the item (button 1/3)
+      // right-clicking empties the held item (menu action 1/3)
 
       // try tank first
       if (tank != null && tank.tryClick(checkX, checkY, button, 0)) {

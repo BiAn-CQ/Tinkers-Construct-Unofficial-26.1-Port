@@ -41,7 +41,7 @@ class ModifierRemovalRecipeTest extends CoreTestBootstrap {
     var salvage = new ModifierSalvage(id, Ingredient.of(Items.IRON_SWORD), 1, modifier,
       ModifierEntry.VALID_LEVEL, new SlotType.SlotCount(SlotType.UPGRADE, 1));
     var holder = new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), salvage);
-    TinkerRecipeHelper.setClientRecipeMap(RecipeMap.create(List.of(holder)));
+    TinkerRecipeHelper.setClientRecipeMap(RecipeMap.createClient(List.of(holder)));
     RecipeCacheInvalidator.reload(false);
 
     ToolStack tool = ToolStack.from(Items.IRON_SWORD, ToolDefinition.EMPTY, new CompoundTag());

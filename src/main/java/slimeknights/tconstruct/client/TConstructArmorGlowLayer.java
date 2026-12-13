@@ -104,8 +104,7 @@ final class TConstructArmorGlowLayer extends RenderLayer<AvatarRenderState, Play
         OverlayTexture.NO_OVERLAY,
         color,
         null,
-        state.outlineColor,
-        null
+        state.outlineColor
       );
     }
     return order;
@@ -148,8 +147,7 @@ final class TConstructArmorGlowLayer extends RenderLayer<AvatarRenderState, Play
       OverlayTexture.NO_OVERLAY,
       color,
       null,
-      state.outlineColor,
-      null
+      state.outlineColor
     );
     poseStack.popPose();
     return order + 1;

@@ -2,22 +2,16 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "name": "tconstruct:cast_chest",
+          "modifier": [
             {
-              "function": "minecraft:copy_name",
-              "source": "block_entity"
+              "source": "block_entity",
+              "type": "minecraft:copy_name"
             },
             {
-              "function": "minecraft:copy_custom_data",
               "ops": [
                 {
                   "op": "replace",
@@ -25,13 +19,16 @@
                   "target": "TinkerData.Items"
                 }
               ],
-              "source": "block_entity"
+              "source": "block_entity",
+              "type": "minecraft:copy_custom_data"
             }
-          ],
-          "name": "tconstruct:cast_chest"
+          ]
         }
       ],
-      "rolls": 1.0
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "tconstruct:blocks/cast_chest"

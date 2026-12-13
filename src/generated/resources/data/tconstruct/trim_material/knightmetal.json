@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_knightmetal",
   "description": {
     "color": "#C4D6AE",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.knightmetal"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:knightmetal"
 }

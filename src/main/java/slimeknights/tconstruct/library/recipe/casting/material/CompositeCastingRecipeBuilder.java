@@ -50,7 +50,7 @@ public class CompositeCastingRecipeBuilder extends AbstractRecipeBuilder<Composi
 
   @Override
   public void save(RecipeOutput consumer, Identifier id) {
-    var advancementId = this.buildOptionalAdvancement(id, "casting");
+    var advancementId = this.buildOptionalAdvancement(consumer, id, "casting");
     saveRecipe(consumer, id, new CompositeCastingRecipe(recipeType, serializer, id, group, itemCost, result, allowedMaterials, castingStatConflict), advancementId);
   }
 

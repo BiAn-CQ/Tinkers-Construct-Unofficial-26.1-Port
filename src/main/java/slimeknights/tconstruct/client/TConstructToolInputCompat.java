@@ -18,7 +18,6 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import org.lwjgl.glfw.GLFW;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.tconstruct.TConstruct;
@@ -44,10 +43,10 @@ public final class TConstructToolInputCompat {
     new KeyMapping.Category(TConstruct.getResource("tconstruct"));
   private static final KeyMapping HELMET_INTERACT = new KeyMapping(
     TConstruct.makeTranslationKey("key", "helmet_interact"),
-    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);
+    InputConstants.Type.KEYBOARD, InputConstants.KEY_Z, CATEGORY);
   private static final KeyMapping LEGGINGS_INTERACT = new KeyMapping(
     TConstruct.makeTranslationKey("key", "leggings_interact"),
-    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, CATEGORY);
+    InputConstants.Type.KEYBOARD, InputConstants.KEY_I, CATEGORY);
 
   private static boolean wasJumping;
   private static boolean wasHelmetInteracting;

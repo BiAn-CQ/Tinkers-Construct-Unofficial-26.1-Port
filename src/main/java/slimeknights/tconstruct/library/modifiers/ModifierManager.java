@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.modifiers;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.RegistryOps;
+import com.mojang.serialization.JsonOps;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -115,6 +118,7 @@ public class ModifierManager extends TinkerJsonResourceReloadListener {
   /** Mapping from enchantment to modifiers, for conversions */
   private Map<Holder<Enchantment>,Modifier> enchantmentMap = Collections.emptyMap();
   /** Dynamic registries active for the current datapack reload. */
+  private HolderLookup.Provider registryLookup;
   private RegistryAccess registryAccess;
 
   /** If true, dynamic modifiers have been loaded from datapacks, so its safe to fetch dynamic modifiers */
@@ -147,7 +151,8 @@ public class ModifierManager extends TinkerJsonResourceReloadListener {
   private void addDataPackListeners(final AddServerReloadListenersEvent event) {
     event.addListener(TConstruct.getResource("modifier_manager"), this);
     conditionContext = event.getConditionContext();
-    registryAccess = event.getRegistryAccess();
+    registryLookup = event.getServerResources().getRegistryLookup();
+    registryAccess = event.getServerResources().fullRegistries().lookup() instanceof RegistryAccess access ? access : null;
   }
 
   @SuppressWarnings("removal")
@@ -249,7 +254,7 @@ public class ModifierManager extends TinkerJsonResourceReloadListener {
                 throw new JsonSyntaxException("Invalid enchantment tag ID " + key.substring(1));
               }
               TagKey<Enchantment> tag = TagKey.create(Registries.ENCHANTMENT, tagId);
-              Optional<HolderSet.Named<Enchantment>> holders = registryAccess.lookupOrThrow(Registries.ENCHANTMENT).get(tag);
+              Optional<HolderSet.Named<Enchantment>> holders = registryLookup.lookupOrThrow(Registries.ENCHANTMENT).get(tag);
               // Tags containing only optional entries may legitimately be absent when their integration mods are not loaded.
               // Treat them like an empty optional mapping instead of logging a misleading reload error.
               if (holders.isEmpty()) {
@@ -264,7 +269,7 @@ public class ModifierManager extends TinkerJsonResourceReloadListener {
                 key = key.substring(0, key.length() - 1);
               }
               ResourceKey<Enchantment> enchantmentKey = ResourceKey.create(Registries.ENCHANTMENT, Identifier.parse(key));
-              Optional<Holder.Reference<Enchantment>> enchantment = registryAccess.lookupOrThrow(Registries.ENCHANTMENT).get(enchantmentKey);
+              Optional<Holder.Reference<Enchantment>> enchantment = registryLookup.lookupOrThrow(Registries.ENCHANTMENT).get(enchantmentKey);
               if (enchantment.isEmpty()) {
                 if (optional) {
                   TConstruct.LOG.debug("Skipping modifier " + modifierId + " due to unknown optional enchantment " + key);
@@ -288,6 +293,9 @@ public class ModifierManager extends TinkerJsonResourceReloadListener {
   /** Creates context for modifier parsing */
   public static TypedMapBuilder contextBuilder(Identifier modifier) {
     TypedMapBuilder builder = TypedMapBuilder.builder().put(ContextKey.ID, modifier).put(ContextKey.DEBUG, "Modifier " + modifier);
+    if (INSTANCE.registryLookup != null) {
+      builder.put(ContextKey.REGISTRY_LOOKUP, RegistryOps.create(JsonOps.INSTANCE, INSTANCE.registryLookup).lookupProvider);
+    }
     if (INSTANCE.registryAccess != null) {
       builder.put(TinkerContextKeys.REGISTRY_ACCESS, INSTANCE.registryAccess);
     }

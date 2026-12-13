@@ -8,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
@@ -304,7 +305,7 @@ public final class TinkerTools extends TinkerModule {
         if (entity instanceof Player player && player.isBlocking()) {
           player.stopUsingItem();
         }
-      }, EntityType.PLAYER);
+      }, EntityTypes.PLAYER);
     });
     ModifierHooks.init();
     ToolHooks.init();

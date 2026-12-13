@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.utils;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -9,7 +10,7 @@ public final class ItemTransferUtil {
   private ItemTransferUtil() {}
 
   public static void giveToPlayer(Player player, ItemStack stack) {
-    player.getInventory().placeItemBackInInventory(stack.copy());
+    player.getInventory().placeItemBackInInventory(stack.copy(), Prediction.SERVER_ONLY);
   }
 
   public static void giveToPlayer(Player player, ItemStack stack, int preferredSlot) {
@@ -30,7 +31,7 @@ public final class ItemTransferUtil {
       }
     }
     if (!stack.isEmpty()) {
-      inventory.placeItemBackInInventory(stack);
+      inventory.placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }
   }
 }

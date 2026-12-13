@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.json.loot;
 
+import net.minecraft.core.Holder;
+import java.util.Optional;
+import slimeknights.mantle.data.MantleCodecs;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 
 import com.google.common.collect.ImmutableList;
@@ -29,7 +32,7 @@ import java.util.List;
 public class AddToolDataFunction extends LootItemConditionalFunction {
   public static final Identifier ID = TConstruct.getResource("add_tool_data");
   private static final Codec<RandomMaterial> MATERIAL_CODEC = new LoadableCodec<>(RandomMaterial.LOADER);
-  public static final MapCodec<AddToolDataFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> commonFields(instance).and(instance.group(
+  public static final MapCodec<AddToolDataFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(MantleCodecs.LOOT_CONDITION.forGetter(function -> function.condition)).and(instance.group(
     Codec.floatRange(0, 1).optionalFieldOf("damage", 0.0f).forGetter(function -> function.damage),
     MATERIAL_CODEC.listOf().optionalFieldOf("materials", List.of()).forGetter(function -> function.materials)
   )).apply(instance, AddToolDataFunction::new));
@@ -39,7 +42,7 @@ public class AddToolDataFunction extends LootItemConditionalFunction {
   /** Fixed materials on the tool, any nulls in the list will randomize */
   private final List<RandomMaterial> materials;
 
-  protected AddToolDataFunction(List<LootItemCondition> conditionsIn, float damage, List<RandomMaterial> materials) {
+  protected AddToolDataFunction(Optional<Holder<LootItemCondition>> conditionsIn, float damage, List<RandomMaterial> materials) {
     super(conditionsIn);
     this.damage = damage;
     this.materials = materials;
@@ -109,7 +112,7 @@ public class AddToolDataFunction extends LootItemConditionalFunction {
 
     @Override
     public LootItemFunction build() {
-      return new AddToolDataFunction(getConditions(), damage, materials.build());
+      return new AddToolDataFunction(getCondition(), damage, materials.build());
     }
   }
 }

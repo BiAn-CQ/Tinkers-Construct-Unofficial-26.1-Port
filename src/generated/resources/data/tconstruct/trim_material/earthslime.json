@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_earthslime",
   "description": {
     "color": "#01CD4E",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.earthslime"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:earthslime"
 }

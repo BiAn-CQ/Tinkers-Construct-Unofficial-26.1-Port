@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.shared.command.subcommand;
 
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.Registry;
+import java.util.stream.Stream;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
 import com.google.gson.JsonObject;
@@ -152,7 +155,14 @@ public class GenerateMeltingRecipesCommand {
       }
 
       @Override
-      public void includeRootAdvancement() {}
+      public <S> HolderGetter<S> lookup(ResourceKey<? extends Registry<? extends S>> key) {
+        return access.lookupOrThrow(key);
+      }
+
+      @Override
+      public <S> Stream<Holder.Reference<S>> listContextElements(ResourceKey<? extends Registry<? extends S>> key) {
+        return access.lookupOrThrow(key).listElements();
+      }
 
       @Override
       public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
@@ -162,7 +172,7 @@ public class GenerateMeltingRecipesCommand {
       @Override
       public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement,
                          ICondition... conditions) {
-        JsonObject json = Recipe.CODEC.encodeStart(RegistryOps.create(JsonOps.INSTANCE, access), recipe).getOrThrow(JsonParseException::new).getAsJsonObject();
+        JsonObject json = Recipe.DIRECT_CODEC.encodeStart(RegistryOps.create(JsonOps.INSTANCE, access), recipe).getOrThrow(JsonParseException::new).getAsJsonObject();
         if (conditions.length > 0) {
           json.add("neoforge:conditions", ICondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(conditions)).getOrThrow(JsonParseException::new));
         }

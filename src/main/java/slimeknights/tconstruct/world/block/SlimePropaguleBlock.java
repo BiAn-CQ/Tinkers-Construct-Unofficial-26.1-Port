@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world.block;
 
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -110,23 +111,23 @@ public class SlimePropaguleBlock extends SlimeSaplingBlock {
   }
 
   @Override
-  public boolean isValidBonemealTarget(LevelReader pLevel, BlockPos pPos, BlockState state) {
+  public boolean isValidBonemealTarget(LevelReader pLevel, BlockPos pPos, BlockState state, BonemealSource source) {
     return !state.getValue(HANGING) || state.getValue(AGE) != 4;
   }
 
   @Override
-  public boolean isBonemealSuccess(Level pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState) {
+  public boolean isBonemealSuccess(Level pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState, BonemealSource source) {
     return pState.getValue(HANGING)
            ? pState.getValue(AGE) != 4
-           : super.isBonemealSuccess(pLevel, pRandom, pPos, pState);
+           : super.isBonemealSuccess(pLevel, pRandom, pPos, pState, source);
   }
 
   @Override
-  public void performBonemeal(ServerLevel pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState) {
+  public void performBonemeal(ServerLevel pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState, BonemealSource source) {
     if (pState.getValue(HANGING) && pState.getValue(AGE) != 4) {
       pLevel.setBlock(pPos, pState.cycle(AGE), 2);
     } else {
-      super.performBonemeal(pLevel, pRandom, pPos, pState);
+      super.performBonemeal(pLevel, pRandom, pPos, pState, source);
     }
   }
 }

@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_amethyst_bronze",
   "description": {
     "color": "#C687BD",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.amethyst_bronze"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:amethyst_bronze"
 }

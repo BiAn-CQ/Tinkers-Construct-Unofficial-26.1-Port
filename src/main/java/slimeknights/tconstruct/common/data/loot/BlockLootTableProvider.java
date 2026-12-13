@@ -1,8 +1,10 @@
 package slimeknights.tconstruct.common.data.loot;
 
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition;
+import net.minecraft.data.loot.LootTableSubProvider;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.Holder;
@@ -33,13 +35,12 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.nbt.NbtProvider;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.advancements.critereon.ItemAbilityPredicate;
 import slimeknights.mantle.loot.function.RetexturedLootFunction;
@@ -75,12 +76,12 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
   private static final NbtProvider BLOCK_ENTITY_NBT = ContextNbtProvider.INLINE_CODEC
     .parse(JsonOps.INSTANCE, new JsonPrimitive("block_entity")).getOrThrow();
 
-  protected BlockLootTableProvider(HolderLookup.Provider registries) {
-    super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
+  protected BlockLootTableProvider(LootTableSubProvider.Context output) {
+    super(Set.of(), FeatureFlags.REGISTRY.allFlags(), output);
   }
 
   private Holder.Reference<Enchantment> enchantment(ResourceKey<Enchantment> key) {
-    return registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+    return enchantments.getOrThrow(key);
   }
 
   @SuppressWarnings("deprecation")  // the vanilla registry is perfectly fine for our uses, will make migration away from forge registries easier
@@ -182,7 +183,7 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(block);
       }
     });
-    TinkerWorld.congealedSlime.forEach((slime, block) -> this.add(block, createSingleItemTableWithSilkTouch(block, TinkerCommons.slimeball.get(slime), ConstantValue.exactly(4))));
+    TinkerWorld.congealedSlime.forEach((slime, block) -> this.add(block, createSingleItemTableWithSilkTouch(block, TinkerCommons.slimeball.get(slime), ContextIntProviders.exactly(4))));
 
     // slime dirt and grass
     TinkerWorld.slimeDirt.forEach(this::dropSelf);
@@ -200,7 +201,7 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
     });
     this.add(TinkerWorld.slimeSapling.get(FoliageType.ENDER), sapling -> applyExplosionDecay(
       sapling, LootTable.lootTable().withPool(LootPool.lootPool()
-                                                           .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(sapling).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(MangrovePropaguleBlock.AGE, 4)))
+                                                           .when(MatchBlock.blockMatches(blocks, sapling, StatePropertiesPredicate.Builder.properties().hasProperty(MangrovePropaguleBlock.AGE, 4)))
                                                            .add(LootItem.lootTableItem(sapling)))));
     TinkerWorld.pottedSlimeSapling.forEach(this::dropPottedContents);
     TinkerWorld.pottedSlimeFern.forEach(this::dropPottedContents);
@@ -219,7 +220,7 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
     }
     // mangrove leaves do not drop saplings, they just drop sticks. We do slimeballs instead
     this.add(TinkerWorld.slimeLeaves.get(FoliageType.ENDER), leaves -> droppingSilkOrShears(leaves,
-      applyExplosionDecay(leaves, LootItem.lootTableItem(TinkerCommons.slimeball.get(SlimeType.ENDER)).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
+      applyExplosionDecay(leaves, LootItem.lootTableItem(TinkerCommons.slimeball.get(SlimeType.ENDER)).apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2))))
         .when(BonusLevelTableCondition.bonusLevelFlatChance(enchantment(Enchantments.FORTUNE), SLIME_LEAVES_STICK_CHANCES))));
     this.add(TinkerWorld.slimeFern.get(FoliageType.ENDER), BlockLootTableProvider::onlyShears);
 
@@ -257,8 +258,8 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
   private void addSmeltery() {
     this.dropSelf(TinkerSmeltery.grout.get());
     // controller
-    this.dropSelf(TinkerSmeltery.searedMelter.get());
-    this.dropSelf(TinkerSmeltery.searedHeater.get());
+    this.dropNameable(TinkerSmeltery.searedMelter.get());
+    this.dropNameable(TinkerSmeltery.searedHeater.get());
     this.dropTable(TinkerSmeltery.smelteryController.get());
 
     // smeltery component
@@ -280,15 +281,12 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
     this.dropTable(TinkerSmeltery.searedChute.get());
     this.dropTable(TinkerSmeltery.searedDuct.get());
 
-    Function<Block, LootTable.Builder> dropTank = block -> droppingWithFunctions(block, builder ->
-      builder.apply(COPY_NAME).apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
-        .include(TinkerModule.FLUID_STACK_COMPONENT.get())));
-    TinkerSmeltery.searedTank.forEach(block -> this.add(block, dropTank));
-    this.add(TinkerSmeltery.searedFluidCannon.get(), dropTank);
-    this.add(TinkerSmeltery.scorchedFluidCannon.get(), dropTank);
-    this.add(TinkerSmeltery.endFluidCannon.get(), dropTank);
-    this.add(TinkerSmeltery.searedLantern.get(), dropTank);
-    this.add(TinkerSmeltery.searedCastingTank.get(), dropTank);
+    TinkerSmeltery.searedTank.forEach(this::dropTank);
+    this.dropTank(TinkerSmeltery.searedFluidCannon.get());
+    this.dropTank(TinkerSmeltery.scorchedFluidCannon.get());
+    this.dropTank(TinkerSmeltery.endFluidCannon.get());
+    this.dropTank(TinkerSmeltery.searedLantern.get());
+    this.dropTank(TinkerSmeltery.searedCastingTank.get());
 
     // fluid
     this.dropSelf(TinkerSmeltery.searedFaucet.get());
@@ -306,7 +304,7 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
   private void addFoundry() {
     this.dropSelf(TinkerSmeltery.netherGrout.get());
     // controller
-    this.dropSelf(TinkerSmeltery.scorchedAlloyer.get());
+    this.dropNameable(TinkerSmeltery.scorchedAlloyer.get());
     this.dropTable(TinkerSmeltery.foundryController.get());
 
     // smeltery component
@@ -326,12 +324,8 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
     this.dropTable(TinkerSmeltery.scorchedChute.get());
     this.dropTable(TinkerSmeltery.scorchedDuct.get());
 
-    Function<Block, LootTable.Builder> dropTank = block -> droppingWithFunctions(block, builder ->
-      builder.apply(COPY_NAME)
-             .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
-               .include(TinkerModule.FLUID_STACK_COMPONENT.get())));
-    TinkerSmeltery.scorchedTank.forEach(block -> this.add(block, dropTank));
-    this.add(TinkerSmeltery.scorchedLantern.get(), dropTank);
+    TinkerSmeltery.scorchedTank.forEach(this::dropTank);
+    this.dropTank(TinkerSmeltery.scorchedLantern.get());
 
     // fluid
     this.dropSelf(TinkerSmeltery.scorchedFaucet.get());
@@ -353,16 +347,16 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
       .partial(ItemAbilityPredicate.TYPE, new ItemAbilityPredicate(ItemAbilities.SHEARS_DIG)).build()));
 
   private LootItemCondition.Builder silkTouchOrShears() {
-    return SHEARS.or(hasSilkTouch());
+    return AnyOfCondition.anyOf(SHEARS).or(hasSilkTouch());
   }
 
   protected static LootTable.Builder onlyShears(ItemLike item) {
-    return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1)).when(SHEARS).add(LootItem.lootTableItem(item)));
+    return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).when(SHEARS).add(LootItem.lootTableItem(item)));
   }
 
   /** Recreation of {@link #createShearsDispatchTable(Block, Builder)} using the tool action instead of the shears item */
   private LootTable.Builder droppingSilkOrShears(Block block, LootPoolEntryContainer.Builder<?> alternativeLootEntry) {
-    return createSelfDropDispatchTable(block, silkTouchOrShears(), alternativeLootEntry);
+    return createSelfDropDispatchTable(block, Holder.direct(silkTouchOrShears().build()), alternativeLootEntry);
   }
 
   /** Reimplementation of {@link #createLeavesDrops(Block, Block, float...)} dropping the sticks from the loot table */
@@ -376,7 +370,7 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
     SlimeType slime = foliageType.asSlime();
     if (slime != null) {
       return builder.withPool(
-        LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+        LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                 .when(silkTouchOrShears().invert())
                 .add(applyExplosionCondition(leaves, LootItem.lootTableItem(TinkerCommons.slimeball.get(slime)))
                        .when(BonusLevelTableCondition.bonusLevelFlatChance(enchantment(Enchantments.FORTUNE), 1 / 50f, 1 / 45f, 1 / 40f, 1 / 30f, 1 / 20f))));
@@ -385,7 +379,7 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
   }
 
   private LootTable.Builder droppingWithFunctions(Block block, Function<LootItem.Builder<?>,LootItem.Builder<?>> mapping) {
-    return LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1)).add(mapping.apply(LootItem.lootTableItem(block)))));
+    return LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(mapping.apply(LootItem.lootTableItem(block)))));
   }
 
   /**
@@ -436,7 +430,17 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
     this.dropSelf(object.getHangingSign());
   }
 
-  /** Copies a material block texture */
+  /** Preserves a custom block name on the dropped item. */
+  private void dropNameable(Block block) {
+    this.add(block, input -> droppingWithFunctions(input, builder -> builder.apply(COPY_NAME)));
+  }
+
+  private void dropTank(Block block) {
+    this.add(block, input -> droppingWithFunctions(input, builder ->
+      builder.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+        .include(TinkerModule.FLUID_STACK_COMPONENT.get()))));
+  }
+
   private final LootItemFunction.Builder COPY_NAME = CopyNameFunction.copyName(LootContext.BlockEntityTarget.BLOCK_ENTITY);
   /** Copies a material block texture */
   private final LootItemFunction.Builder COPY_MATERIAL = CopyCustomDataFunction.copyData(BLOCK_ENTITY_NBT).copy(IMaterialItem.MATERIAL_TAG, IMaterialItem.MATERIAL_TAG);
@@ -461,10 +465,10 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
   private void registerCluster(Block cluster, ItemLike drop) {
     this.add(cluster, block -> createSilkTouchDispatchTable(
       block, LootItem.lootTableItem(drop)
-        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F)))
+        .apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(4)))
         .apply(ApplyBonusCount.addOreBonusCount(enchantment(Enchantments.FORTUNE)))
-        .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(registries.lookupOrThrow(Registries.ITEM), ItemTags.CLUSTER_MAX_HARVESTABLES)))
-        .otherwise(applyExplosionDecay(block, LootItem.lootTableItem(drop).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))))));
+        .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(items, ItemTags.CLUSTER_MAX_HARVESTABLES)))
+        .otherwise(applyExplosionDecay(block, LootItem.lootTableItem(drop).apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(2)))))));
   }
 
   /** Adds all loot tables relevant to the given geode block set */

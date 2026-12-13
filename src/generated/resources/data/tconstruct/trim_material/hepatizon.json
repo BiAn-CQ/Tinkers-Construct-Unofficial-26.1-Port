@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_hepatizon",
   "description": {
     "color": "#60496B",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.hepatizon"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:hepatizon"
 }

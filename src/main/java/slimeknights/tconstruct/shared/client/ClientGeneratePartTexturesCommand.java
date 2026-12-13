@@ -289,9 +289,9 @@ public class ClientGeneratePartTexturesCommand {
   private static List<MaterialSpriteInfo> loadMaterialRenderInfoGenerators(ResourceManager manager, Predicate<MaterialVariantId> validMaterialId) {
     // first, we need to fetch all relevant JSON files
     Map<Identifier,JsonElement> jsons = new HashMap<>();
-    SimpleJsonResourceReloadListener.scanDirectoryWithModifier(
+    SimpleJsonResourceReloadListener.scanDirectory(
       manager, FileToIdConverter.json(MaterialRenderInfoLoader.FOLDER), com.mojang.serialization.JsonOps.INSTANCE,
-      TinkerJsonResourceReloadListener.JSON_ELEMENT_CODEC, jsons, ignored -> {});
+      TinkerJsonResourceReloadListener.JSON_ELEMENT_CODEC, jsons);
     // final results map from texture name to sprite info
     Map<Identifier,MaterialSpriteInfo> builder = new HashMap<>();
 

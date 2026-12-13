@@ -1,5 +1,4 @@
 {
-  "asset_name": "tconstruct_tconstruct_knightslime",
   "description": {
     "color": "#B771FF",
     "translate": "trim_material.tconstruct.format",
@@ -8,5 +7,6 @@
         "translate": "material.tconstruct.knightslime"
       }
     ]
-  }
+  },
+  "palette_id": "tconstruct:knightslime"
 }

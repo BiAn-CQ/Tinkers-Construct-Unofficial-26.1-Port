@@ -25,7 +25,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "tconstruct:smeltery/seared/seared_brick_kiln_fallback_1"
+        "recipes": "tconstruct:smeltery/seared/seared_brick_kiln_fallback_1"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

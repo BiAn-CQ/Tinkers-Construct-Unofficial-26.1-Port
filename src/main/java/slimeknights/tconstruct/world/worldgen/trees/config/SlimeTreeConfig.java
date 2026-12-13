@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.world.worldgen.trees.config;
 
+import net.minecraft.world.level.levelgen.feature.stateproviders.SimpleStateProvider;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.NoArgsConstructor;
@@ -8,15 +10,14 @@ import lombok.experimental.Accessors;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
-public class SlimeTreeConfig implements FeatureConfiguration {
+public class SlimeTreeConfig {
 
-  public static final Codec<SlimeTreeConfig> CODEC = RecordCodecBuilder.create((treeConfig) -> treeConfig.group(
-    BlockStateProvider.CODEC.fieldOf("trunk_provider").forGetter(instance -> instance.trunkProvider),
-    BlockStateProvider.CODEC.fieldOf("leaves_provider").forGetter(instance -> instance.leavesProvider),
-    BlockStateProvider.CODEC.fieldOf("vines_provider").forGetter(instance -> instance.vinesProvider),
+  public static final MapCodec<SlimeTreeConfig> CODEC = RecordCodecBuilder.mapCodec((treeConfig) -> treeConfig.group(
+    BlockStateProvider.DIRECT_CODEC.fieldOf("trunk_provider").forGetter(instance -> instance.trunkProvider),
+    BlockStateProvider.DIRECT_CODEC.fieldOf("leaves_provider").forGetter(instance -> instance.leavesProvider),
+    BlockStateProvider.DIRECT_CODEC.fieldOf("vines_provider").forGetter(instance -> instance.vinesProvider),
     Codec.INT.fieldOf("base_height").orElse(0).forGetter(instance -> instance.baseHeight),
     Codec.INT.fieldOf("random_height").orElse(0).forGetter(instance -> instance.randomHeight),
     Codec.BOOL.fieldOf("can_double_height").orElse(false).forGetter(instance -> instance.canDoubleHeight),
@@ -47,7 +48,7 @@ public class SlimeTreeConfig implements FeatureConfiguration {
   @NoArgsConstructor
   @Accessors(fluent = true)
   public static class Builder {
-    private static final BlockStateProvider AIR_PROVIDER = BlockStateProvider.simple(Blocks.AIR);
+    private static final BlockStateProvider AIR_PROVIDER = new SimpleStateProvider(Blocks.AIR.defaultBlockState());
 
     @Setter
     private BlockStateProvider trunkProvider = AIR_PROVIDER;
@@ -70,12 +71,12 @@ public class SlimeTreeConfig implements FeatureConfiguration {
 
     /** Sets the trunk */
     public Builder trunk(Block block) {
-      return trunkProvider(BlockStateProvider.simple(block));
+      return trunkProvider(new SimpleStateProvider(block.defaultBlockState()));
     }
 
     /** Sets the leaves */
     public Builder leaves(Block block) {
-      return leavesProvider(BlockStateProvider.simple(block));
+      return leavesProvider(new SimpleStateProvider(block.defaultBlockState()));
     }
 
     /** Sets the vines */
@@ -87,7 +88,7 @@ public class SlimeTreeConfig implements FeatureConfiguration {
 
     /** Sets the vines */
     public Builder vines(BlockState block) {
-      return vinesProvider(BlockStateProvider.simple(block));
+      return vinesProvider(new SimpleStateProvider(block));
     }
 
     /** Sets the tree as a planted tree */

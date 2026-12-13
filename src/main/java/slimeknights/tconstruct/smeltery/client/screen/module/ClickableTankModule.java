@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.client.screen.module;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
@@ -16,9 +17,13 @@ public interface ClickableTankModule {
 
   /** Called when the tank module is clicked to determine if an action happened */
   default boolean tryClick(int checkX, int checkY, int button, int indexOffset) {
+    if (button != InputConstants.MOUSE_BUTTON_LEFT && button != InputConstants.MOUSE_BUTTON_RIGHT) {
+      return false;
+    }
     AbstractContainerMenu menu = getMenu();
     if (isHovered(checkX, checkY) && !menu.getCarried().isEmpty()) {
-      int index = button + indexOffset;
+      // The menu reserves consecutive actions for withdrawing and depositing a fluid.
+      int index = indexOffset + (button == InputConstants.MOUSE_BUTTON_LEFT ? 0 : 1);
       Minecraft minecraft = Minecraft.getInstance();
       assert minecraft.player != null && minecraft.gameMode != null;
       if (menu.clickMenuButton(minecraft.player, index)) {

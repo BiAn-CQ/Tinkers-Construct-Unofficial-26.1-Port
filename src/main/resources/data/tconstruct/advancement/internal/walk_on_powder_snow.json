@@ -2,33 +2,31 @@
   "criteria": {
     "has_boots": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "equipment": {
-                "feet": {
-                  "predicates": {
-                    "tconstruct:tool_stack": {
-                      "predicate": {
-                        "type": "tconstruct:has_volatile_key",
-                        "key": "tconstruct:snow_boots"
-                      }
+        "player": {
+          "entity": "this",
+          "predicate": {
+            "equipment": {
+              "feet": {
+                "predicates": {
+                  "tconstruct:tool_stack": {
+                    "predicate": {
+                      "type": "tconstruct:has_volatile_key",
+                      "key": "tconstruct:snow_boots"
                     }
                   }
                 }
-              },
-              "stepping_on": {
-                "block": {
-                  "blocks": [
-                    "minecraft:powder_snow"
-                  ]
-                }
+              }
+            },
+            "stepping_on": {
+              "block": {
+                "blocks": [
+                  "minecraft:powder_snow"
+                ]
               }
             }
-          }
-        ]
+          },
+          "type": "minecraft:entity_properties"
+        }
       },
       "trigger": "minecraft:location"
     }

@@ -30,13 +30,13 @@ class ItemTransferUtilTest extends slimeknights.tconstruct.test.CoreTestBootstra
         assertThat(received.getCount()).isEqualTo(1);
         received.setCount(0);
         return null;
-      }).when(inventory).placeItemBackInInventory(any(ItemStack.class));
+      }).when(inventory).placeItemBackInInventory(any(ItemStack.class), org.mockito.ArgumentMatchers.eq(net.minecraft.util.Prediction.SERVER_ONLY));
 
       ItemTransferUtil.giveToPlayer(player, output, 0);
 
       assertThat(held.getCount()).isEqualTo(4);
       assertThat(output.getCount()).isEqualTo(1);
-      verify(inventory).placeItemBackInInventory(any(ItemStack.class));
+      verify(inventory).placeItemBackInInventory(any(ItemStack.class), org.mockito.ArgumentMatchers.eq(net.minecraft.util.Prediction.SERVER_ONLY));
       verify(inventory, never()).add(anyInt(), any(ItemStack.class));
     }
   }
@@ -58,12 +58,12 @@ class ItemTransferUtilTest extends slimeknights.tconstruct.test.CoreTestBootstra
       ItemStack remainder = invocation.getArgument(0);
       assertThat(remainder.getCount()).isEqualTo(2);
       return null;
-    }).when(inventory).placeItemBackInInventory(any(ItemStack.class));
+    }).when(inventory).placeItemBackInInventory(any(ItemStack.class), org.mockito.ArgumentMatchers.eq(net.minecraft.util.Prediction.SERVER_ONLY));
 
     ItemTransferUtil.giveToPlayer(player, output, 0);
 
     assertThat(held.getCount()).isEqualTo(limit);
     assertThat(output.getCount()).isEqualTo(3);
-    verify(inventory).placeItemBackInInventory(any(ItemStack.class));
+    verify(inventory).placeItemBackInInventory(any(ItemStack.class), org.mockito.ArgumentMatchers.eq(net.minecraft.util.Prediction.SERVER_ONLY));
   }
 }

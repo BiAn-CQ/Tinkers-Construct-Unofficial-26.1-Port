@@ -301,7 +301,7 @@ public class CustomExplosion extends ServerExplosion {
     Holder<SoundEvent> sound = SoundEvents.GENERIC_EXPLODE;
     for (ServerPlayer player : level.players()) {
       if (player.distanceToSqr(center) < 4096.0D) {
-        player.connection.send(new ClientboundExplodePacket(center, radius, toBlow.size(), Optional.ofNullable(hitPlayers.get(player)), particle, sound, BLOCK_PARTICLES));
+        player.connection.send(new ClientboundExplodePacket(center, radius, toBlow.size(), Optional.ofNullable(hitPlayers.get(player)), particle, sound, BLOCK_PARTICLES, true));
       }
     }
   }

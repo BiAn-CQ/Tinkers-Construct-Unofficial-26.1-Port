@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tools.data;
 
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 import slimeknights.tconstruct.library.recipe.FluidTinkerIngredients;
@@ -11,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -92,8 +96,8 @@ import static slimeknights.mantle.Mantle.COMMON;
 import static slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe.getTemperature;
 
 public class ModifierRecipeProvider extends BaseRecipeProvider {
-  public ModifierRecipeProvider(net.minecraft.core.HolderLookup.Provider registries, RecipeOutput output) {
-    super(registries, output);
+  public ModifierRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+    super(recipes, advancements);
   }
 
   @Override
@@ -419,7 +423,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .save(consumer, prefix(ModifierIds.padded, upgradeFolder));
     ModifierRecipeBuilder.modifier(TinkerModifiers.severing)
                          .addInput(TinkerTags.Items.WITHER_BONES)
-                         .addInput(Items.LIGHTNING_ROD)
+                         .addInput(Items.LIGHTNING_ROD.weathering().unaffected())
                          .addInput(TinkerTags.Items.WITHER_BONES)
                          .addInput(Items.TNT)
                          .setMaxLevel(3) // max +25% head drop chance, combine with +15% chance from luck
@@ -1308,11 +1312,11 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .saveSalvage(consumer, prefix(ModifierIds.autosmelt, abilitySalvage))
                          .save(consumer, prefix(ModifierIds.autosmelt, abilityFolder));
     ModifierRecipeBuilder.modifier(ModifierIds.channeling)
-      .addInput(Blocks.LIGHTNING_ROD)
+      .addInput(Blocks.LIGHTNING_ROD.weathering().unaffected())
       .addInput(Blocks.CREEPER_HEAD)
-      .addInput(Blocks.LIGHTNING_ROD)
-      .addInput(Blocks.LIGHTNING_ROD)
-      .addInput(Blocks.LIGHTNING_ROD)
+      .addInput(Blocks.LIGHTNING_ROD.weathering().unaffected())
+      .addInput(Blocks.LIGHTNING_ROD.weathering().unaffected())
+      .addInput(Blocks.LIGHTNING_ROD.weathering().unaffected())
       .setMaxLevel(1).checkTraitLevel()
       .setSlots(SlotType.ABILITY, 1)
       .setTools(ingredientFromTags(TinkerTags.Items.MELEE_WEAPON, TinkerTags.Items.FISHING_RODS))
@@ -1945,23 +1949,23 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
   private void addHeadRecipes(RecipeOutput consumer) {
     String folder = "tools/severing/";
     // first, beheading
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.ZOMBIE), Items.ZOMBIE_HEAD)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.ZOMBIE), Items.ZOMBIE_HEAD)
 												 .save(consumer, location(folder + "zombie_head"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.SKELETON), Items.SKELETON_SKULL)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.SKELETON), Items.SKELETON_SKULL)
 												 .save(consumer, location(folder + "skeleton_skull"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.WITHER_SKELETON), Items.WITHER_SKELETON_SKULL)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.WITHER_SKELETON), Items.WITHER_SKELETON_SKULL)
       .save(consumer, location(folder + "wither_skeleton_skull"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.WITHER), Items.WITHER_SKELETON_SKULL).rareMob()
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.WITHER), Items.WITHER_SKELETON_SKULL).rareMob()
       .save(consumer, location(folder + "wither_salvage"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.CREEPER), Items.CREEPER_HEAD)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.CREEPER), Items.CREEPER_HEAD)
 												 .save(consumer, location(folder + "creeper_head"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.PIGLIN), Items.PIGLIN_HEAD)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.PIGLIN), Items.PIGLIN_HEAD)
                          .save(consumer, location(folder + "piglin_head"));
     SpecialSeveringRecipeBuilder.serializer(TinkerModifiers.playerBeheadingSerializer).rareMob().save(consumer, location(folder + "player_head"));
     SpecialSeveringRecipeBuilder.serializer(TinkerModifiers.snowGolemBeheadingSerializer).save(consumer, location(folder + "snow_golem_head"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.IRON_GOLEM), Blocks.CARVED_PUMPKIN)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.IRON_GOLEM), Blocks.CARVED_PUMPKIN)
                          .save(consumer, location(folder + "iron_golem_head"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.ENDER_DRAGON), Items.DRAGON_HEAD).rareMob()
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.ENDER_DRAGON), Items.DRAGON_HEAD).rareMob()
                          .save(consumer, location(folder + "ender_dragon_head"));
     TinkerWorld.headItems.forEach((type, head) -> {
       if (type.isNatural()) {
@@ -1973,29 +1977,29 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     // other body parts
     // hostile
     // beeyeing
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.SPIDER, EntityType.CAVE_SPIDER), Items.SPIDER_EYE)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.SPIDER, EntityTypes.CAVE_SPIDER), Items.SPIDER_EYE)
                          .save(consumer, location(folder + "spider_eye"));
     // besilking
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.SPIDER, EntityType.CAVE_SPIDER), Items.COBWEB)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.SPIDER, EntityTypes.CAVE_SPIDER), Items.COBWEB)
                          .save(consumer, location(folder + "cobweb"));
     // be-internal-combustion-device
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.CREEPER), Blocks.TNT)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.CREEPER), Blocks.TNT)
                          .save(consumer, location(folder + "creeper_tnt"));
     // bemembraning?
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.PHANTOM), Items.PHANTOM_MEMBRANE)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.PHANTOM), Items.PHANTOM_MEMBRANE)
                          .save(consumer, location(folder + "phantom_membrane"));
     // beshelling
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.SHULKER), Items.SHULKER_SHELL)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.SHULKER), Items.SHULKER_SHELL)
                          .save(consumer, location(folder + "shulker_shell"));
     // deboning
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.SKELETON, EntityType.SKELETON_HORSE, EntityType.STRAY), ItemOutput.fromItem(Items.BONE, 2))
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.SKELETON, EntityTypes.SKELETON_HORSE, EntityTypes.STRAY), ItemOutput.fromItem(Items.BONE, 2))
                          .save(consumer, location(folder + "skeleton_bone"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.WITHER_SKELETON), ItemOutput.fromItem(TinkerMaterials.necroticBone, 2))
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.WITHER_SKELETON), ItemOutput.fromItem(TinkerMaterials.necroticBone, 2))
                          .save(consumer, location(folder + "wither_skeleton_bone"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.BLAZE), ItemOutput.fromItem(Items.BLAZE_ROD, 2))
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.BLAZE), ItemOutput.fromItem(Items.BLAZE_ROD, 2))
                          .save(consumer, location(folder + "blaze_rod"));
     // desliming (you cut off a chunk of slime)
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.SLIME), Items.SLIME_BALL)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.SLIME), Items.SLIME_BALL)
                          .save(consumer, location(folder + "earthslime_ball"));
     SeveringRecipeBuilder.severing(EntityIngredient.of(TinkerWorld.skySlimeEntity.get()), TinkerCommons.slimeball.get(SlimeType.SKY))
                          .save(consumer, location(folder + "skyslime_ball"));
@@ -2003,25 +2007,25 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
                          .save(consumer, location(folder + "enderslime_ball"));
     SeveringRecipeBuilder.severing(EntityIngredient.of(TinkerWorld.terracubeEntity.get()), Items.CLAY_BALL)
                          .save(consumer, location(folder + "terracube_clay"));
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.MAGMA_CUBE), Items.MAGMA_CREAM)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.MAGMA_CUBE), Items.MAGMA_CREAM)
                          .save(consumer, location(folder + "magma_cream"));
     // descaling? I don't know what to call those
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.GUARDIAN, EntityType.ELDER_GUARDIAN), ItemOutput.fromItem(Items.PRISMARINE_SHARD, 2))
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.GUARDIAN, EntityTypes.ELDER_GUARDIAN), ItemOutput.fromItem(Items.PRISMARINE_SHARD, 2))
                          .save(consumer, location(folder + "guardian_shard"));
 
     // passive
     // befeating
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.RABBIT), Items.RABBIT_FOOT)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.RABBIT), Items.RABBIT_FOOT)
                          .noChildOutput()
 												 .save(consumer, location(folder + "rabbit_foot"));
     // befeathering
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.CHICKEN), ItemOutput.fromItem(Items.FEATHER, 2))
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.CHICKEN), ItemOutput.fromItem(Items.FEATHER, 2))
                          .noChildOutput()
                          .save(consumer, location(folder + "chicken_feather"));
     // beshrooming
     SpecialSeveringRecipeBuilder.serializer(TinkerModifiers.mooshroomDemushroomingSerializer).save(consumer, location(folder + "mooshroom_shroom"));
     // beshelling
-    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityType.TURTLE), Items.TURTLE_HELMET)
+    SeveringRecipeBuilder.severing(EntityIngredient.of(EntityTypes.TURTLE), Items.TURTLE_HELMET)
                          .setChildOutput(ItemOutput.fromItem(Items.TURTLE_SCUTE))
                          .save(consumer, location(folder + "turtle_shell"));
     // befleecing

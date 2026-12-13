@@ -80,7 +80,7 @@ public class ToolBuildingRecipeBuilder extends AbstractRecipeBuilder<ToolBuildin
 
   @Override
   public void save(RecipeOutput consumerIn, Identifier id) {
-    var advancementId = this.buildOptionalAdvancement(id, "parts");
+    var advancementId = this.buildOptionalAdvancement(consumerIn, id, "parts");
     if (tippedModifier != null) {
       if (extraMaterials.isEmpty()) {
         throw new IllegalArgumentException("Must have at least 1 material for modifier transform");

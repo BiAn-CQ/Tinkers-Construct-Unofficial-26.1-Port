@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.common.data;
 
-import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.minecraft.data.PackOutput;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -67,17 +68,27 @@ public final class TConstructDataGen {
   private TConstructDataGen() {}
 
   public static void init(IEventBus bus) {
+    bus.addListener(TConstructDataGen::gatherRegistries);
     bus.addListener(TConstructDataGen::gatherServerData);
     bus.addListener(TConstructDataGen::gatherClientData);
   }
 
-  private static void gatherServerData(GatherDataEvent.Server event) {
-    RegistrySetBuilder registries = new RegistrySetBuilder();
-    DamageTypeProvider.register(registries);
-    WorldgenProvider.register(registries);
-    TrimMaterialProvider.register(registries);
-    event.createDatapackRegistryObjects(registries);
+  private static void gatherRegistries(GatherDataRegistryEntriesEvent event) {
+    DamageTypeProvider.register(event);
+    WorldgenProvider.register(event);
+    TrimMaterialProvider.register(event);
+    event.add(Registries.LOOT_TABLE, new TConstructLootTableProvider());
+    event.recipe(CommonRecipeProvider::new);
+    event.recipe(WorldRecipeProvider::new);
+    event.recipe(GadgetRecipeProvider::new);
+    event.recipe(TableRecipeProvider::new);
+    event.recipe(SmelteryRecipeProvider::new);
+    event.recipe(MaterialRecipeProvider::new);
+    event.recipe(ToolsRecipeProvider::new);
+    event.recipe(ModifierRecipeProvider::new);
+  }
 
+  private static void gatherServerData(GatherDataEvent.Server event) {
     event.createBlockAndItemTags(BlockTagProvider::new, ItemTagProvider::new);
     event.createProvider(FluidTagProvider::new);
     event.createProvider(EntityTypeTagProvider::new);
@@ -90,10 +101,9 @@ public final class TConstructDataGen {
     event.createProvider(DamageTypeTagProvider::new);
     event.createProvider(InstrumentTagProvider::new);
 
-    event.createProvider(TConstructLootTableProvider::new);
-    event.createProvider(AdvancementsProvider::new);
-    event.createProvider(GlobalLootModifiersProvider::new);
-    event.createProvider(output -> new LootTableInjectionProvider(output, event.getLookupProvider()));
+    event.createProvider(output -> new AdvancementsProvider(output, event.getReloadableLookupProvider()));
+    event.createProvider(output -> new GlobalLootModifiersProvider(output, event.getReloadableLookupProvider()));
+    event.createProvider(output -> new LootTableInjectionProvider(output, event.getReloadableLookupProvider()));
     event.createProvider(ConfigurationDataProvider::new);
     event.createProvider(AncientToolTradeProvider::new);
 
@@ -114,14 +124,6 @@ public final class TConstructDataGen {
     event.createProvider(ModifierProvider::new);
     event.createProvider(FluidEffectProvider::new);
 
-    event.addProvider(BaseRecipeProvider.runner(output, event.getLookupProvider(), "common recipes", CommonRecipeProvider::new));
-    event.addProvider(BaseRecipeProvider.runner(output, event.getLookupProvider(), "world recipes", WorldRecipeProvider::new));
-    event.addProvider(BaseRecipeProvider.runner(output, event.getLookupProvider(), "gadget recipes", GadgetRecipeProvider::new));
-    event.addProvider(BaseRecipeProvider.runner(output, event.getLookupProvider(), "table recipes", TableRecipeProvider::new));
-    event.addProvider(BaseRecipeProvider.runner(output, event.getLookupProvider(), "smeltery recipes", SmelteryRecipeProvider::new));
-    event.addProvider(BaseRecipeProvider.runner(output, event.getLookupProvider(), "material recipes", MaterialRecipeProvider::new));
-    event.addProvider(BaseRecipeProvider.runner(output, event.getLookupProvider(), "tool recipes", ToolsRecipeProvider::new));
-    event.addProvider(BaseRecipeProvider.runner(output, event.getLookupProvider(), "modifier recipes", ModifierRecipeProvider::new));
   }
 
   private static void gatherClientData(GatherDataEvent.Client event) {

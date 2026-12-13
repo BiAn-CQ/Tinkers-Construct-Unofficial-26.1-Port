@@ -98,7 +98,7 @@ public class MoldingRecipeBuilder extends AbstractRecipeBuilder<MoldingRecipeBui
     if (material == TinkerIngredients.EMPTY) {
       throw new IllegalStateException("Missing material for molding recipe");
     }
-    var advancementId = buildOptionalAdvancement(id, "molding");
+    var advancementId = buildOptionalAdvancement(consumer, id, "molding");
     saveRecipe(consumer, id, new MoldingRecipe(recipeType, serializer, id, material, pattern, patternConsumed, output), advancementId);
   }
 

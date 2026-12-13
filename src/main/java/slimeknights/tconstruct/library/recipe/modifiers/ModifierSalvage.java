@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.modifiers;
 
+import slimeknights.tconstruct.common.recipe.IIndexedRecipe;
+
 import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
@@ -27,7 +29,7 @@ import slimeknights.tconstruct.tools.TinkerModifiers;
 /**
  * Shared logic for main types of salvage recipes
  */
-public class ModifierSalvage implements ICustomOutputRecipe<IEmptyContainer> {
+public class ModifierSalvage implements ICustomOutputRecipe<IEmptyContainer>, IIndexedRecipe {
   public static final RecordLoadable<ModifierSalvage> LOADER = RecordLoadable.create(
     ContextKey.ID.requiredField(),
     IngredientLoadable.DISALLOW_EMPTY.requiredField("tools", r -> r.toolIngredient),
@@ -60,6 +62,10 @@ public class ModifierSalvage implements ICustomOutputRecipe<IEmptyContainer> {
     this.modifier = modifier;
     this.level = level;
     this.slots = slots;
+  }
+
+  @Override
+  public void addToRecipeIndex() {
     ModifierRecipeLookup.addSalvage(this);
   }
 

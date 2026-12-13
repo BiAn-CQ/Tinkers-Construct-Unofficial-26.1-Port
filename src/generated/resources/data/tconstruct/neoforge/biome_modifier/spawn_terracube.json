@@ -1,10 +1,15 @@
 {
   "type": "neoforge:add_spawns",
   "biomes": "#tconstruct:spawns/terracube",
-  "spawners": {
-    "type": "tconstruct:terracube",
-    "maxCount": 4,
-    "minCount": 2,
-    "weight": 10
-  }
+  "spawners": [
+    {
+      "type": "tconstruct:terracube",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      },
+      "weight": 10
+    }
+  ]
 }

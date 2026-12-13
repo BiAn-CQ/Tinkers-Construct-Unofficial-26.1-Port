@@ -68,7 +68,7 @@ public class PartRecipeBuilder extends AbstractRecipeBuilder<PartRecipeBuilder> 
     if (this.pattern == null) {
       throw new IllegalStateException("recipe " + id + " has no pattern associated with it");
     }
-    var advancementId = this.buildOptionalAdvancement(id, "parts");
+    var advancementId = this.buildOptionalAdvancement(consumerIn, id, "parts");
     saveRecipe(consumerIn, id, new PartRecipe(id, group, pattern, patternItem, cost, allowUncraftable, output, outputAmount), advancementId);
   }
 }

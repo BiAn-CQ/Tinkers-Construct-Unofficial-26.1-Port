@@ -143,25 +143,25 @@ public class ModifierClientEvents {
     float zSwing = -0.4F * Mth.sin(attackValue * (float)Math.PI);
     poseStack.translate(invert * (xSwing + 0.64000005F), ySwing - 0.6F - inverseArmHeight * 0.6F,
       zSwing - 0.71999997F);
-    poseStack.mulPose(Axis.YP.rotationDegrees(invert * 45.0F));
+    poseStack.rotate(Axis.YP.rotationDegrees(invert * 45.0F));
     float zSwingRotation = Mth.sin(attackValue * attackValue * (float)Math.PI);
     float ySwingRotation = Mth.sin(sqrtAttack * (float)Math.PI);
-    poseStack.mulPose(Axis.YP.rotationDegrees(invert * ySwingRotation * 70.0F));
-    poseStack.mulPose(Axis.ZP.rotationDegrees(invert * zSwingRotation * -20.0F));
+    poseStack.rotate(Axis.YP.rotationDegrees(invert * ySwingRotation * 70.0F));
+    poseStack.rotate(Axis.ZP.rotationDegrees(invert * zSwingRotation * -20.0F));
     poseStack.translate(invert * -1.0F, 3.6F, 3.5F);
-    poseStack.mulPose(Axis.ZP.rotationDegrees(invert * 120.0F));
-    poseStack.mulPose(Axis.XP.rotationDegrees(200.0F));
-    poseStack.mulPose(Axis.YP.rotationDegrees(invert * -135.0F));
+    poseStack.rotate(Axis.ZP.rotationDegrees(invert * 120.0F));
+    poseStack.rotate(Axis.XP.rotationDegrees(200.0F));
+    poseStack.rotate(Axis.YP.rotationDegrees(invert * -135.0F));
     poseStack.translate(invert * 5.6F, 0.0F, 0.0F);
 
-    AvatarRenderer<AbstractClientPlayer> renderer = minecraft.getEntityRenderDispatcher().getPlayerRenderer(player);
+    AvatarRenderer<?> renderer = (AvatarRenderer<?>) minecraft.getEntityRenderDispatcher().getRenderer(player);
     Identifier skin = player.getSkin().body().texturePath();
     if (rightArm) {
       renderer.renderRightHand(poseStack, submitNodeCollector, lightCoords, skin,
-        player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), player);
+        player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
     } else {
       renderer.renderLeftHand(poseStack, submitNodeCollector, lightCoords, skin,
-        player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE), player);
+        player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
     }
   }
 
@@ -294,7 +294,7 @@ public class ModifierClientEvents {
   public static void renderHotbar(RenderGuiLayerEvent.Post event) {
     Minecraft mc = Minecraft.getInstance();
     Player player = mc.player;
-    if (mc.options.hideGui || !event.getName().equals(VanillaGuiLayers.HOTBAR) || player == null || player != mc.getCameraEntity()) {
+    if (mc.gui.hud.isHidden() || !event.getName().equals(VanillaGuiLayers.HOTBAR) || player == null || player != mc.getCameraEntity()) {
       return;
     }
     boolean renderShield = Config.CLIENT.renderShieldSlotItem.get() && !nextOffhand.isEmpty();

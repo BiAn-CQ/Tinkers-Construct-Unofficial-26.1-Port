@@ -1,4 +1,6 @@
 package slimeknights.tconstruct.test;
+
+import net.minecraft.world.entity.EntityTypes;
 /*
 import com.google.common.collect.ImmutableList;
 import net.minecraft.entity.EntityType;
@@ -11,7 +13,7 @@ import net.minecraft.world.World;
 public class TestLivingEntity extends LivingEntity {
 
   public static LivingEntity getTestLivingEntity() {
-    return new TestLivingEntity(EntityType.PLAYER, new TestWorld(false));
+    return new TestLivingEntity(EntityTypes.PLAYER, new TestWorld(false));
   }
 
   public TestLivingEntity(EntityType<? extends LivingEntity> entityType, World world) {

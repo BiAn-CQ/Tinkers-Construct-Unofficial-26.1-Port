@@ -17,6 +17,7 @@ import slimeknights.tconstruct.library.recipe.melting.IMeltingContainer.IOreRate
 import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInventory;
 import slimeknights.tconstruct.smeltery.block.entity.multiblock.HeatingStructureMultiblock;
 import slimeknights.tconstruct.smeltery.block.entity.multiblock.HeatingStructureMultiblock.StructureData;
+import slimeknights.tconstruct.test.CoreTestBootstrap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,7 +25,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class HeatingStructureBlockEntityTest {
+class HeatingStructureBlockEntityTest extends CoreTestBootstrap {
   @Test
   void removalInvalidatesStructureAndDropsUnmeltedItems() {
     BlockEntityType<?> type = mock(BlockEntityType.class);

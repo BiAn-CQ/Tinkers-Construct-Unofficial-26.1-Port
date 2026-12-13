@@ -183,7 +183,7 @@ public class MaterialCastingRecipeBuilder extends AbstractRecipeBuilder<Material
     if (this.itemCost <= 0) {
       throw new IllegalStateException("Material casting recipes require a positive amount of fluid");
     }
-    var advancementId = this.buildOptionalAdvancement(id, "casting");
+    var advancementId = this.buildOptionalAdvancement(consumer, id, "casting");
     if (result != null) {
       saveRecipe(consumer, id, new MaterialCastingRecipe(recipeType, recipeSerializer, id, group, cast, itemCost, result, allowedMaterials, castPurpose != CastPurpose.CATALYST, switchSlots), advancementId);
     } else if (resultTool != null) {

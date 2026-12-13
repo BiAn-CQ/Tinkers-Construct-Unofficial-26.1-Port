@@ -3,7 +3,7 @@ package slimeknights.tconstruct.smeltery.block.entity.inventory;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
 import slimeknights.mantle.inventory.SingleItemHandler;
-import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
+import slimeknights.tconstruct.smeltery.block.entity.module.SolidFuelModule;
 
 /**
  * Item handler holding the heater inventory
@@ -16,6 +16,6 @@ public class HeaterItemHandler extends SingleItemHandler<MantleBlockEntity> {
   @Override
   protected boolean isItemValid(ItemStack stack) {
     // fuel module divides by 4, so anything 3 or less is treated as 0
-    return stack.getBurnTime(TinkerRecipeTypes.FUEL.get(), parent.getLevel().fuelValues()) > 3;
+    return SolidFuelModule.getBurnTime(stack, parent) > 3;
   }
 }

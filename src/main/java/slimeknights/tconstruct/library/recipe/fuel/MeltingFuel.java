@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.fuel;
 
+import slimeknights.tconstruct.common.recipe.IIndexedRecipe;
+
 import slimeknights.tconstruct.library.recipe.FluidTinkerIngredients;
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
@@ -26,7 +28,7 @@ import java.util.List;
  * Recipe for a fuel for the melter or smeltery
  */
 @Getter
-public class MeltingFuel implements ICustomOutputRecipe<IFluidContainer> {
+public class MeltingFuel implements ICustomOutputRecipe<IFluidContainer>, IIndexedRecipe {
   public static final RecordLoadable<MeltingFuel> LOADER = RecordLoadable.create(
     ContextKey.ID.requiredField(),
     FluidIngredient.LOADABLE.defaultField("fluid", FluidTinkerIngredients.EMPTY, r -> r.input),
@@ -59,7 +61,10 @@ public class MeltingFuel implements ICustomOutputRecipe<IFluidContainer> {
     this.duration = duration;
     this.temperature = temperature;
     this.rate = rate;
-    // register this recipe with the lookup
+  }
+
+  @Override
+  public void addToRecipeIndex() {
     MeltingFuelLookup.addFuel(this);
   }
 

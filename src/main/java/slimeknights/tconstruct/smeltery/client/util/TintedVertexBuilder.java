@@ -55,6 +55,12 @@ public class TintedVertexBuilder implements VertexConsumer {
   }
 
   @Override
+  public VertexConsumer setUv3(float u, float v) {
+    inner.setUv3(u, v);
+    return this;
+  }
+
+  @Override
   public VertexConsumer setNormal(float x, float y, float z) {
     inner.setNormal(x, y, z);
     return this;

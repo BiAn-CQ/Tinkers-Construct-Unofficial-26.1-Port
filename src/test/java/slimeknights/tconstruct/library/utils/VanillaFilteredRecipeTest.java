@@ -38,7 +38,7 @@ class VanillaFilteredRecipeTest extends CoreTestBootstrap {
     when(recipe.getFilteredRecipes(access)).thenReturn(List.of(display));
     RecipeHolder<CraftingRecipe> holder = new RecipeHolder<>(ResourceKey.create(Registries.RECIPE,
       Identifier.fromNamespaceAndPath("tconstruct", "tools/modifiers/tasty_crafting_table")), recipe);
-    TinkerRecipeHelper.setClientRecipeMap(RecipeMap.create(List.of(holder)));
+    TinkerRecipeHelper.setClientRecipeMap(RecipeMap.createClient(List.of(holder)));
 
     assertThat(VanillaFilteredRecipe.getRecipes(access, manager, RecipeType.CRAFTING,
       AbstractCraftingTinkeringRecipe.class)).containsExactly(display);

@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
-      "model": "tconstruct:block/wood/bloodshroom/hanging_sign"
+    "facing=south": {
+      "model": "tconstruct:block/wood/bloodshroom/wall_hanging_sign"
+    },
+    "facing=west": {
+      "model": "tconstruct:block/wood/bloodshroom/wall_hanging_sign",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "tconstruct:block/wood/bloodshroom/wall_hanging_sign",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "tconstruct:block/wood/bloodshroom/wall_hanging_sign",
+      "y": 270
     }
   }
 }

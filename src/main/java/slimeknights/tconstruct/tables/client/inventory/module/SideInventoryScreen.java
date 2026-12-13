@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory.module;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -302,7 +303,7 @@ public class SideInventoryScreen<P extends MultiModuleScreen<?>, C extends Abstr
 
   @Override
   public boolean handleMouseClicked(double mouseX, double mouseY, int mouseButton) {
-    if (mouseButton == 0 && this.slider.isEnabled()) {
+    if (mouseButton == InputConstants.MOUSE_BUTTON_LEFT && this.slider.isEnabled()) {
       this.slider.handleMouseClicked((int) mouseX, (int) mouseY, mouseButton);
     }
 

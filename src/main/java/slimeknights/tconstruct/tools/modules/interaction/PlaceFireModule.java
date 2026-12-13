@@ -91,7 +91,7 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
   }
 
   /** Ignites the given block */
-  private static boolean ignite(Level world, BlockPos pos, BlockState state, Direction sideHit, Direction horizontalFacing, @Nullable Player player) {
+  private static boolean ignite(Level world, BlockPos pos, BlockState state, Direction sideHit, Direction horizontalFacing, @Nullable Player player, ItemStack tool) {
     // campfires first
     if (CampfireBlock.canLight(state) || CandleBlock.canLight(state) || CandleCakeBlock.canLight(state)) {
       world.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, world.getRandom().nextFloat() * 0.4F + 0.8F);
@@ -102,7 +102,7 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
 
     // ignite the TNT
     if (state.getBlock() instanceof TntBlock tnt) {
-      tnt.onCaughtFire(state, world, pos, sideHit, player);
+      tnt.onCaughtFire(state, world, pos, sideHit, player, tool);
       world.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
       return true;
     }
@@ -162,21 +162,21 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
     ItemStack stack = context.getItemInHand();
     EquipmentSlot slotType = source.getSlot(context.getHand());
     if (!targetingFire) {
-      didIgnite = ignite(world, pos, state, sideHit, horizontalFacing, player);
+      didIgnite = ignite(world, pos, state, sideHit, horizontalFacing, player, stack);
       if (didIgnite && ToolDamageUtil.damage(tool, 1, player, stack, modifier.getId())) {
         if (player != null) {
-          player.onEquippedItemBroken(stack.getItem(), slotType);
+          player.onEquippedItemBroken(stack, slotType);
         }
         return (world.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
       }
     }
     // ignite the edges, if any worked return success
     for (BlockPos target : targets) {
-      if (ignite(world, target, world.getBlockState(target), sideHit, horizontalFacing, player)) {
+      if (ignite(world, target, world.getBlockState(target), sideHit, horizontalFacing, player, stack)) {
         didIgnite = true;
         if (ToolDamageUtil.damage(tool, 1, player, stack, modifier.getId())) {
           if (player != null) {
-            player.onEquippedItemBroken(stack.getItem(), slotType);
+            player.onEquippedItemBroken(stack, slotType);
           }
           break;
         }

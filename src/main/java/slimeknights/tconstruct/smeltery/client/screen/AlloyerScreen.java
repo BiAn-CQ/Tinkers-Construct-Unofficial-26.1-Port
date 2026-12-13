@@ -136,7 +136,7 @@ public class AlloyerScreen extends AbstractContainerScreen<AlloyerContainerMenu>
     double mouseY = event.y();
     int button = event.button();
     assert minecraft != null && minecraft.player != null && minecraft.gameMode != null;
-    if (!minecraft.player.isSpectator() && (button == 0 || button == 1) && !menu.getCarried().isEmpty()) {
+    if (!minecraft.player.isSpectator() && !menu.getCarried().isEmpty()) {
       int checkX = (int)mouseX - leftPos;
       int checkY = (int)mouseY - topPos;
 

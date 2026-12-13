@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.gadgets;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.Compostable;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
@@ -62,7 +66,7 @@ public final class TinkerGadgets extends TinkerModule {
   /*
    * Blocks
    */
-  public static final ItemObject<PunjiBlock> punji = BLOCKS.register("punji", () -> new PunjiBlock(builder(MapColor.PLANT, SoundType.GRASS).strength(3.0F).speedFactor(0.4F).noOcclusion().pushReaction(PushReaction.DESTROY)), TOOLTIP_BLOCK_ITEM);
+  public static final ItemObject<PunjiBlock> punji = BLOCKS.register("punji", () -> new PunjiBlock(builder(MapColor.PLANT, SoundType.GRASS).strength(3.0F).speedFactor(0.4F).noOcclusion().pushReaction(PushReaction.POPPED)), TOOLTIP_BLOCK_ITEM);
 
   /*
    * Items
@@ -91,7 +95,7 @@ public final class TinkerGadgets extends TinkerModule {
   public static final EnumObject<FoliageType,FoodCakeBlock> cake;
   public static final ItemObject<FoodCakeBlock> magmaCake;
   static {
-    Supplier<BlockBehaviour.Properties> CAKE = () -> builder(SoundType.WOOL).forceSolidOn().strength(0.5F).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY);
+    Supplier<BlockBehaviour.Properties> CAKE = () -> builder(SoundType.WOOL).forceSolidOn().strength(0.5F).sound(SoundType.WOOL).pushReaction(PushReaction.POPPED);
     Function<FoodCakeBlock,FoodCakeItem> cakeItem = block -> new FoodCakeItem(block, itemProperties(UNSTACKABLE_PROPS));
     cake = BLOCKS.registerEnum(FoliageType.values(), "cake", type -> {
       if (type == FoliageType.ICHOR) {
@@ -165,12 +169,16 @@ public final class TinkerGadgets extends TinkerModule {
    * Events
    */
   @SubscribeEvent
+  void addCompostableComponents(ModifyDefaultComponentsEvent event) {
+    var compostable = new Compostable(ContextIntProviders.COMPOSTABLE_ALWAYS_ADD_ONE);
+    cake.forEach(block -> event.modify(block, (changes, registries, key) -> changes.set(DataComponents.COMPOSTABLE, compostable)));
+    event.modify(magmaCake, (changes, registries, key) -> changes.set(DataComponents.COMPOSTABLE, compostable));
+  }
+
+  @SubscribeEvent
   void commonSetup(final FMLCommonSetupEvent event) {
     PiggybackCapability.register();
     event.enqueueWork(() -> {
-      cake.forEach(block -> ComposterBlock.COMPOSTABLES.put(block, 1.0f));
-      ComposterBlock.COMPOSTABLES.put(magmaCake.get(), 1.0f);
-
       DispenserBlock.registerBehavior(glowBall, new ShootProjectileDispenserBehavior(glowBallEntity.get()));
       DispenserBlock.registerBehavior(efln, new ShootProjectileDispenserBehavior(eflnEntity.get()));
       DispenserBlock.registerBehavior(flintShuriken, new ShootProjectileDispenserBehavior(flintShurikenEntity.get()));

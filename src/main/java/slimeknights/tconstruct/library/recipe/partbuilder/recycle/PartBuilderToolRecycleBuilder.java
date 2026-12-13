@@ -59,7 +59,7 @@ public class PartBuilderToolRecycleBuilder extends AbstractRecipeBuilder<PartBui
 
   @Override
   public void save(RecipeOutput consumer, Identifier id) {
-    var advancementId = buildOptionalAdvancement(id, "parts");
+    var advancementId = buildOptionalAdvancement(consumer, id, "parts");
     saveRecipe(consumer, id, new PartBuilderToolRecycle(id, tools, pattern, parts), advancementId);
   }
 }

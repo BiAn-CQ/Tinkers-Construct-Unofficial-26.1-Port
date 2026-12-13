@@ -56,7 +56,7 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
 
   public ShapedMaterialRecipe(ShapedRecipe recipe, List<MaterialVariantId> extraMaterials) {
     super(new Recipe.CommonInfo(recipe.showNotification()), new CraftingRecipe.CraftingBookInfo(recipe.category(), recipe.group()),
-          recipe.pattern, ItemStackTemplate.fromNonEmptyStack(recipe.assemble(CraftingInput.EMPTY)));
+          recipe.pattern, recipe.result);
     this.extraMaterials = extraMaterials;
   }
 
@@ -68,7 +68,7 @@ public class ShapedMaterialRecipe extends ShapedRecipe {
 
   private ShapedRecipe asVanilla() {
     return new ShapedRecipe(new Recipe.CommonInfo(showNotification()), new CraftingRecipe.CraftingBookInfo(category(), group()),
-      pattern, ItemStackTemplate.fromNonEmptyStack(super.assemble(CraftingInput.EMPTY)));
+      pattern, result);
   }
 
   /** @deprecated use {@link #ShapedMaterialRecipe(Identifier,String,CraftingBookCategory,int,int,NonNullList,ItemStack,boolean,List)} */

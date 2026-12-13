@@ -3,15 +3,13 @@
   "criteria": {
     "used_pack": {
       "conditions": {
-        "entity": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "type": "minecraft:pig"
-            }
-          }
-        ],
+        "entity": {
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:pig"
+          },
+          "type": "minecraft:entity_properties"
+        },
         "item": {
           "items": "tconstruct:piggy_backpack"
         }

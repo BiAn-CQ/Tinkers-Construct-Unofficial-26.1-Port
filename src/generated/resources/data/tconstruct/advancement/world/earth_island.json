@@ -3,17 +3,15 @@
   "criteria": {
     "found_island": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "structures": "tconstruct:earth_slime_island"
-              }
+        "player": {
+          "entity": "this",
+          "predicate": {
+            "location": {
+              "structures": "tconstruct:earth_slime_island"
             }
-          }
-        ]
+          },
+          "type": "minecraft:entity_properties"
+        }
       },
       "trigger": "minecraft:location"
     }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.menu;
 
+import net.minecraft.util.Prediction;
 import lombok.Getter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -272,7 +273,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       // drop the crafted result if it didn't entirely move
       slot.onTake(player, slotStack);
       if (toolInventoryStart > 0 && index == 0) {
-        player.drop(slotStack, false);
+        player.drop(slotStack, false, Prediction.SERVER_ONLY);
       }
 
     }

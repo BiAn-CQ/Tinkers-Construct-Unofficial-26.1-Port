@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.inventory;
 
+import net.minecraft.util.Prediction;
 import lombok.Setter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -147,7 +148,7 @@ public class TinkerStationContainerWrapper implements IMutableTinkerStationConta
   @Override
   public void giveItem(ItemStack stack) {
     if (player != null) {
-      player.getInventory().placeItemBackInInventory(stack);
+      player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }
   }
 }

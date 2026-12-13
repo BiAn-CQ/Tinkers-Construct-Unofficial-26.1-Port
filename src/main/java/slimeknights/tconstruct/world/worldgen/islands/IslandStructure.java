@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
@@ -35,7 +35,7 @@ public class IslandStructure extends Structure {
     inst.group(settingsCodec(inst)).and(inst.group(
           IslandPlacement.CODEC.fieldOf("placement").forGetter(s -> s.placement),
           WeightedList.codec(Identifier.CODEC).fieldOf("templates").forGetter(s -> s.templates),
-          WeightedList.codec(ConfiguredFeature.CODEC).fieldOf("trees").forGetter(s -> s.trees),
+          WeightedList.codec(Feature.CODEC).fieldOf("trees").forGetter(s -> s.trees),
           BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("vines").forGetter(s -> s.vines),
           WeightedList.codec(BuiltInRegistries.BLOCK.byNameCodec()).fieldOf("grasses").forGetter(s -> s.grasses)))
         .apply(inst, IslandStructure::new));
@@ -43,12 +43,12 @@ public class IslandStructure extends Structure {
   @Getter
   private final IslandPlacement placement;
   private final WeightedList<Identifier> templates;
-  private final WeightedList<Holder<ConfiguredFeature<?,?>>> trees;
+  private final WeightedList<Holder<Feature>> trees;
   private final Optional<Block> vines;
   @Getter
   private final WeightedList<Block> grasses;
 
-  public IslandStructure(StructureSettings settings, IslandPlacement placement, WeightedList<Identifier> templates, WeightedList<Holder<ConfiguredFeature<?,?>>> trees, Optional<Block> vines, WeightedList<Block> grasses) {
+  public IslandStructure(StructureSettings settings, IslandPlacement placement, WeightedList<Identifier> templates, WeightedList<Holder<Feature>> trees, Optional<Block> vines, WeightedList<Block> grasses) {
     super(settings);
     this.placement = placement;
     this.templates = templates;
@@ -113,7 +113,7 @@ public class IslandStructure extends Structure {
 
     private final IslandPlacement placement;
     private final WeightedList.Builder<Identifier> templates = WeightedList.builder();
-    private final WeightedList.Builder<Holder<ConfiguredFeature<?,?>>> trees = WeightedList.builder();
+    private final WeightedList.Builder<Holder<Feature>> trees = WeightedList.builder();
     private final WeightedList.Builder<Block> grasses = WeightedList.builder();
     @Nullable
     @Accessors(fluent = true)
@@ -134,7 +134,7 @@ public class IslandStructure extends Structure {
     }
 
     /** Adds a new tree to the builder with the given weight */
-    public Builder addTree(Holder<ConfiguredFeature<?,?>> tree, int weight) {
+    public Builder addTree(Holder<Feature> tree, int weight) {
       trees.add(tree, weight);
       return this;
     }
