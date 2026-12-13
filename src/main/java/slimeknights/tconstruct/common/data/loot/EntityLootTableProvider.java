@@ -57,14 +57,6 @@ public class EntityLootTableProvider extends EntityLootSubProvider {
     EntityPredicate.Builder onFire = EntityPredicate.Builder.entity().flags(EntityFlagsPredicate.Builder.flags().setOnFire(true));
     this.add(TinkerWorld.skySlimeEntity.get(), dropSlimeballs(SlimeType.SKY, TinkerWorld.steelShard.get()));
     this.add(TinkerWorld.enderSlimeEntity.get(), dropSlimeballs(SlimeType.ENDER, TinkerWorld.knightmetalShard.get()));
-    this.add(TinkerWorld.terracubeEntity.get(),
-                           LootTable.lootTable().withPool(LootPool.lootPool()
-                                                                   .setRolls(ConstantValue.exactly(1))
-                                                                   .add(LootItem.lootTableItem(Items.CLAY_BALL)
-                                                                                          .apply(SetItemCountFunction.setCount(UniformGenerator.between(-2.0F, 1.0F)))
-                                                                                          .apply(EnchantedCountIncreaseFunction.lootingMultiplier(registries, UniformGenerator.between(0.0F, 1.0F)))
-                                                                                          .apply(SmeltItemFunction.smelted().when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, onFire))))));
-
     LootItemCondition.Builder killedByFrog = killedByFrog(registries.lookupOrThrow(Registries.ENTITY_TYPE));
     this.add(TinkerWorld.terracubeEntity.get(),
              LootTable.lootTable()

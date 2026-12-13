@@ -15,6 +15,8 @@ Tinkers' Construct 的 Minecraft 26.1 / NeoForge 非官方移植版，依赖
 
 ## 构建与测试
 
+构建前将`Mantle-26.1.2-1.12.19.jar`和`JsonThings-26.1.2-0.18.5.jar`放入 `libs/`。
+
 Windows：
 
 ```powershell
@@ -28,6 +30,7 @@ Linux/macOS：
 ./gradlew clean test build
 ./gradlew runGameTestServer
 ```
+
 ## 上游与问题反馈
 
 本项目基于 [SlimeKnights/TinkersConstruct](https://github.com/SlimeKnights/TinkersConstruct)和[zhuchuovo/TinkersConstruct-1.21.1](https://github.com/zhuchuovo/TinkersConstruct-1.21.1)

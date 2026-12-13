@@ -112,7 +112,7 @@ public class ToolContainerScreen extends AbstractContainerScreen<ToolContainerMe
   @Override
   protected void slotClicked(Slot slot, int slotId, int index, ContainerInput type) {
     // disallow swapping the tool slot
-    if (type == ContainerInput.SWAP && slot.container == menu.getPlayer().getInventory() && slot.getSlotIndex() == menu.getSlotIndex()) {
+    if (type == ContainerInput.SWAP && slot != null && slot.container == menu.getPlayer().getInventory() && slot.getSlotIndex() == menu.getSlotIndex()) {
       return;
     }
     super.slotClicked(slot, slotId, index, type);

@@ -75,10 +75,14 @@ public class CraftingStationTransferInfo implements IRecipeTransferInfo<Crafting
 
   @Override
   public boolean canHandle(CraftingStationContainerMenu container, RecipeHolder<CraftingRecipe> recipe) {
-    CraftingRecipe value = recipe.value();
-    if (value instanceof ShapedRecipe shaped) {
-      return shaped.getWidth() <= 3 && shaped.getHeight() <= 3;
+    return fits(recipe.value(), 3);
+  }
+
+  static boolean fits(CraftingRecipe recipe, int size) {
+    if (size <= 0) return false;
+    if (recipe instanceof ShapedRecipe shaped) {
+      return shaped.getWidth() <= size && shaped.getHeight() <= size;
     }
-    return value.placementInfo().ingredients().size() <= 9;
+    return recipe.placementInfo().ingredients().size() <= size * size;
   }
 }

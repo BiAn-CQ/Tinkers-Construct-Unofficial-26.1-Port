@@ -61,7 +61,7 @@ public class TinkerLoadables {
   /* Registries */
   public static final StringLoadable<StatType<?>> STAT_TYPE = new RegistryLoadable<>(BuiltInRegistries.STAT_TYPE);
   public static final StringLoadable<Identifier> CUSTOM_STAT = new RegistryLoadable<>(BuiltInRegistries.CUSTOM_STAT);
-  public static final StringLoadable<RecipeType<?>> RECIPE_TYPE = new RegistryLoadable<>(BuiltInRegistries.RECIPE_TYPE);
+  public static final StringLoadable<RecipeType<?>> RECIPE_TYPE = Loadables.RECIPE_TYPE;
   /** Holder-valued enchantment loadable for registries that require holder identity. */
   public static final StringLoadable<Holder<Enchantment>> ENCHANTMENT_HOLDER = new StringLoadable<>() {
     @Override
@@ -158,7 +158,8 @@ public class TinkerLoadables {
   });
 
   /* Loot tables */
-  /** Loadable for a loot entry instance */
+  /** @deprecated use {@link Loadables#LOOT_ENTRY} */
+  @Deprecated(forRemoval = true)
   public static final Loadable<LootPoolEntryContainer> LOOT_ENTRY = Loadables.LOOT_ENTRY;
 
   /** Loadble requiring the argument to be an instance of the passed class */

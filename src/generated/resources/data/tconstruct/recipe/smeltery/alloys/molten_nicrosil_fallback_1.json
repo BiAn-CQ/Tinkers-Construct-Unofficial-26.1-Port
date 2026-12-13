@@ -24,6 +24,19 @@
           }
         ]
       }
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "tconstruct:config",
+          "prop": "allow_ingotless_alloys"
+        },
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/nicrosil"
+        }
+      ]
     }
   ],
   "type": "tconstruct:alloy",

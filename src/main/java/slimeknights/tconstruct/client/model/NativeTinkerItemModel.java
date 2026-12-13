@@ -97,6 +97,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * the resource boundary, but bakes into the new item render state API.
  */
 public final class NativeTinkerItemModel implements ItemModel {
+  private static final Identifier INVISIBLE_MODIFIERS = TConstruct.getResource("invisible_modifiers");
   private static final Identifier DEFAULT_PARENT = Identifier.withDefaultNamespace("item/generated");
   private static final Set<ItemDisplayContext> SMALL_MODEL_CONTEXTS = ConcurrentHashMap.newKeySet();
 
@@ -238,7 +239,7 @@ public final class NativeTinkerItemModel implements ItemModel {
     }
     Set<Identifier> first = new HashSet<>(data.firstModifiers());
     Set<ModifierId> hidden = ModifierSetWorktableRecipe.getModifierSet(
-      data.tool().getPersistentData(), TConstruct.getResource("invisible_modifiers"));
+      data.tool().getPersistentData(), INVISIBLE_MODIFIERS);
 
     // Generate from visually highest to lowest, then reverse the finished collection once.
     for (int index = activeList.size() - 1; index >= 0; index--) {

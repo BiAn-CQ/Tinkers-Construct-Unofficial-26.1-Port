@@ -57,9 +57,10 @@ public class TinkerNetwork extends NetworkWrapper {
    * 3: 3.11.2+ - lost track of how much changed but its a lot
    * 4: 3.12.0 - many internal changes with slimesuit and alike
    * 5: 3.12.1 - new recipe formats
+   * 7: modifier modules synchronize recipe types by name
    */
   private TinkerNetwork() {
-    super(TConstruct.getResource("network"), "5");
+    super(TConstruct.getResource("network"), "7");
   }
 
   /** Gets the instance of the network */
