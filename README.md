@@ -8,12 +8,12 @@ Tinkers' Construct 的 Minecraft 26.3 / NeoForge 非官方移植版，依赖
 - Minecraft `26.3`
 - NeoForge `26.3.0.115`
 - Java `25`
-- Mantle `1.12.19` 或更高版本
+- Mantle `1.12.20` 或更高版本
 - JEI `31.23.0.128` 或更高版本（可选）
 
 ## 构建与测试
 
-构建前将`Mantle-26.3-1.12.19.jar`放入 `libs/`。
+构建前将`Mantle-26.3-1.12.20.jar`放入 `libs/`。
 
 Windows：
 
