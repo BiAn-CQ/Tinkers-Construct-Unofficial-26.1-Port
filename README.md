@@ -11,13 +11,9 @@ Tinkers' Construct 的 Minecraft 26.2 / NeoForge 非官方移植版，依赖
 - Mantle `1.12.19` 或更高版本
 - JEI `30.48.0.244` 或更高版本（可选）
 
-
 ## 构建与测试
 
-使用 Java 25，将对应游戏版本的 `Mantle-26.2-1.12.19.jar` 放到 `libs/`，也可用 `-Pmantle_jar=<jar>` 指定路径。
-编译 Json Things 集成还需添加 `libs/JsonThings-26.2-0.19.0.jar`，也可用 `-Pjsonthings_jar=<jar>` 指定。
-
-联机时，客户端和服务端需同时使用同版匹配的 Mantle 和匠魂测试构建。
+构建前将`Mantle-26.2-1.12.19.jar`和`JsonThings-26.2-0.19.0.jar`放入 `libs/`。
 
 Windows：
 
@@ -32,6 +28,7 @@ Linux/macOS：
 ./gradlew clean test build
 ./gradlew runGameTestServer
 ```
+
 ## 上游与问题反馈
 
 本项目基于 [SlimeKnights/TinkersConstruct](https://github.com/SlimeKnights/TinkersConstruct)和[zhuchuovo/TinkersConstruct-1.21.1](https://github.com/zhuchuovo/TinkersConstruct-1.21.1)
