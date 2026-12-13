@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.SlimeRenderer;
 import net.minecraft.client.renderer.entity.state.SlimeRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.cubemob.Slime;
 import slimeknights.tconstruct.world.entity.ArmoredSlimeEntity;
 
 /** Native 26.1 slime renderer retaining Tinkers' textures and metal variants. */

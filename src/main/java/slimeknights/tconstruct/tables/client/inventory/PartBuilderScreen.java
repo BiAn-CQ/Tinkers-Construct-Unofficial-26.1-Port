@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.library.client.Icons;
 import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.library.client.materials.MaterialTooltipCache;
@@ -29,6 +30,7 @@ import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.tables.block.entity.table.PartBuilderBlockEntity;
 import slimeknights.tconstruct.tables.menu.PartBuilderContainerMenu;
+import slimeknights.tconstruct.tables.network.PartBuilderSelectionPacket;
 import slimeknights.tconstruct.tools.stats.StatlessMaterialStats;
 
 import java.util.ArrayList;
@@ -343,10 +345,11 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
       // handle button click
       int index = getButtonAt((int)mouseX, (int)mouseY);
       assert this.minecraft != null && this.minecraft.player != null;
-      if (index >= 0 && this.getMenu().clickMenuButton(this.minecraft.player, index)) {
+      if (index >= 0 && !this.minecraft.player.isSpectator()) {
+        Pattern pattern = buttons.get(index);
+        tile.selectRecipe(pattern);
         this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
-        assert this.minecraft.gameMode != null;
-        this.minecraft.gameMode.handleInventoryButtonClick(this.getMenu().containerId, index);
+        TinkerNetwork.getInstance().sendToServer(new PartBuilderSelectionPacket(this.getMenu().containerId, pattern));
         return true;
       }
 

@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
@@ -153,11 +152,8 @@ public class HeatingStructureBlockEntityRenderer
     if (state.errorRenderType != null) {
       matrices.pushPose();
       matrices.translate(state.errorX, state.errorY, state.errorZ);
-      collector.submitCustomGeometry(matrices, state.errorRenderType, (pose, buffer) -> {
-        PoseStack local = new PoseStack();
-        local.last().set(pose);
-        ShapeRenderer.renderShape(local, buffer, Shapes.block(), 0, 0, 0, state.errorColor, 0.5f);
-      });
+      collector.submitShapeOutline(matrices, Shapes.block(), state.errorRenderType, state.errorColor, 0.5f,
+        state.errorRenderType == RenderTypes.LINES_TRANSLUCENT);
       matrices.popPose();
     }
     if (!state.structureValid) {

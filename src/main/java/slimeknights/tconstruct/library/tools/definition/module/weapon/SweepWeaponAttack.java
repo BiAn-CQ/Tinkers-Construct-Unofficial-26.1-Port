@@ -81,7 +81,7 @@ public record SweepWeaponAttack(LevelingValue ranges) implements MeleeHitToolHoo
         if (aoeTarget != attacker && aoeTarget != target && !attacker.isAlliedTo(aoeTarget)
             && !(aoeTarget instanceof ArmorStand armorStand && armorStand.isMarker()) && attacker.distanceToSqr(aoeTarget) < rangeSq) {
           float angle = attacker.getYRot() * ((float) Math.PI / 180F);
-          aoeTarget.knockback(0.4F, Mth.sin(angle), -Mth.cos(angle));
+          aoeTarget.knockback(0.4F, Mth.sin(angle), -Mth.cos(angle), source, sweepDamage);
           aoeTarget.hurtOrSimulate(source, sweepDamage);
         }
       }

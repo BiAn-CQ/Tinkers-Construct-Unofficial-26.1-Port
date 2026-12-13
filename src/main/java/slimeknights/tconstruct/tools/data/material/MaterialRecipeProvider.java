@@ -106,8 +106,8 @@ public class MaterialRecipeProvider extends BaseRecipeProvider implements IMater
     ItemOutput copperIngot = ItemOutput.fromTag(Tags.Items.INGOTS_COPPER);
     materialRecipe(consumer, MaterialIds.copper, TinkerIngredients.of(TinkerTags.Items.NUGGETS_COPPER), 1, 9, folder + "copper/nugget");
     materialRecipe(consumer, MaterialIds.copper, TinkerIngredients.of(Tags.Items.INGOTS_COPPER),        1, 1, folder + "copper/ingot");
-    materialRecipe(consumer, MaterialIds.copper, CompoundIngredient.of(TinkerIngredients.of(Tags.Items.STORAGE_BLOCKS_COPPER), TinkerIngredients.of(Blocks.WAXED_COPPER_BLOCK)), 9, 1, copperIngot, folder + "copper/block");
-    materialRecipe(consumer, MaterialIds.oxidizedCopper, TinkerIngredients.of(Blocks.EXPOSED_COPPER, Blocks.WEATHERED_COPPER, Blocks.OXIDIZED_COPPER, Blocks.WAXED_EXPOSED_COPPER, Blocks.WAXED_WEATHERED_COPPER, Blocks.WAXED_OXIDIZED_COPPER), 9, 1, copperIngot, folder + "copper/oxidized");
+    materialRecipe(consumer, MaterialIds.copper, CompoundIngredient.of(TinkerIngredients.of(Tags.Items.STORAGE_BLOCKS_COPPER), TinkerIngredients.of(Blocks.COPPER_BLOCK.waxed().unaffected())), 9, 1, copperIngot, folder + "copper/block");
+    materialRecipe(consumer, MaterialIds.oxidizedCopper, TinkerIngredients.of(Blocks.COPPER_BLOCK.weathering().exposed(), Blocks.COPPER_BLOCK.weathering().weathered(), Blocks.COPPER_BLOCK.weathering().oxidized(), Blocks.COPPER_BLOCK.waxed().exposed(), Blocks.COPPER_BLOCK.waxed().weathered(), Blocks.COPPER_BLOCK.waxed().oxidized()), 9, 1, copperIngot, folder + "copper/oxidized");
     // other tier 1
     materialRecipe(consumer, MaterialIds.bone,         TinkerIngredients.of(TinkerTags.Items.BONES),    1, 1, folder + "bone");
     materialRecipe(consumer, MaterialIds.chorus,       TinkerIngredients.of(Items.POPPED_CHORUS_FRUIT), 1, 1, folder + "chorus_popped");

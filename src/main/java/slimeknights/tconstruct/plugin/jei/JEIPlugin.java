@@ -38,6 +38,7 @@ import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -215,7 +216,7 @@ public class JEIPlugin implements IModPlugin {
     if (helper != null && !helper.isDisplayingModNameEnabled()) {
       String namespace = identifier.getNamespace();
       String translationKey = "jade.modName." + namespace;
-      String modName = I18n.exists(translationKey) ? I18n.get(translationKey) : helper.getModNameForModId(namespace);
+      String modName = Language.getInstance().has(translationKey) ? I18n.get(translationKey) : helper.getModNameForModId(namespace);
       tooltip.add(Component.literal(modName)
                            .withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
     }

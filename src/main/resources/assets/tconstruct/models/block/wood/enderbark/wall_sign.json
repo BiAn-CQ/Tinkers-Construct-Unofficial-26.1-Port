@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_wall_sign",
+  "textures": {
+    "all": "tconstruct:block/wood/enderbark/sign_atlas",
+    "particle": "tconstruct:block/wood/enderbark/planks"
+  }
+}

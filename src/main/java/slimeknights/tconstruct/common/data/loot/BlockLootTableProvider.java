@@ -1,8 +1,8 @@
 package slimeknights.tconstruct.common.data.loot;
 
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.Holder;
@@ -257,8 +257,8 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
   private void addSmeltery() {
     this.dropSelf(TinkerSmeltery.grout.get());
     // controller
-    this.dropSelf(TinkerSmeltery.searedMelter.get());
-    this.dropSelf(TinkerSmeltery.searedHeater.get());
+    this.dropNameable(TinkerSmeltery.searedMelter.get());
+    this.dropNameable(TinkerSmeltery.searedHeater.get());
     this.dropTable(TinkerSmeltery.smelteryController.get());
 
     // smeltery component
@@ -280,15 +280,12 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
     this.dropTable(TinkerSmeltery.searedChute.get());
     this.dropTable(TinkerSmeltery.searedDuct.get());
 
-    Function<Block, LootTable.Builder> dropTank = block -> droppingWithFunctions(block, builder ->
-      builder.apply(COPY_NAME).apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
-        .include(TinkerModule.FLUID_STACK_COMPONENT.get())));
-    TinkerSmeltery.searedTank.forEach(block -> this.add(block, dropTank));
-    this.add(TinkerSmeltery.searedFluidCannon.get(), dropTank);
-    this.add(TinkerSmeltery.scorchedFluidCannon.get(), dropTank);
-    this.add(TinkerSmeltery.endFluidCannon.get(), dropTank);
-    this.add(TinkerSmeltery.searedLantern.get(), dropTank);
-    this.add(TinkerSmeltery.searedCastingTank.get(), dropTank);
+    TinkerSmeltery.searedTank.forEach(this::dropTank);
+    this.dropTank(TinkerSmeltery.searedFluidCannon.get());
+    this.dropTank(TinkerSmeltery.scorchedFluidCannon.get());
+    this.dropTank(TinkerSmeltery.endFluidCannon.get());
+    this.dropTank(TinkerSmeltery.searedLantern.get());
+    this.dropTank(TinkerSmeltery.searedCastingTank.get());
 
     // fluid
     this.dropSelf(TinkerSmeltery.searedFaucet.get());
@@ -306,7 +303,7 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
   private void addFoundry() {
     this.dropSelf(TinkerSmeltery.netherGrout.get());
     // controller
-    this.dropSelf(TinkerSmeltery.scorchedAlloyer.get());
+    this.dropNameable(TinkerSmeltery.scorchedAlloyer.get());
     this.dropTable(TinkerSmeltery.foundryController.get());
 
     // smeltery component
@@ -326,12 +323,8 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
     this.dropTable(TinkerSmeltery.scorchedChute.get());
     this.dropTable(TinkerSmeltery.scorchedDuct.get());
 
-    Function<Block, LootTable.Builder> dropTank = block -> droppingWithFunctions(block, builder ->
-      builder.apply(COPY_NAME)
-             .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
-               .include(TinkerModule.FLUID_STACK_COMPONENT.get())));
-    TinkerSmeltery.scorchedTank.forEach(block -> this.add(block, dropTank));
-    this.add(TinkerSmeltery.scorchedLantern.get(), dropTank);
+    TinkerSmeltery.scorchedTank.forEach(this::dropTank);
+    this.dropTank(TinkerSmeltery.scorchedLantern.get());
 
     // fluid
     this.dropSelf(TinkerSmeltery.scorchedFaucet.get());
@@ -436,7 +429,17 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
     this.dropSelf(object.getHangingSign());
   }
 
-  /** Copies a material block texture */
+  /** Preserves a custom block name on the dropped item. */
+  private void dropNameable(Block block) {
+    this.add(block, input -> droppingWithFunctions(input, builder -> builder.apply(COPY_NAME)));
+  }
+
+  private void dropTank(Block block) {
+    this.add(block, input -> droppingWithFunctions(input, builder ->
+      builder.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+        .include(TinkerModule.FLUID_STACK_COMPONENT.get()))));
+  }
+
   private final LootItemFunction.Builder COPY_NAME = CopyNameFunction.copyName(LootContext.BlockEntityTarget.BLOCK_ENTITY);
   /** Copies a material block texture */
   private final LootItemFunction.Builder COPY_MATERIAL = CopyCustomDataFunction.copyData(BLOCK_ENTITY_NBT).copy(IMaterialItem.MATERIAL_TAG, IMaterialItem.MATERIAL_TAG);

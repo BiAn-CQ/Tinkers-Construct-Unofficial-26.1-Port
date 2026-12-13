@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.143'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
 version = "${minecraft_version}-${mod_version}"
@@ -137,18 +137,17 @@ def jeiApiForTests = tasks.register('jeiApiForTests', Jar) {
 }
 
 dependencies {
-    // Local Mantle 26.1 build.
+    // Mantle must target the same Minecraft version.
     def mantleJar = providers.gradleProperty('mantle_jar')
             .map { file(it) }
-            .orElse(file("../Mantle-Unofficial-26.1-Port/build/libs/Mantle-${minecraft_version}-${mantle_version}.jar"))
+            .orElse(file("libs/Mantle-${minecraft_version}-${mantle_version}.jar"))
             .get()
     implementation files(mantleJar)
 
-    // Compile the optional Json Things integration against an independently
-    // supplied official 26.1.2 jar without bundling it into TConstruct.
+    // Compile the optional integration against a user-supplied Json Things jar.
     def jsonThingsJar = providers.gradleProperty('jsonthings_jar')
             .map { file(it) }
-            .orElse(file("K:/.minecraft/versions/26.1.2-NeoForge_26.1.2.95/mods/JsonThings-${minecraft_version}-${jsonthings_version}.jar"))
+            .orElse(file("libs/JsonThings-${minecraft_version}-${jsonthings_version}.jar"))
             .get()
     compileOnly files(jsonThingsJar)
     if (providers.gradleProperty('enable_jsonthings_runtime')

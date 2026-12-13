@@ -35,7 +35,9 @@ public class GuiSmelteryTank implements IScreenWithFluidTank {
   private final int x, y, width, height;
   private final BiConsumer<Integer,List<Component>> formatter;
 
-  private int[] liquidHeights;
+  private int[] layoutAmounts = new int[0];
+  private int layoutCapacity;
+  private int[] liquidHeights = new int[0];
 
   public GuiSmelteryTank(AbstractContainerScreen<?> parent, SmelteryTank<?> tank, int x, int y, int width, int height, Identifier tooltipId) {
     this.parent = parent;
@@ -47,17 +49,28 @@ public class GuiSmelteryTank implements IScreenWithFluidTank {
     this.formatter = (amount, tooltip) -> FluidTooltipHandler.appendNamedList(tooltipId, amount, tooltip);
   }
 
-  /**
-   * Calculates the heights of the liquids
-   * @param   refresh  If true, refresh the heights
-   * @return  Array of liquid heights at each index
-   */
-  private int[] calcLiquidHeights(boolean refresh) {
-    assert tank != null;
-    if (liquidHeights == null || refresh) {
-      liquidHeights = calcLiquidHeights(tank.getFluids(), Math.max(tank.getContained(), tank.getCapacity()), height, 3);
+  /** Returns the band heights for the current tank, including updates received between frames. */
+  private int[] getLiquidHeights() {
+    List<FluidStack> fluids = tank.getFluids();
+    int capacity = Math.max(tank.getContained(), tank.getCapacity());
+    if (capacity != layoutCapacity || !matchesLayoutAmounts(fluids)) {
+      liquidHeights = calcLiquidHeights(fluids, capacity, height, 3);
+      layoutAmounts = fluids.stream().mapToInt(FluidStack::getAmount).toArray();
+      layoutCapacity = capacity;
     }
     return liquidHeights;
+  }
+
+  private boolean matchesLayoutAmounts(List<FluidStack> fluids) {
+    if (layoutAmounts.length != fluids.size()) {
+      return false;
+    }
+    for (int i = 0; i < layoutAmounts.length; i++) {
+      if (layoutAmounts[i] != fluids.get(i).getAmount()) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**
@@ -77,7 +90,7 @@ public class GuiSmelteryTank implements IScreenWithFluidTank {
   public void renderFluids(GuiGraphicsExtractor graphics) {
     // draw liquids
     if (tank.getContained() > 0) {
-      int[] heights = calcLiquidHeights(true);
+      int[] heights = getLiquidHeights();
 
       int bottom = y + height;
       for (int i = 0; i < heights.length; i++) {
@@ -86,8 +99,6 @@ public class GuiSmelteryTank implements IScreenWithFluidTank {
         GuiUtil.renderTiledFluid(graphics, parent, liquid, x, bottom - fluidH, width, fluidH, 100);
         bottom -= fluidH;
       }
-    } else if (liquidHeights != null && liquidHeights.length > 0) {
-      liquidHeights = new int[0];
     }
   }
 
@@ -131,7 +142,7 @@ public class GuiSmelteryTank implements IScreenWithFluidTank {
       if (tank.getContained() == 0) {
         GuiUtil.renderHighlight(graphics, x, y, width, height);
       } else {
-        int[] heights = calcLiquidHeights(false);
+        int[] heights = getLiquidHeights();
         int top = this.y + height;
         for (int height : heights) {
           top -= height;
@@ -156,7 +167,7 @@ public class GuiSmelteryTank implements IScreenWithFluidTank {
     int checkX = mouseX - GuiUtil.getGuiLeft(parent);
     int checkY = mouseY - GuiUtil.getGuiTop(parent);
     if (withinTank(checkX, checkY)) {
-      int hovered = tank.getContained() == 0 ? -1 : getFluidFromMouse(calcLiquidHeights(false), checkY);
+      int hovered = getFluidFromMouse(getLiquidHeights(), checkY);
       List<Component> tooltip;
       if (hovered == -1) {
         BiConsumer<Integer, List<Component>> formatter = parent.getMinecraft().hasShiftDown() ? FluidTooltipHandler.BUCKET_FORMATTER : this.formatter;
@@ -190,7 +201,7 @@ public class GuiSmelteryTank implements IScreenWithFluidTank {
    */
   public int getFluidClicked(int mouseX, int mouseY) {
     if (withinTank(mouseX, mouseY)) {
-      return getFluidFromMouse(calcLiquidHeights(false), mouseY);
+      return getFluidFromMouse(getLiquidHeights(), mouseY);
     }
     return -2;
   }
@@ -214,11 +225,11 @@ public class GuiSmelteryTank implements IScreenWithFluidTank {
   public FluidLocation getFluidUnderMouse(int checkX, int checkY) {
     if (tank.getContained() > 0 && withinTank(checkX, checkY)) {
       // can't just use the helper as we need the location of the fluid
-      int[] heights = calcLiquidHeights(false);
-      int y = this.y + height - 1;
+      int[] heights = getLiquidHeights();
+      int y = this.y + height;
       for (int i = 0; i < heights.length; i++) {
         y -= heights[i];
-        if (y < checkY) {
+        if (y <= checkY) {
           return new FluidLocation(tank.getFluids().get(i), new Rect2i(x, y, width, heights[i]));
         }
       }

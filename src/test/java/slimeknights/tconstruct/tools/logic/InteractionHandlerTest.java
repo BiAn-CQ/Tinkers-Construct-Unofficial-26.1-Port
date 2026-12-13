@@ -12,9 +12,7 @@ import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -46,10 +44,7 @@ class InteractionHandlerTest {
       Entity target = mock(Entity.class);
       Fixture fixture = new Fixture(target, hand, new Vec3(0.2, 1.25, -0.1));
       when(target.interact(fixture.player, hand, fixture.hit)).thenReturn(InteractionResult.SUCCESS_SERVER);
-      try (MockedStatic<CommonHooks> hooks = mockStatic(CommonHooks.class)) {
-        InteractionHandler.afterEntityInteract(fixture.event);
-        hooks.verify(() -> CommonHooks.onInteractEntity(fixture.player, target, hand));
-      }
+      InteractionHandler.afterEntityInteract(fixture.event);
       verify(target).interact(fixture.player, hand, fixture.hit);
       verify(fixture.event).setCancellationResult(InteractionResult.SUCCESS_SERVER);
     }
@@ -78,9 +73,7 @@ class InteractionHandlerTest {
       doAnswer(call -> { equipment.put(call.getArgument(0), call.getArgument(1)); return null; })
         .when(stand).setItemSlot(any(), any());
       doCallRealMethod().when(stand).interact(fixture.player, fixture.hand, fixture.hit);
-      try (MockedStatic<CommonHooks> hooks = mockStatic(CommonHooks.class)) {
-        InteractionHandler.afterEntityInteract(fixture.event);
-      }
+      InteractionHandler.afterEntityInteract(fixture.event);
       verify(stand).setItemSlot(clicked.getKey(), ItemStack.EMPTY);
       verify(fixture.player).setItemInHand(fixture.hand, expected);
       verify(fixture.event).setCancellationResult(InteractionResult.SUCCESS_SERVER);
@@ -88,17 +81,15 @@ class InteractionHandlerTest {
   }
 
   @Test
-  void preservesGeneralEventCancellationsIncludingPass() {
+  void preservesPriorEventCancellationsIncludingPass() {
     for (InteractionResult cancellation : List.of(InteractionResult.PASS, InteractionResult.FAIL, InteractionResult.SUCCESS)) {
       Entity target = mock(Entity.class);
       Fixture fixture = new Fixture(target, InteractionHand.MAIN_HAND, new Vec3(0, 1, 0));
-      try (MockedStatic<CommonHooks> hooks = mockStatic(CommonHooks.class)) {
-        hooks.when(() -> CommonHooks.onInteractEntity(fixture.player, target, fixture.hand)).thenReturn(cancellation);
-        InteractionHandler.afterEntityInteract(fixture.event);
-        hooks.verify(() -> CommonHooks.onInteractEntity(fixture.player, target, fixture.hand));
-      }
+      when(fixture.event.isCanceled()).thenReturn(true);
+      when(fixture.event.getCancellationResult()).thenReturn(cancellation);
+      InteractionHandler.afterEntityInteract(fixture.event);
       verify(target, never()).interact(any(), any(), any());
-      verify(fixture.event).setCancellationResult(cancellation);
+      verify(fixture.event, never()).setCancellationResult(any());
     }
   }
 
@@ -121,14 +112,9 @@ class InteractionHandlerTest {
       .thenReturn(InteractionResult.PASS);
     when(useHook.onToolUse(tool, modifier, fixture.player, fixture.hand, InteractionSource.ARMOR))
       .thenReturn(InteractionResult.SUCCESS);
-    try (MockedStatic<CommonHooks> hooks = mockStatic(CommonHooks.class);
-         MockedStatic<ToolStack> tools = mockStatic(ToolStack.class)) {
+    try (MockedStatic<ToolStack> tools = mockStatic(ToolStack.class)) {
       tools.when(() -> ToolStack.from(fixture.chestplate)).thenReturn(tool);
-      hooks.when(() -> CommonHooks.onInteractEntity(fixture.player, target, fixture.hand)).thenAnswer(call -> {
-        EntityInteract generalEvent = new EntityInteract(fixture.player, fixture.hand, target);
-        InteractionHandler.beforeEntityInteract(generalEvent);
-        return generalEvent.isCanceled() ? generalEvent.getCancellationResult() : null;
-      });
+      InteractionHandler.beforeEntityInteract(fixture.event);
       InteractionHandler.afterEntityInteract(fixture.event);
     }
     var order = inOrder(target, entityHook, useHook);
@@ -155,7 +141,7 @@ class InteractionHandlerTest {
   private static class Fixture {
     private final Player player = mock(Player.class);
     private final ItemStack chestplate = mock(ItemStack.class);
-    private final EntityInteractSpecific event = mock(EntityInteractSpecific.class);
+    private final EntityInteract event = mock(EntityInteract.class);
     private final InteractionHand hand;
     private final Vec3 hit;
 
@@ -165,7 +151,7 @@ class InteractionHandlerTest {
       when(event.getEntity()).thenReturn(player);
       when(event.getTarget()).thenReturn(target);
       when(event.getHand()).thenReturn(hand);
-      when(event.getLocalPos()).thenReturn(hit);
+      when(event.getLocation()).thenReturn(hit);
       when(event.getItemStack()).thenReturn(ItemStack.EMPTY);
       when(player.getItemInHand(hand)).thenReturn(ItemStack.EMPTY);
       when(player.getItemBySlot(EquipmentSlot.CHEST)).thenReturn(chestplate);

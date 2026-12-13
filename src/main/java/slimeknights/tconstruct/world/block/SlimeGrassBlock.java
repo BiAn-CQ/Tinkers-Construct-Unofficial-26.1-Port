@@ -140,7 +140,7 @@ public class SlimeGrassBlock extends GrassBlock implements BonemealableBlock {
       return false;
     }
     // fallback to light level check
-    return LightEngine.getLightBlockInto(targetState, aboveState, Direction.UP, aboveState.getLightDampening()) < 15;
+    return LightEngine.getLightDampeningInto(targetState, aboveState, Direction.UP, aboveState.getLightDampening()) < 15;
   }
 
   /** Checks if the grass at the given position can spread */

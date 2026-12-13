@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,7 +66,7 @@ public record ChannelingModule(float clearChance, float rainChance, float thunde
       }
       // if the chance passes, spawn lightning
       if (chance >= 1 || level.getRandom().nextFloat() < chance) {
-        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create((ServerLevel) level, EntitySpawnReason.TRIGGERED);
+        LightningBolt lightning = EntityTypes.LIGHTNING_BOLT.create((ServerLevel) level, EntitySpawnReason.TRIGGERED);
         if (lightning != null) {
           lightning.setPos(Vec3.atBottomCenterOf(target));
           if (attacker instanceof ServerPlayer player) {

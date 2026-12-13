@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.client;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
@@ -31,7 +30,7 @@ public final class SafeClient {
       if (level != null && level.isClientSide() && oldAmount != newAmount) {
         te.requestModelDataUpdate();
         BlockState state = te.getBlockState();
-        Minecraft.getInstance().levelRenderer.blockChanged(level, te.getBlockPos(), state, state, 3);
+        level.sendBlockUpdated(te.getBlockPos(), state, state, 3);
       }
     }
   }

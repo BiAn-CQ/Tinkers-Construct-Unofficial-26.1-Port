@@ -144,7 +144,7 @@ public class CombatFishingHookRendererCompat extends EntityRenderer<CombatFishin
     float x = (float)state.lineOriginOffset.x;
     float y = (float)state.lineOriginOffset.y;
     float z = (float)state.lineOriginOffset.z;
-    float width = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
+    float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
     collector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
       for (int index = 0; index < 16; index++) {
         float start = index / 16.0f;

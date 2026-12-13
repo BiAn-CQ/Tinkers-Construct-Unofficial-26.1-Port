@@ -69,11 +69,13 @@ public abstract class ShurikenEntityBase extends ThrowableItemProjectile impleme
   @Override
   protected void onHitEntity(EntityHitResult result) {
     Entity entity = result.getEntity();
-    entity.hurt(damageSources().thrown(this, this.getOwner()), this.getDamage());
+    var source = damageSources().thrown(this, this.getOwner());
+    float damage = this.getDamage();
+    entity.hurt(source, damage);
 
     if (!level().isClientSide() && entity instanceof LivingEntity) {
       Vec3 motion = this.getDeltaMovement().normalize();
-      ((LivingEntity) entity).knockback(this.getKnockback(), -motion.x, -motion.z);
+      ((LivingEntity) entity).knockback(this.getKnockback(), -motion.x, -motion.z, source, damage);
     }
   }
 

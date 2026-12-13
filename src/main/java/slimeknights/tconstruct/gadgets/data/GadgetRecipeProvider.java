@@ -2,8 +2,8 @@ package slimeknights.tconstruct.gadgets.data;
 
 import slimeknights.tconstruct.library.recipe.TinkerIngredients;
 
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeCategory;

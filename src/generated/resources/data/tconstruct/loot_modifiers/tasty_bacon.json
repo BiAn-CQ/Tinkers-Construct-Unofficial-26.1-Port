@@ -9,7 +9,7 @@
       "condition": "minecraft:entity_properties",
       "entity": "this",
       "predicate": {
-        "type": "#tconstruct:bacon_producer"
+        "minecraft:entity_type": "#tconstruct:bacon_producer"
       }
     },
     {

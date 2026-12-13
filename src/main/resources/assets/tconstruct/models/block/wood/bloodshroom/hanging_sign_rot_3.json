@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_hanging_sign_rot_3",
+  "textures": {
+    "all": "tconstruct:block/wood/bloodshroom/hanging_sign_atlas",
+    "particle": "tconstruct:block/wood/bloodshroom/stripped_log"
+  }
+}

@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -20,7 +18,7 @@ import net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 
-/** Native 26.1 first-person overlay for transparent TConstruct blocks. */
+/** First-person overlay for transparent TConstruct blocks. */
 @EventBusSubscriber(modid = TConstruct.MOD_ID, value = Dist.CLIENT)
 public final class TConstructScreenEffectCompat {
   private TConstructScreenEffectCompat() {}
@@ -44,12 +42,13 @@ public final class TConstructScreenEffectCompat {
       BlockPos eyePos = BlockPos.containing(player.getX(), player.getEyeY(), player.getZ());
       float brightness = Lightmap.getBrightness(player.level().dimensionType(), player.level().getMaxLocalRawBrightness(eyePos));
       int color = ARGB.white(brightness);
-      PoseStack.Pose pose = event.getPoseStack().last();
-      VertexConsumer buffer = event.getBufferSource().getBuffer(RenderTypes.blockScreenEffect(sprite.atlasLocation()));
-      buffer.addVertex(pose, -1, -1, -0.5f).setUv(sprite.getU1(), sprite.getV1()).setColor(color);
-      buffer.addVertex(pose,  1, -1, -0.5f).setUv(sprite.getU0(), sprite.getV1()).setColor(color);
-      buffer.addVertex(pose,  1,  1, -0.5f).setUv(sprite.getU0(), sprite.getV0()).setColor(color);
-      buffer.addVertex(pose, -1,  1, -0.5f).setUv(sprite.getU1(), sprite.getV0()).setColor(color);
+      event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), RenderTypes.blockScreenEffect(sprite.atlasLocation()),
+        (pose, buffer) -> {
+          buffer.addVertex(pose, -1, -1, -0.5f).setUv(sprite.getU1(), sprite.getV1()).setColor(color);
+          buffer.addVertex(pose,  1, -1, -0.5f).setUv(sprite.getU0(), sprite.getV1()).setColor(color);
+          buffer.addVertex(pose,  1,  1, -0.5f).setUv(sprite.getU0(), sprite.getV0()).setColor(color);
+          buffer.addVertex(pose, -1,  1, -0.5f).setUv(sprite.getU1(), sprite.getV0()).setColor(color);
+        });
     }
     event.setCanceled(true);
   }

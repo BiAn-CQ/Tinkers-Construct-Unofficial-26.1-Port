@@ -78,13 +78,15 @@ public class ContentMaterialSkull extends AbstractMaterialContent {
   private IDisplayableCastingRecipe getSkullRecipe() {
     Level world = Minecraft.getInstance().level;
     if (!searchedSkullRecipe && world != null) {
+      var skull = TinkerTools.slimesuit.get(ArmorSlotType.HELMET);
+      MaterialVariantId material = getMaterialVariant();
       skullRecipe = slimeknights.tconstruct.library.utils.TinkerRecipeHelper.getJEIRecipes(
           world.registryAccess(), slimeknights.tconstruct.library.utils.TinkerRecipeHelper.getRecipeManager(world),
           TinkerRecipeTypes.CASTING_BASIN.get(), IDisplayableCastingRecipe.class).stream()
         .filter(recipe -> {
           ItemStack output = recipe.getOutput();
-          return output.getItem() == TinkerTools.slimesuit.get(ArmorSlotType.HELMET)
-              && MaterialIdNBT.getMaterial(output, 0).getId().toString().equals(materialName);
+          return output.is(skull)
+              && material.equals(MaterialIdNBT.getMaterial(output, 0).getId());
         })
         .findFirst().orElse(null);
       searchedSkullRecipe = true;

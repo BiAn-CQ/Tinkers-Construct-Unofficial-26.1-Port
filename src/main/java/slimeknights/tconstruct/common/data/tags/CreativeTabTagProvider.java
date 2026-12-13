@@ -19,6 +19,6 @@ public class CreativeTabTagProvider extends BuiltinRegistryTagProvider<CreativeM
 
   @Override
   protected void addTags(Provider provider) {
-    this.tag(TinkerTags.CreativeTabs.HIDDEN_IN_RECIPE_VIEWERS).add(TinkerTables.tabTables.get(), TinkerFluids.tabFluids.get());
+    this.tag(TinkerTags.CreativeTabs.HIDDEN_IN_RECIPE_VIEWERS).add(TinkerTables.tabTables.getKey(), TinkerFluids.tabFluids.getKey());
   }
 }

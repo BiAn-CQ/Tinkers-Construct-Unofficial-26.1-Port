@@ -5,18 +5,18 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo;
@@ -25,6 +25,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Quaternionf;
 
 /** Applies the casting fade/heat color to deferred 26.1 render submissions. */
@@ -57,15 +58,15 @@ public class TintedSubmitNodeCollector implements SubmitNodeCollector {
   }
 
   @Override
-  public void submitNameTag(PoseStack pose, Vec3 offset, int yOffset, Component text, boolean discrete,
-                            int light, double distance, CameraRenderState camera) {
-    delegate.submitNameTag(pose, offset, yOffset, text, discrete, light, distance, camera);
+  public void submitNameTag(PoseStack pose, Vec3 offset, int yOffset, Component text, boolean seeThrough,
+                            int light, CameraRenderState camera) {
+    delegate.submitNameTag(pose, offset, yOffset, text, seeThrough, light, camera);
   }
 
   @Override
   public void submitText(PoseStack pose, float x, float y, FormattedCharSequence text, boolean dropShadow,
-                         Font.DisplayMode mode, int color, int backgroundColor, int light, int outlineColor) {
-    delegate.submitText(pose, x, y, text, dropShadow, mode, ARGB.multiply(color, tintColor), backgroundColor, light, outlineColor);
+                         Font.DisplayMode mode, int light, int color, int backgroundColor, int outlineColor) {
+    delegate.submitText(pose, x, y, text, dropShadow, mode, light, ARGB.multiply(color, tintColor), backgroundColor, outlineColor);
   }
 
   @Override
@@ -86,16 +87,8 @@ public class TintedSubmitNodeCollector implements SubmitNodeCollector {
   }
 
   @Override
-  public void submitModelPart(ModelPart part, PoseStack pose, RenderType renderType, int light, int overlay,
-                              TextureAtlasSprite sprite, boolean hasFoil, boolean entityGlint, int outlineColor,
-                              ModelFeatureRenderer.CrumblingOverlay crumbling, int color) {
-    delegate.submitModelPart(part, pose, renderType, light, overlay, sprite, hasFoil, entityGlint, outlineColor, crumbling,
-                             ARGB.multiply(color, tintColor));
-  }
-
-  @Override
-  public void submitMovingBlock(PoseStack pose, MovingBlockRenderState state) {
-    delegate.submitMovingBlock(pose, state);
+  public void submitMovingBlock(PoseStack pose, MovingBlockRenderState state, int outlineColor) {
+    delegate.submitMovingBlock(pose, state, outlineColor);
   }
 
   @Override
@@ -109,8 +102,13 @@ public class TintedSubmitNodeCollector implements SubmitNodeCollector {
   }
 
   @Override
-  public void submitBreakingBlockModel(PoseStack pose, BlockStateModel model, long seed, int progress) {
-    delegate.submitBreakingBlockModel(pose, model, seed, progress);
+  public void submitBreakingBlockModel(PoseStack pose, List<BlockStateModelPart> parts, int progress) {
+    delegate.submitBreakingBlockModel(pose, parts, progress);
+  }
+
+  @Override
+  public void submitShapeOutline(PoseStack pose, VoxelShape shape, RenderType renderType, int color, float width, boolean afterTerrain) {
+    delegate.submitShapeOutline(pose, shape, renderType, ARGB.multiply(color, tintColor), width, afterTerrain);
   }
 
   @Override
@@ -141,7 +139,12 @@ public class TintedSubmitNodeCollector implements SubmitNodeCollector {
   }
 
   @Override
-  public void submitParticleGroup(SubmitNodeCollector.ParticleGroupRenderer renderer) {
-    delegate.submitParticleGroup(renderer);
+  public void submitQuadParticleGroup(QuadParticleRenderState particles) {
+    delegate.submitQuadParticleGroup(particles);
+  }
+
+  @Override
+  public void submitGizmoPrimitives(DrawableGizmoPrimitives.Group group, CameraRenderState camera, boolean onTop) {
+    delegate.submitGizmoPrimitives(group, camera, onTop);
   }
 }

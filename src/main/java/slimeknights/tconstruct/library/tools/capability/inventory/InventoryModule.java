@@ -239,16 +239,14 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
           for (int i = 0; i < listNBT.size(); i++) {
             freeSlots.set(listNBT.getCompoundOrEmpty(i).getIntOr(TAG_SLOT, 0), false);
           }
+          var available = freeSlots.stream().iterator();
           for (int i = 0; i < listNBT.size(); i++) {
             CompoundTag compoundNBT = listNBT.getCompoundOrEmpty(i);
             if (compoundNBT.getIntOr(TAG_SLOT, 0) >= maxSlots) {
-              int free = freeSlots.stream().findFirst().orElse(-1);
-              if (free == -1) {
+              if (!available.hasNext()) {
                 return HAS_ITEMS;
-              } else {
-                freeSlots.set(free, false);
-                compoundNBT.putInt(TAG_SLOT, free);
               }
+              compoundNBT.putInt(TAG_SLOT, available.nextInt());
             }
           }
         }

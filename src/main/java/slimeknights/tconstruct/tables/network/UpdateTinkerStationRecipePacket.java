@@ -53,7 +53,7 @@ public class UpdateTinkerStationRecipePacket implements IThreadsafePacket {
       Minecraft minecraft = Minecraft.getInstance();
       Level world = minecraft.level;
       if (world != null) {
-        if (minecraft.screen instanceof TinkerStationScreen stationScreen) {
+        if (minecraft.gui.screen() instanceof TinkerStationScreen stationScreen) {
           TinkerStationBlockEntity te = stationScreen.getTileEntity();
           if (te != null && te.getBlockPos().equals(packet.pos)) {
             te.updateRecipe(packet.recipe);

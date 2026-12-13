@@ -173,8 +173,8 @@ public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
     // ensure there is space for the recipe
     FluidStack drained;
     if (inv.canFit(output.get(), drainAmount)) {
-      // drain each marked fluid
-      for (int i = 0; i < drainFluids.length; i++) {
+      // An empty smeltery tank is removed from the list. Drain high indexes first so lower indexes stay valid.
+      for (int i = drainFluids.length - 1; i >= 0; i--) {
         FluidStack toDrain = drainFluids[i];
         if (toDrain != null) {
           drained = inv.drain(i, toDrain);

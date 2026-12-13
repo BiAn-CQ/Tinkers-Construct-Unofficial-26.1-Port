@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.tools.logic;
 
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,13 +19,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action;
 import net.minecraft.util.TriState;
@@ -103,7 +101,10 @@ public class InteractionHandler {
 
   /** Implements {@link EntityInteractionModifierHook#afterEntityUse(IToolStackView, ModifierEntry, Player, LivingEntity, InteractionHand, InteractionSource)} for chestplates */
   @SubscribeEvent(priority = EventPriority.LOWEST)
-  static void afterEntityInteract(EntityInteractSpecific event) {
+  static void afterEntityInteract(EntityInteract event) {
+    if (event.isCanceled()) {
+      return;
+    }
     Player player = event.getEntity();
     if (event.getItemStack().isEmpty() && !player.isSpectator()) {
       ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
@@ -114,15 +115,8 @@ public class InteractionHandler {
         Entity target = event.getTarget();
         InteractionHand hand = event.getHand();
 
-        // The general event has no hit position. Run it once here, preserving
-        // before-use hooks and cancellations, then pass the specific event's
-        // entity-relative hit to the unified 26.1 interaction method.
-        InteractionResult result = CommonHooks.onInteractEntity(player, target, hand);
-        if (result != null) {
-          event.setCancellationResult(result);
-          return;
-        }
-        result = target.interact(player, hand, event.getLocalPos());
+        // The earlier listener has already run before-use hooks for this event.
+        InteractionResult result = target.interact(player, hand, event.getLocation());
         if (result.consumesAction()) {
           event.setCancellationResult(result);
           return;

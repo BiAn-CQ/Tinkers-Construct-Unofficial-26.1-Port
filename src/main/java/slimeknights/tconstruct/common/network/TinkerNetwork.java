@@ -26,6 +26,7 @@ import slimeknights.tconstruct.smeltery.network.SmelteryTankUpdatePacket;
 import slimeknights.tconstruct.smeltery.network.StructureErrorPositionPacket;
 import slimeknights.tconstruct.smeltery.network.StructureUpdatePacket;
 import slimeknights.tconstruct.shared.network.GeneratePartTexturesPacket;
+import slimeknights.tconstruct.tables.network.PartBuilderSelectionPacket;
 import slimeknights.tconstruct.tables.network.StationTabPacket;
 import slimeknights.tconstruct.tables.network.TinkerStationRenamePacket;
 import slimeknights.tconstruct.tables.network.TinkerStationSelectionPacket;
@@ -57,9 +58,11 @@ public class TinkerNetwork extends NetworkWrapper {
    * 3: 3.11.2+ - lost track of how much changed but its a lot
    * 4: 3.12.0 - many internal changes with slimesuit and alike
    * 5: 3.12.1 - new recipe formats
+   * 6: part builder selection by pattern ID
+   * 7: modifier modules synchronize recipe types by name
    */
   private TinkerNetwork() {
-    super(TConstruct.getResource("network"), "5");
+    super(TConstruct.getResource("network"), "7");
   }
 
   /** Gets the instance of the network */
@@ -121,6 +124,8 @@ public class TinkerNetwork extends NetworkWrapper {
     instance.registerPacket(StructureUpdatePacket.class, StructureUpdatePacket::new, PacketFlow.CLIENTBOUND);
     instance.registerPacket(SmelteryFluidClickedPacket.class, SmelteryFluidClickedPacket::new, PacketFlow.SERVERBOUND);
     instance.registerPacket(StructureErrorPositionPacket.class, StructureErrorPositionPacket::new, PacketFlow.CLIENTBOUND);
+
+    instance.registerPacket(PartBuilderSelectionPacket.class, PartBuilderSelectionPacket::new, PacketFlow.SERVERBOUND);
   }
 
   /**

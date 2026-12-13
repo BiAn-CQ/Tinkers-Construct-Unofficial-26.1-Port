@@ -208,7 +208,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
           // add the recipe to the end of the stream
           List<ItemStack> bannersWithPattern = banners.stream().map(stack -> {
             stack = stack.copy();
-            stack.set(DataComponents.BANNER_PATTERNS, stack.is(Items.BLACK_BANNER) ? whitePattern : blackPattern);
+            stack.set(DataComponents.BANNER_PATTERNS, stack.is(Items.BANNER.pick(DyeColor.BLACK)) ? whitePattern : blackPattern);
             return stack;
           }).toList();
           recipes.add(new DisplayRecipe(id, toolInputs, bannersWithPattern, List.of(slimeknights.tconstruct.library.recipe.TinkerIngredients.getItems(clearInput))));
